@@ -1,7 +1,10 @@
+import { after } from 'next/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '../../../../lib/supabase/server';
-import { addScanJob } from '../../../../lib/scanner/queue';
+import { runScanJobDirect } from '../../../../lib/scanner/workerService';
 import { getProfileById, findOrCreateSite, createScan, updateProfileScanLimits, updateProfileCredits } from '../../../../lib/db/service';
+
+export const maxDuration = 300; // Extend max Vercel function duration to 5 min
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,7 +39,7 @@ export async function POST(req: NextRequest) {
 
       if (profile) {
         plan = profile.plan;
-        
+
         // Reset limits if a new day has started
         const resetAt = new Date(profile.scans_reset_at);
         const now = new Date();
@@ -79,11 +82,17 @@ export async function POST(req: NextRequest) {
       await updateProfileScanLimits(userId, currentUsed + 1, profile?.scans_reset_at || new Date().toISOString());
     }
 
-    // Trigger the scan job in background
-    await addScanJob({
-      scanId: newScanId,
-      url: targetUrl,
-      userId: userId || 'anonymous',
+    const payload = { scanId: newScanId, url: targetUrl, userId: userId || 'anonymous' };
+
+    // Use next/server `after()` to run the scan AFTER the response is sent.
+    // This keeps the API response fast while the scan runs in the background.
+    // Works on both Vercel serverless and local dev.
+    after(async () => {
+      try {
+        await runScanJobDirect(payload);
+      } catch (err) {
+        console.error(`Background scan error for ${newScanId}:`, err);
+      }
     });
 
     return NextResponse.json({ scanId: newScanId });
