@@ -29,24 +29,28 @@ if (redisUrl && (isProd || useRedis)) {
     }
     scanQueue = globalThis.scanQueue;
 
-    if (!globalThis.scanWorker) {
-      globalThis.scanWorker = new Worker(
-        'scan-jobs',
-        async (job) => {
-          console.log(`Processing job ${job.id} from BullMQ queue:`, job.data);
-          await runScanJobDirect(job.data);
-        },
-        { 
-          connection: globalThis.redisConnection as any,
-          concurrency: 2 // Max 2 parallel scans in local dev
-        }
-      );
+    // In production (Vercel serverless environment), do NOT instantiate the worker.
+    // The worker is executed separately in workers/scanWorker.ts.
+    if (!isProd) {
+      if (!globalThis.scanWorker) {
+        globalThis.scanWorker = new Worker(
+          'scan-jobs',
+          async (job) => {
+            console.log(`Processing job ${job.id} from BullMQ queue:`, job.data);
+            await runScanJobDirect(job.data);
+          },
+          { 
+            connection: globalThis.redisConnection as any,
+            concurrency: 2 // Max 2 parallel scans in local dev
+          }
+        );
 
-      globalThis.scanWorker.on('error', (err) => {
-        console.error('BullMQ Worker error:', err);
-      });
+        globalThis.scanWorker.on('error', (err) => {
+          console.error('BullMQ Worker error:', err);
+        });
 
-      console.log('✓ Initialized global BullMQ Worker.');
+        console.log('✓ Initialized global BullMQ Worker.');
+      }
     }
   } catch (err) {
     console.error('Failed to initialize BullMQ Queue/Worker, falling back to direct background execution:', err);
