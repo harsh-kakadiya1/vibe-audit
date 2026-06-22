@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { createClient } from '../../lib/supabase/server';
-import { LayoutDashboard, Settings, LogOut, User } from 'lucide-react';
+import { LayoutDashboard, Settings, LogOut, User, Swords } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getProfileById, createProfile } from '../../lib/db/service';
 import Logo from '../../components/brand/Logo';
@@ -47,6 +47,12 @@ export default async function DashboardLayout({
                 className="text-gray-300 hover:text-white flex items-center gap-1.5 transition"
               >
                 <LayoutDashboard className="h-4 w-4" /> Dashboard
+              </Link>
+              <Link
+                href="/compare"
+                className="text-gray-300 hover:text-white flex items-center gap-1.5 transition"
+              >
+                <Swords className="h-4 w-4" /> Compare
               </Link>
               {profile?.is_admin && (
                 <Link
