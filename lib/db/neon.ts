@@ -22,6 +22,7 @@ export const sql = databaseUrl
             plan: 'free',
             scans_used_today: 0,
             scans_reset_at: new Date().toISOString(),
+            credits: 0,
           }];
         }
         if (normalized.includes('select * from profiles where email =') || normalized.includes('select * from profiles where email=')) {
@@ -31,6 +32,7 @@ export const sql = databaseUrl
             plan: 'free',
             scans_used_today: 0,
             scans_reset_at: new Date().toISOString(),
+            credits: 0,
           }];
         }
         if (normalized.includes('select id from sites') || normalized.includes('select * from sites')) {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '../../../../lib/supabase/server';
 import { addScanJob } from '../../../../lib/scanner/queue';
-import { getProfileById, findOrCreateSite, createScan, updateProfileScanLimits } from '../../../../lib/db/service';
+import { getProfileById, findOrCreateSite, createScan, updateProfileScanLimits, updateProfileCredits } from '../../../../lib/db/service';
 
 export async function POST(req: NextRequest) {
   try {
@@ -50,10 +50,15 @@ export async function POST(req: NextRequest) {
 
         // Enforce scan limits
         if (plan === 'free' && scansUsed >= 1) {
-          return NextResponse.json(
-            { error: 'Daily scan limit reached. Upgrade to Pro for unlimited scans.' },
-            { status: 429 }
-          );
+          if (profile.credits && profile.credits > 0) {
+            // Consume 1 credit
+            await updateProfileCredits(userId, profile.credits - 1);
+          } else {
+            return NextResponse.json(
+              { error: 'Daily scan limit reached. Upgrade to Pro or buy/add credits.' },
+              { status: 429 }
+            );
+          }
         }
       }
     }

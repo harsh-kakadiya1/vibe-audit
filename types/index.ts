@@ -14,6 +14,7 @@ export interface Profile {
   stripe_subscription_id?: string;
   scans_used_today: number;
   scans_reset_at: string;
+  credits: number;
   created_at: string;
 }
 

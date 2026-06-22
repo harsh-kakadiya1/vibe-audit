@@ -26,11 +26,27 @@ export async function GET(
       return NextResponse.json({ error: 'Scan not found' }, { status: 404 });
     }
 
-    const scan = scans[0];
+    let scan = scans[0];
 
     // Ownership check (only if scan has a user_id)
     if (scan.user_id && scan.user_id !== user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+
+    // Self-healing: if scan is stuck in 'running' or 'queued' for > 3 minutes, fail it
+    const createdAtTime = new Date(scan.created_at).getTime();
+    const nowTime = Date.now();
+    if ((scan.status === 'running' || scan.status === 'queued') && (nowTime - createdAtTime > 180000)) {
+      try {
+        await sql`
+          UPDATE public.scans
+          SET status = 'failed'
+          WHERE id = ${scan.id}
+        `;
+        scan.status = 'failed';
+      } catch (dbErr) {
+        console.error('Failed to auto-heal stuck scan status in DB:', dbErr);
+      }
     }
 
     // Count issues found so far

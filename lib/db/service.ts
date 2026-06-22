@@ -368,3 +368,30 @@ export async function adminGetUserDetail(userId: string): Promise<any> {
   };
 }
 
+export async function adminUpdateUser(userId: string, plan: string, credits: number, isAdmin: boolean): Promise<any> {
+  const result = await sql`
+    UPDATE public.profiles
+    SET plan = ${plan},
+        credits = ${credits},
+        is_admin = ${isAdmin}
+    WHERE id = ${userId}
+    RETURNING *
+  `;
+  return result[0] || null;
+}
+
+export async function updateProfileCredits(id: string, credits: number): Promise<void> {
+  await sql`
+    UPDATE public.profiles
+    SET credits = ${credits}
+    WHERE id = ${id}
+  `;
+}
+
+export async function adminDeleteUser(userId: string): Promise<void> {
+  await sql`
+    DELETE FROM public.profiles
+    WHERE id = ${userId}
+  `;
+}
+

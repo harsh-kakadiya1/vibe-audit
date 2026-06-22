@@ -30,6 +30,9 @@ async function migrate() {
     await sql`
       ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false;
     `;
+    await sql`
+      ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS credits integer NOT NULL DEFAULT 0;
+    `;
     console.log('✓ Profiles table checked/created.');
 
     // 2. Create sites table

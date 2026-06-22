@@ -13,7 +13,10 @@ declare global {
 
 let scanQueue: Queue | null = null;
 
-if (redisUrl) {
+const isProd = process.env.NODE_ENV === 'production';
+const useRedis = process.env.USE_REDIS === 'true';
+
+if (redisUrl && (isProd || useRedis)) {
   try {
     if (!globalThis.redisConnection) {
       globalThis.redisConnection = new IORedis(redisUrl, { maxRetriesPerRequest: null });
