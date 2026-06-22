@@ -1,0 +1,89 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '../../../../lib/supabase/server';
+import { addScanJob } from '../../../../lib/scanner/queue';
+import { getProfileById, findOrCreateSite, createScan, updateProfileScanLimits } from '../../../../lib/db/service';
+
+export async function POST(req: NextRequest) {
+  try {
+    const { url, siteId } = await req.json();
+
+    if (!url) {
+      return NextResponse.json({ error: 'URL is required' }, { status: 400 });
+    }
+
+    // Validate URL format
+    let targetUrl: string;
+    try {
+      const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
+      targetUrl = parsed.toString();
+    } catch {
+      return NextResponse.json({ error: 'Invalid URL format' }, { status: 400 });
+    }
+
+    const supabase = await createClient();
+
+    // Get current authenticated user (if any)
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    let userId = user?.id || null;
+    let plan = 'free';
+
+    // If logged in, check profile and limits
+    if (userId) {
+      const profile = await getProfileById(userId);
+
+      if (profile) {
+        plan = profile.plan;
+        
+        // Reset limits if a new day has started
+        const resetAt = new Date(profile.scans_reset_at);
+        const now = new Date();
+        const isNewDay = now.toDateString() !== resetAt.toDateString();
+
+        let scansUsed = profile.scans_used_today;
+        if (isNewDay) {
+          scansUsed = 0;
+          await updateProfileScanLimits(userId, 0, now.toISOString());
+        }
+
+        // Enforce scan limits
+        if (plan === 'free' && scansUsed >= 1) {
+          return NextResponse.json(
+            { error: 'Daily scan limit reached. Upgrade to Pro for unlimited scans.' },
+            { status: 429 }
+          );
+        }
+      }
+    }
+
+    // Find or create site record
+    let siteRecordId = siteId;
+    if (!siteRecordId) {
+      siteRecordId = await findOrCreateSite(targetUrl, userId);
+    }
+
+    // Create the scan record in queued state
+    const newScanId = await createScan(siteRecordId, userId);
+
+    // Increment user scan usage count
+    if (userId) {
+      const profile = await getProfileById(userId);
+      const currentUsed = profile?.scans_used_today || 0;
+      await updateProfileScanLimits(userId, currentUsed + 1, profile?.scans_reset_at || new Date().toISOString());
+    }
+
+    // Trigger the scan job in background
+    await addScanJob({
+      scanId: newScanId,
+      url: targetUrl,
+      userId: userId || 'anonymous',
+    });
+
+    return NextResponse.json({ scanId: newScanId });
+  } catch (err: any) {
+    console.error('Error starting scan:', err);
+    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+  }
+}

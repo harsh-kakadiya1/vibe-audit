@@ -1,0 +1,112 @@
+const apiKey = process.env.GROQ_API_KEY || '';
+
+export async function generateFixPrompt(issue: {
+  title: string;
+  description: string;
+  category: string;
+  severity: string;
+  affectedFile?: string;
+  affectedLine?: number;
+  affectedUrl?: string;
+  siteFramework: string; // 'nextjs' | 'vite' | 'remix' | 'unknown'
+  detectedCode?: string; // the actual problematic code snippet if found
+}): Promise<string> {
+  if (!apiKey) {
+    // Return a mocked high-quality prompt if Groq is not configured
+    return getFallbackPrompt(issue);
+  }
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          {
+            role: 'system',
+            content: `You generate fix prompts for AI coding assistants (like Cursor, Bolt, or Windsurf).
+Your output is ONLY the prompt text — no preamble, no explanation, no markdown.
+The prompt must be specific, actionable, and completable in a single AI coding session.
+Include exact file paths, variable names, and framework-specific patterns.
+Write it as a direct instruction: "Fix the X issue in Y by doing Z. Specifically..."
+Keep it under 120 words. Be precise, not generic.`,
+          },
+          {
+            role: 'user',
+            content: `Generate a fix prompt for this issue:
+Title: ${issue.title}
+Category: ${issue.category}
+Severity: ${issue.severity}
+File: ${issue.affectedFile ?? 'unknown'}
+Line: ${issue.affectedLine ?? 'unknown'}
+Framework: ${issue.siteFramework}
+Detected code: ${issue.detectedCode ?? 'not available'}
+Description: ${issue.description}`,
+          },
+        ],
+        max_tokens: 500,
+        temperature: 0.2,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Groq API responded with status ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    const content = data.choices?.[0]?.message?.content;
+    return content ? content.trim() : getFallbackPrompt(issue);
+  } catch (error) {
+    console.error('Error generating fix prompt via Groq:', error);
+    return getFallbackPrompt(issue);
+  }
+}
+
+function getFallbackPrompt(issue: {
+  title: string;
+  description: string;
+  category: string;
+  severity: string;
+  affectedFile?: string;
+  affectedLine?: number;
+  affectedUrl?: string;
+  siteFramework: string;
+  detectedCode?: string;
+}): string {
+  const file = issue.affectedFile || (issue.category === 'security' ? 'next.config.ts' : 'app/page.tsx');
+  const details = issue.detectedCode ? `specifically addressing the line: ${issue.detectedCode}` : '';
+
+  if (issue.category === 'security') {
+    if (issue.title.includes('Exposed')) {
+      return `Fix the exposed secret in ${file}. Move the hardcoded secret (${issue.detectedCode || 'API Key'}) into your .env.local file as a custom environment variable, load it server-side using secure API routes, and reference it via process.env. Ensure ${file} does not expose the key on the client.`;
+    }
+    if (issue.title.includes('Security Header')) {
+      return `Add missing security headers in next.config.ts or next.config.js. Set the headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Strict-Transport-Security, and Referrer-Policy. Use the standard Next.js security headers template to configure these headers for all paths.`;
+    }
+    return `Fix the security issue "${issue.title}" in ${file} ${details}. Implement input validation, escape SQL queries, and ensure endpoints require user authentication using Supabase helper functions before returning data.`;
+  }
+
+  if (issue.category === 'seo') {
+    if (issue.title.includes('Meta')) {
+      return `Add a unique meta description to ${file}. In your Next.js file, export const metadata: Metadata = { title: '...', description: 'Provide a concise, 120-160 character description of this page content.' }. Ensure it contains primary keywords naturally.`;
+    }
+    if (issue.title.includes('Title')) {
+      return `Fix the page title on ${file}. Ensure there is a single, descriptive <title> tag under 60 characters that represents this page's content for search snippets.`;
+    }
+    if (issue.title.includes('Alt')) {
+      return `Add descriptive alt attributes to all <img> tags in ${file}. For decorative images, use alt="" or role="presentation" to maintain web accessibility standards.`;
+    }
+    return `Resolve the SEO issue "${issue.title}" on ${file} by adding appropriate metadata tags, H1 page titles, and canonical links.`;
+  }
+
+  // Performance
+  if (issue.title.includes('Image')) {
+    return `Optimize the images on ${file}. Replace standard <img> tags with the Next.js <Image> component from 'next/image'. Provide width, height, and placeholder properties to enable lazy loading and prevent layout shifts.`;
+  }
+  return `Optimize performance of ${file} by resolving "${issue.title}". Implement lazy loading, defer external render-blocking scripts, and use dynamic imports for large libraries to improve page load speed.`;
+}

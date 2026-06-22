@@ -1,0 +1,77 @@
+import React from 'react';
+import { Issue, IssueCategory, IssueSeverity } from '../../types';
+import { ShieldCheck, AlertTriangle, HelpCircle, Code, Shield } from 'lucide-react';
+
+interface IssueCardProps {
+  issue: Issue;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export default function IssueCard({ issue, isSelected, onSelect }: IssueCardProps) {
+  const getSeverityStyles = (severity: IssueSeverity) => {
+    switch (severity) {
+      case 'critical':
+        return 'text-rose-400 bg-rose-500/10 border-rose-500/20';
+      case 'high':
+        return 'text-orange-400 bg-orange-500/10 border-orange-500/20';
+      case 'medium':
+        return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+      case 'low':
+        return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
+      default:
+        return 'text-gray-400 bg-gray-500/10 border-gray-500/20';
+    }
+  };
+
+  const getCategoryIcon = (category: IssueCategory) => {
+    switch (category) {
+      case 'security':
+        return <Shield className="h-4 w-4 text-rose-400" />;
+      case 'seo':
+        return <HelpCircle className="h-4 w-4 text-emerald-400" />;
+      case 'performance':
+        return <AlertTriangle className="h-4 w-4 text-amber-400" />;
+    }
+  };
+
+  return (
+    <button
+      onClick={onSelect}
+      className={`w-full text-left p-4 rounded-xl border transition-all text-xs outline-none flex items-start justify-between gap-3 ${
+        isSelected
+          ? 'glass-panel border-primary shadow-lg shadow-primary/5'
+          : 'bg-card/40 border-gray-800/80 hover:border-gray-700/80 hover:bg-card/60'
+      }`}
+    >
+      <div className="flex gap-3 flex-1 min-w-0">
+        <div className="mt-0.5 shrink-0">{getCategoryIcon(issue.category)}</div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <span className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase border ${getSeverityStyles(issue.severity)}`}>
+              {issue.severity}
+            </span>
+            <span className="text-gray-500 font-mono text-[10px]">
+              {issue.category.toUpperCase()}
+            </span>
+            {issue.is_resolved && (
+              <span className="flex items-center gap-0.5 text-emerald-400 text-[10px] font-semibold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                <ShieldCheck className="h-3 w-3" /> Fixed
+              </span>
+            )}
+          </div>
+          <h4 className={`text-sm font-semibold truncate ${issue.is_resolved ? 'text-gray-500 line-through' : 'text-gray-200'}`}>
+            {issue.title}
+          </h4>
+          <p className="text-gray-400 truncate mt-1 text-xs">{issue.description}</p>
+          {issue.affected_file && (
+            <div className="flex items-center gap-1 mt-2 text-[10px] text-gray-500 font-mono truncate">
+              <Code className="h-3 w-3 shrink-0" />
+              <span>{issue.affected_file}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </button>
+  );
+}
