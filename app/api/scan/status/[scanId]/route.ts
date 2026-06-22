@@ -66,6 +66,7 @@ export async function GET(
         performance: scan.performance_score,
         gdpr: scan.gdpr_score,
         accessibility: scan.accessibility_score,
+        geo: scan.geo_score,
         overall: scan.overall_score,
       },
     });

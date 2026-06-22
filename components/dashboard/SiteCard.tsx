@@ -31,39 +31,70 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
   };
 
   return (
-    <div className="glass-card rounded-2xl p-6 border border-gray-800/80 flex flex-col gap-6 relative overflow-hidden">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-center">
+    <div className="glass-card rounded-2xl p-6 border border-gray-800/80 flex flex-col gap-5 relative overflow-hidden">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-10 w-10 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-center shrink-0">
             <Globe className="h-5 w-5 text-primary" />
           </div>
-          <div>
-            <h4 className="text-sm font-bold text-white truncate max-w-[180px]" title={site.label || site.url}>
+          <div className="min-w-0">
+            <h4 className="text-sm font-bold text-white truncate" title={site.label || site.url}>
               {site.label || new URL(site.url).hostname}
             </h4>
-            <span className="text-[10px] text-gray-500 font-mono block truncate max-w-[180px]">
+            <span className="text-[10px] text-gray-500 font-mono block truncate">
               {site.url}
             </span>
           </div>
         </div>
 
-        {/* Score Ring indicator */}
-        <div className={`px-3 py-1.5 rounded-xl border font-mono font-bold text-xs ${getScoreColor(lastScan?.overall_score)}`}>
-          {lastScan?.overall_score !== undefined && lastScan?.overall_score !== null
-            ? `Score: ${Math.round(lastScan.overall_score)}`
-            : lastScan
-            ? getStatusText(lastScan.status)
-            : 'No Audits'}
-        </div>
+        {/* Premium Overall Score Badge */}
+        {lastScan && lastScan.status === 'complete' ? (
+          <div className={`h-11 w-11 rounded-xl border flex flex-col items-center justify-center font-mono shrink-0 select-none ${getScoreColor(lastScan.overall_score)}`}>
+            <span className="text-[8px] text-gray-400 font-bold uppercase tracking-tighter">Grade</span>
+            <span className="text-sm font-extrabold mt-0.5 leading-none">{Math.round(lastScan.overall_score ?? 0)}</span>
+          </div>
+        ) : lastScan ? (
+          <div className="px-2.5 py-1 rounded-lg border border-gray-800 bg-gray-900/40 text-gray-400 text-[10px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
+            {getStatusText(lastScan.status)}
+          </div>
+        ) : (
+          <div className="px-2.5 py-1 rounded-lg border border-gray-850 text-gray-500 text-[10px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
+            No Audits
+          </div>
+        )}
       </div>
 
-      <div className="flex items-center justify-between border-t border-gray-850 pt-4 text-xs">
+      {/* Category Scores breakdown (Security, SEO, GEO, Perf, GDPR, Accessibility) */}
+      {lastScan && lastScan.status === 'complete' && (
+        <div className="grid grid-cols-6 gap-1 border-t border-b border-gray-800/60 py-3 my-0.5 bg-black/10 rounded-xl px-2">
+          {[
+            { label: 'SEC', score: lastScan.security_score },
+            { label: 'SEO', score: lastScan.seo_score },
+            { label: 'GEO', score: lastScan.geo_score },
+            { label: 'PERF', score: lastScan.performance_score },
+            { label: 'GDPR', score: lastScan.gdpr_score },
+            { label: 'A11Y', score: lastScan.accessibility_score },
+          ].map(({ label, score }) => (
+            <div key={label} className="flex flex-col items-center gap-1">
+              <span className="text-[8px] font-mono text-gray-500 font-bold tracking-tight uppercase">{label}</span>
+              <span className={`text-[11px] font-mono font-extrabold ${score === undefined || score === null ? 'text-gray-500' :
+                  score >= 90 ? 'text-emerald-400' :
+                    score >= 70 ? 'text-amber-400' : 'text-rose-400'
+                }`}>
+                {score !== undefined && score !== null ? Math.round(score) : '—'}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between text-xs mt-1">
         <span className="text-gray-500 font-medium">
           {lastScan?.completed_at
             ? `Last scan: ${new Date(lastScan.completed_at).toLocaleDateString()}`
             : lastScan?.started_at
-            ? 'Running scan now'
-            : 'Never scanned'}
+              ? 'Running scan now'
+              : 'Never scanned'}
         </span>
 
         {lastScan && (

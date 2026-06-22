@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import { Issue, IssueCategory, IssueSeverity } from '../../types';
+import { Issue } from '../../types';
 import IssueCard from './IssueCard';
-import { Filter } from 'lucide-react';
+import { Filter, Sparkles, Check } from 'lucide-react';
 
 interface IssueListProps {
   issues: Issue[];
   selectedIssueId: string | null;
   onSelectIssue: (issue: Issue) => void;
+  plan?: string;
 }
 
-export default function IssueList({ issues, selectedIssueId, onSelectIssue }: IssueListProps) {
+export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan = 'free' }: IssueListProps) {
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('open');
+  const [copiedCombined, setCopiedCombined] = useState(false);
+  const [copiedAll, setCopiedAll] = useState(false);
 
   const filteredIssues = issues.filter((issue) => {
     if (categoryFilter !== 'all' && issue.category !== categoryFilter) return false;
@@ -21,6 +24,40 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue }: Is
     if (statusFilter === 'resolved' && !issue.is_resolved) return false;
     return true;
   });
+
+  const openIssuesTotal = issues.filter(i => !i.is_resolved);
+  const openIssuesFiltered = filteredIssues.filter(i => !i.is_resolved);
+
+  const handleCopyPrompts = (targetIssues: Issue[], isAll: boolean) => {
+    if (targetIssues.length === 0) return;
+
+    const categoryName = isAll ? 'ALL CATEGORIES' : (categoryFilter === 'all' ? 'ALL FILTERED' : categoryFilter.toUpperCase());
+    let combined = `I am auditing my vibe-coded website. Please resolve the following ${categoryName} issues across my codebase:\n\n`;
+    
+    targetIssues.forEach((issue, index) => {
+      const fileInfo = issue.affected_file ? ` in file: ${issue.affected_file}` : '';
+      const lineInfo = issue.affected_line ? ` around line ${issue.affected_line}` : '';
+      
+      combined += `${index + 1}. [${issue.category.toUpperCase()}] ${issue.title}${fileInfo}${lineInfo}\n`;
+      combined += `Issue Description: ${issue.description}\n`;
+      if (plan === 'free') {
+        combined += `Fix Instructions: Fix the ${issue.title} issue on ${issue.affected_file || 'your site'} by configuring security/performance tags.\n\n`;
+      } else {
+        combined += `Fix Instructions: ${issue.fix_prompt}\n\n`;
+      }
+    });
+    
+    combined += `Please apply these edits directly to the relevant files. Verify there are no compile regression errors or broken tags.`;
+    
+    navigator.clipboard.writeText(combined);
+    if (isAll) {
+      setCopiedAll(true);
+      setTimeout(() => setCopiedAll(false), 2000);
+    } else {
+      setCopiedCombined(true);
+      setTimeout(() => setCopiedCombined(false), 2000);
+    }
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -44,10 +81,13 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue }: Is
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="bg-background border border-gray-800 rounded-lg text-xs p-1.5 text-gray-300 outline-none focus:border-primary"
             >
-              <option value="all">All</option>
-              <option value="security">Security</option>
-              <option value="seo">SEO</option>
-              <option value="performance">Performance</option>
+              <option value="all" className="bg-[#0c0c0b] text-white">All</option>
+              <option value="security" className="bg-[#0c0c0b] text-white">Security</option>
+              <option value="seo" className="bg-[#0c0c0b] text-white">SEO</option>
+              <option value="geo" className="bg-[#0c0c0b] text-white">GEO</option>
+              <option value="performance" className="bg-[#0c0c0b] text-white">Performance</option>
+              <option value="gdpr" className="bg-[#0c0c0b] text-white">GDPR</option>
+              <option value="accessibility" className="bg-[#0c0c0b] text-white">Accessibility</option>
             </select>
           </div>
 
@@ -59,11 +99,11 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue }: Is
               onChange={(e) => setSeverityFilter(e.target.value)}
               className="bg-background border border-gray-800 rounded-lg text-xs p-1.5 text-gray-300 outline-none focus:border-primary"
             >
-              <option value="all">All</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
+              <option value="all" className="bg-[#0c0c0b] text-white">All</option>
+              <option value="critical" className="bg-[#0c0c0b] text-white">Critical</option>
+              <option value="high" className="bg-[#0c0c0b] text-white">High</option>
+              <option value="medium" className="bg-[#0c0c0b] text-white">Medium</option>
+              <option value="low" className="bg-[#0c0c0b] text-white">Low</option>
             </select>
           </div>
 
@@ -75,11 +115,50 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue }: Is
               onChange={(e) => setStatusFilter(e.target.value)}
               className="bg-background border border-gray-800 rounded-lg text-xs p-1.5 text-gray-300 outline-none focus:border-primary"
             >
-              <option value="all">All</option>
-              <option value="open">Open</option>
-              <option value="resolved">Fixed</option>
+              <option value="all" className="bg-[#0c0c0b] text-white">All</option>
+              <option value="open" className="bg-[#0c0c0b] text-white">Open</option>
+              <option value="resolved" className="bg-[#0c0c0b] text-white">Fixed</option>
             </select>
           </div>
+        </div>
+
+        {/* Combined Prompt Action Buttons */}
+        <div className="flex flex-col gap-2 mt-2">
+          {/* Specific Category Button (only visible if we are filtering by a specific category) */}
+          {categoryFilter !== 'all' && openIssuesFiltered.length > 0 && (
+            <button
+              onClick={() => handleCopyPrompts(openIssuesFiltered, false)}
+              className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-xl py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+            >
+              {copiedCombined ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied {categoryFilter.toUpperCase()} prompt!
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5" /> Copy merged {categoryFilter.toUpperCase()} prompt ({openIssuesFiltered.length})
+                </>
+              )}
+            </button>
+          )}
+
+          {/* All Categories Button */}
+          {openIssuesTotal.length > 0 && (
+            <button
+              onClick={() => handleCopyPrompts(openIssuesTotal, true)}
+              className="w-full bg-gray-900 hover:bg-gray-800 text-gray-300 border border-gray-800 rounded-xl py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+            >
+              {copiedAll ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied all open issues prompt!
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-amber-400" /> Copy merged ALL categories prompt ({openIssuesTotal.length})
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
 

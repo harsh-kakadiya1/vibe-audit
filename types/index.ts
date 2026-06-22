@@ -1,6 +1,6 @@
 export type PlanType = 'free' | 'pro' | 'team';
 export type ScanStatus = 'queued' | 'running' | 'complete' | 'failed';
-export type IssueCategory = 'security' | 'seo' | 'performance' | 'gdpr' | 'accessibility';
+export type IssueCategory = 'security' | 'seo' | 'performance' | 'gdpr' | 'accessibility' | 'geo';
 export type IssueSeverity = 'critical' | 'high' | 'medium' | 'low';
 export type ToolHint = 'cursor' | 'bolt' | 'windsurf' | 'any';
 export type SiteFramework = 'nextjs' | 'vite' | 'remix' | 'unknown';
@@ -36,6 +36,7 @@ export interface Scan {
   performance_score?: number;
   gdpr_score?: number;
   accessibility_score?: number;
+  geo_score?: number;
   overall_score?: number;
   pages_crawled: number;
   started_at?: string;

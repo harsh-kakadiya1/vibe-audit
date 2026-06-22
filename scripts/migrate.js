@@ -72,6 +72,9 @@ async function migrate() {
     await sql`
       ALTER TABLE public.scans ADD COLUMN IF NOT EXISTS accessibility_score integer;
     `;
+    await sql`
+      ALTER TABLE public.scans ADD COLUMN IF NOT EXISTS geo_score integer;
+    `;
     console.log('✓ Scans table checked/created.');
 
     // 4. Create issues table

@@ -297,8 +297,79 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ─── Detailed Audit checklist ───────────────── */}
+      <section className="border-t border-[#1f2228] py-24 sm:py-32">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
+          <div className="mb-16">
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Capabilities ]</span>
+            <h2
+              className="mt-4 font-sans font-normal text-white"
+              style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
+            >
+              Auditing Checklist
+            </h2>
+            <p className="font-sans text-[15px] leading-relaxed tracking-[-0.01em] text-[#7d8187] mt-3 max-w-[600px]">
+              VibeAudit runs comprehensive checks to cover everything that AI coding tools typically overlook when building rapidly.
+            </p>
+          </div>
+
+          <div className="flex flex-col border-t border-[#292524]">
+            {[
+              {
+                category: 'SECURITY & SECURE CODING',
+                details: 'Credential Scans, Endpoint Verification, Rate Limiting, & Prompt Guards',
+                desc: 'Detects hardcoded API keys (OpenAI, Stripe, AWS). Validates that serverless actions and API routes contain active authentication filters. Verifies HttpOnly/Secure flags on cookies, checks CORS headers, and audits AI-powered inputs for prompt injection protections (leveraging Llama-Prompt-Guard).',
+              },
+              {
+                category: 'GENERATIVE ENGINE OPTIMIZATION (GEO)',
+                details: 'AI Crawl Permissions, JSON-LD Schema, E-E-A-T & Fact Citations, Content Chunking',
+                desc: 'Audits robots.txt to ensure access for search bots (SearchGPT, ChatGPT, Claude, Gemini, Perplexity). Checks for JSON-LD semantic structure crucial for LLMs, validates citation sources (<cite>) to boost authority, and grades subheading density for RAG chunking.',
+              },
+              {
+                category: 'PRIVACY & GDPR COMPLIANCE',
+                details: 'Consent Banners, Third-Party Trackers, LocalStorage Audits, & Policies',
+                desc: 'Audits cookie consent triggers. Flags tracking scripts (Google Analytics, Meta Pixels) executing before authorization. Scans LocalStorage/Cookies for plain-text PII (emails, tokens). Confirms Privacy Policy and Terms links are visible and compliant.',
+              },
+              {
+                category: 'ACCESSIBILITY (WCAG 2.1 AA)',
+                details: 'Alt Text, Interactive Roles, Heading Levels, Labeling, & Focus Outline',
+                desc: 'Verifies images contain descriptive alt text. Checks form fields for matching label elements. Identifies buttons or icon links missing aria-label overrides. Flags focus outline suppression and heading hierarchy jumps.',
+              },
+              {
+                category: 'SEO & DISCOVERY STRATEGY',
+                details: 'Titles, Descriptions, Headings, Link Sanity, & Robots/Sitemaps',
+                desc: 'Audits title tags and meta descriptions for size and presence. Evaluates heading hierarchy (single H1 rule). Crawls site paths to detect 404 responses on internal and outbound links. Asserts robots.txt and sitemap.xml presence.',
+              },
+              {
+                category: 'PERFORMANCE & CORE WEB VITALS',
+                details: 'Render Blocking, Bundle Sizes, Unoptimized Media, & Native Next.js Image',
+                desc: 'Finds render-blocking JS bundles and style files. Audits high-resolution media compression. Flags standard img tags to recommend Next.js Image component conversions, reducing Largest Contentful Paint (LCP).',
+              },
+            ].map(({ category, details, desc }) => (
+              <div
+                key={category}
+                className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 py-10 border-b border-[#292524]"
+              >
+                <div className="md:col-span-4 flex flex-col gap-1.5">
+                  <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-[#e5e7eb] uppercase">
+                    {category}
+                  </span>
+                  <span className="font-sans text-[13px] text-[#7d8187] leading-normal font-medium">
+                    {details}
+                  </span>
+                </div>
+                <div className="md:col-span-8 font-sans text-[14px] leading-relaxed text-[#a8a29e]">
+                  {desc}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ─── Pricing ────────────────────────────────── */}
       <section id="pricing" className="border-t border-[#1f2228] py-24 sm:py-32">
+
         <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
 
           <div className="mb-16">

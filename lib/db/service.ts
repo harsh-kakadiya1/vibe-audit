@@ -140,6 +140,7 @@ export async function completeScan(
     performanceScore: number;
     gdprScore: number;
     accessibilityScore: number;
+    geoScore: number;
     overallScore: number;
     pagesCrawled: number;
   }
@@ -153,6 +154,7 @@ export async function completeScan(
         performance_score = ${scores.performanceScore},
         gdpr_score = ${scores.gdprScore},
         accessibility_score = ${scores.accessibilityScore},
+        geo_score = ${scores.geoScore},
         overall_score = ${scores.overallScore},
         pages_crawled = ${scores.pagesCrawled}
     WHERE id = ${scanId}

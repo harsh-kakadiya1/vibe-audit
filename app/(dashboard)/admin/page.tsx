@@ -276,9 +276,9 @@ export default function AdminDashboardPage() {
                         onChange={(e) => handleUpdateUser(userAccount.id, { plan: e.target.value })}
                         className="bg-black/35 border border-gray-800 text-gray-300 rounded-lg text-[10px] py-1 px-2.5 outline-none hover:border-gray-700 transition"
                       >
-                        <option value="free">Free</option>
-                        <option value="pro">Pro</option>
-                        <option value="team">Team</option>
+                        <option value="free" className="bg-[#0c0c0b] text-white">Free</option>
+                        <option value="pro" className="bg-[#0c0c0b] text-white">Pro</option>
+                        <option value="team" className="bg-[#0c0c0b] text-white">Team</option>
                       </select>
 
                       <button
@@ -355,9 +355,9 @@ export default function AdminDashboardPage() {
                     onChange={(e) => handleUpdateUser(selectedUserDetail.profile.id, { plan: e.target.value })}
                     className="bg-black/50 border border-gray-800 text-gray-200 rounded-xl text-xs py-2 px-3 outline-none focus:border-primary transition"
                   >
-                    <option value="free">Free</option>
-                    <option value="pro">Pro</option>
-                    <option value="team">Team</option>
+                    <option value="free" className="bg-[#0c0c0b] text-white">Free</option>
+                    <option value="pro" className="bg-[#0c0c0b] text-white">Pro</option>
+                    <option value="team" className="bg-[#0c0c0b] text-white">Team</option>
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">

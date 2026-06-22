@@ -16,6 +16,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --background: #0c0c0b;
   --foreground: #ffffff;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
