@@ -18,7 +18,7 @@ const STEP_LOGS = [
   'Extracting loaded JS client scripts for hardcoded credentials...',
   'Inspecting internal page nodes for SEO metadata compliance...',
   'Executing simulated SQL payloads for input validation...',
-  'Compiling scan results and generating Claude AI fix prompts...',
+  'Compiling scan results and generating Groq AI fix prompts...',
 ];
 
 export default function ScanProgress({ status, url, pagesScrawled, issuesFound }: ScanProgressProps) {
