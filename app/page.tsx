@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import UrlInput from '../components/dashboard/UrlInput';
-import { Shield, Sparkles, AlertTriangle, Zap, Check, Lock, ArrowRight, ShieldAlert, Cpu } from 'lucide-react';
 import Logo from '../components/brand/Logo';
 
 export default function LandingPage() {
@@ -21,7 +20,6 @@ export default function LandingPage() {
       });
       const data = await res.json();
       if (data.scanId) {
-        // Redirect directly to scan result page
         router.push(`/scan/${data.scanId}`);
       } else if (data.error) {
         alert(data.error);
@@ -35,237 +33,399 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-hidden">
-      {/* Background Neon Glows */}
-      <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-primary/10 blur-[150px] animate-pulse"></div>
-      <div className="absolute top-[20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-indigo-500/10 blur-[130px]"></div>
-      <div className="absolute bottom-[-10%] left-[20%] w-[400px] h-[400px] rounded-full bg-emerald-500/5 blur-[120px]"></div>
+    <div className="min-h-screen bg-[#0c0c0b] text-white flex flex-col relative font-sans font-normal antialiased">
 
-      {/* Landing Navbar */}
-      <header className="border-b border-gray-900 bg-black/10 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Logo size={32} />
+      {/* ─── Navigation ─────────────────────────────── */}
+      <header className="sticky top-0 z-50 w-full border-b border-[#1f2228] bg-[#0c0c0b]/90 backdrop-blur-md">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+          <Logo size={26} />
 
-          <div className="flex items-center gap-4">
-            <Link href="/login" className="text-gray-300 hover:text-white text-xs font-semibold px-4 py-2 transition">
+          <nav className="hidden md:flex items-center gap-8">
+            {['Scan', 'Features', 'Pricing', 'Docs'].map((item) => (
+              <Link
+                key={item}
+                href={item === 'Docs' ? '/docs' : `#${item.toLowerCase()}`}
+                className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] hover:text-white transition-colors uppercase"
+              >
+                {item}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3 sm:gap-5">
+            <Link
+              href="/login"
+              className="font-mono text-[11px] tracking-[1.4px] text-[#7d8187] hover:text-white transition-colors uppercase hidden sm:block"
+            >
               Sign In
             </Link>
             <Link
               href="/signup"
-              className="bg-primary hover:bg-primary-hover text-white rounded-xl px-4 py-2 text-xs font-semibold shadow-lg shadow-primary/25 hover:shadow-primary/40 transition active:scale-95"
+              className="rounded-full border border-[#474747] hover:border-white bg-transparent text-white font-sans text-[12px] tracking-[-0.02em] px-4 py-1.5 transition-colors whitespace-nowrap"
             >
-              Get Started
+              Try Free ↗
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center flex flex-col items-center gap-8 z-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary/10 border border-primary/20 text-primary mb-2 animate-bounce">
-          <Sparkles className="h-3.5 w-3.5" /> Security auditing for vibe coders
+      {/* ─── Hero ───────────────────────────────────── */}
+      <section
+        id="scan"
+        className="relative flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-8 pt-24 pb-32 overflow-hidden"
+      >
+        {/* Radial glow behind headline */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 flex items-start justify-center"
+        >
+          <div
+            style={{
+              width: '900px',
+              height: '500px',
+              background:
+                'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.05) 0%, rgba(37,99,235,0.04) 40%, transparent 70%)',
+              filter: 'blur(60px)',
+              marginTop: '-80px',
+            }}
+          />
         </div>
 
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white max-w-4xl leading-tight sm:leading-none">
-          Your vibe-coded site probably has <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-orange-400 to-yellow-400">4 security holes.</span>
+        {/* Badge */}
+        <div className="relative z-10 mb-8 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" />
+          <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">
+            1,482 sites audited today
+          </span>
+        </div>
+
+        {/* Headline */}
+        <h1
+          className="relative z-10 font-sans font-normal text-white select-none"
+          style={{
+            fontSize: 'clamp(52px, 9vw, 100px)',
+            lineHeight: 1,
+            letterSpacing: '-0.03em',
+            textShadow: '0 0 80px rgba(255,255,255,0.08)',
+          }}
+        >
+          VibeAudit
         </h1>
-        <p className="text-gray-400 text-base sm:text-lg max-w-2xl leading-relaxed">
-          Cursor and Bolt make features fast, but skip database authentication, rate limiting, and security headers. Run a scan in 60 seconds and retrieve instant copy-paste fix prompts.
+
+        {/* Sub-headline */}
+        <p className="relative z-10 mt-6 max-w-[520px] font-sans text-[16px] sm:text-[18px] leading-relaxed tracking-[-0.02em] text-[#7d8187]">
+          Security scanning for AI-coded sites. Detect database leaks, rate limiting gaps, and SEO issues — in seconds.
         </p>
 
-        {/* Live URL Audit Box */}
-        <div className="w-full mt-4">
-          <UrlInput onSubmit={handleStartScan} loading={loading} buttonText="Scan My Site Free" />
+        {/* URL Input */}
+        <div className="relative z-10 w-full mt-10">
+          <UrlInput onSubmit={handleStartScan} loading={loading} />
         </div>
 
-        {/* Live Counter & Recent Audit Logs */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8 mt-4 text-xs text-gray-500 font-mono">
-          <span>● 1,482 sites audited today</span>
-          <span className="hidden sm:inline">|</span>
-          <span className="text-gray-400 flex items-center gap-1.5 bg-gray-900/50 px-3 py-1 rounded-full border border-gray-800">
-            <ShieldAlert className="h-3.5 w-3.5 text-rose-400" /> Recent scan: <span className="text-gray-300">chatgpt-writer.vercel.app</span> — Score 48 (Critical Vulnerabilities Found)
+        {/* Recent scan pill */}
+        <div className="relative z-10 mt-5 flex items-center gap-2 font-mono text-[11px] tracking-[1px] text-[#474747] uppercase">
+          <span>Recent:</span>
+          <span className="text-[#7d8187]">chatgpt-writer.vercel.app</span>
+          <span className="rounded-sm bg-[#141619] border border-[#1f2228] px-1.5 py-0.5 text-white text-[10px]">
+            Score 48
           </span>
         </div>
+
+        {/* Announcement strip */}
+        <div className="relative z-10 mt-16 w-full max-w-[660px] border border-[#1f2228] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 sm:px-7 py-4 sm:py-5 bg-[#0c0c0b]">
+          <div className="flex flex-col gap-0.5">
+            <span className="font-sans text-[14px] text-white tracking-[-0.02em]">
+              Announcing VibeAudit ThinkFast 1.0
+            </span>
+            <span className="font-sans text-[13px] text-[#7d8187] tracking-[-0.01em]">
+              Our fastest and most capable auditing agent yet.
+            </span>
+          </div>
+          <Link
+            href="/blog/thinkfast"
+            className="shrink-0 rounded-full border border-[#474747] hover:border-white text-white font-sans text-[12px] tracking-[-0.02em] px-4 py-1.5 transition-colors whitespace-nowrap"
+          >
+            Read ↗
+          </Link>
+        </div>
       </section>
 
-      {/* Features Grid */}
-      <section className="border-t border-gray-900 py-24 bg-black/25 relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold text-white tracking-tight">Full Security & Quality Suite</h2>
-            <p className="text-gray-400 text-sm mt-2">VibeAudit checks for critical details skipped by AI writing tools.</p>
+      {/* ─── Features ───────────────────────────────── */}
+      <section id="features" className="border-t border-[#1f2228] py-24 sm:py-32">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
+
+          <div className="mb-16">
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Features ]</span>
+            <h2
+              className="mt-4 font-sans font-normal text-white"
+              style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
+            >
+              Everything vibe-coded apps miss
+            </h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="glass-card rounded-2xl p-6 border border-gray-800/80 flex flex-col gap-3">
-              <div className="h-10 w-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
-                <Shield className="h-5 w-5" />
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#1f2228] border border-[#1f2228]">
+            {[
+              {
+                tag: '01 — SECURITY',
+                title: 'Vulnerabilities',
+                desc: 'Exposed API keys, unauthenticated routes, CORS overrides, rate limiting gaps, and missing cookie flags.',
+                cta: 'Scan now',
+                svg: (
+                  <svg viewBox="0 0 240 120" fill="none" className="w-full h-[100px] opacity-40">
+                    <path d="M20 100 C80 60 160 40 220 10" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" />
+                    <circle cx="220" cy="10" r="2.5" fill="#ffffff" />
+                    <path d="M20 100 C70 75 150 60 210 35" stroke="#1f2228" strokeWidth="0.8" strokeDasharray="3 3" />
+                  </svg>
+                ),
+              },
+              {
+                tag: '02 — DISCOVERY',
+                title: 'SEO & Indexing',
+                desc: 'Title tag lengths, meta descriptions, alt text, sitemaps, robots.txt exclusions, and canonical URLs.',
+                cta: 'Run audit',
+                svg: (
+                  <svg viewBox="0 0 240 120" fill="none" className="w-full h-[100px] opacity-40">
+                    <rect x="20" y="15" width="180" height="90" stroke="#ffffff" strokeWidth="1" />
+                    <line x1="20" y1="38" x2="200" y2="38" stroke="#ffffff" strokeWidth="0.8" />
+                    <circle cx="34" cy="26" r="2" fill="#ffffff" />
+                    <circle cx="44" cy="26" r="2" fill="#ffffff" />
+                    <circle cx="54" cy="26" r="2" fill="#ffffff" />
+                    <path d="M 34 58 L 48 68 L 34 78" stroke="#474747" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+                    <line x1="58" y1="78" x2="85" y2="78" stroke="#474747" strokeWidth="1.5" />
+                  </svg>
+                ),
+              },
+              {
+                tag: '03 — PERFORMANCE',
+                title: 'Web Vitals',
+                desc: 'Render-blocking scripts, uncompressed images, oversized JS bundles, and live LCP measurements.',
+                cta: 'Learn more',
+                svg: (
+                  <svg viewBox="0 0 240 120" fill="none" className="w-full h-[100px] opacity-40">
+                    <rect x="60" y="15" width="120" height="75" stroke="#ffffff" strokeWidth="1" />
+                    <rect x="75" y="28" width="120" height="75" stroke="#474747" strokeWidth="0.8" />
+                    <rect x="90" y="41" width="120" height="75" stroke="#1f2228" strokeWidth="0.8" />
+                    <line x1="108" y1="65" x2="178" y2="65" stroke="#474747" strokeWidth="0.8" strokeDasharray="3 3" />
+                    <line x1="108" y1="75" x2="165" y2="75" stroke="#474747" strokeWidth="0.8" strokeDasharray="3 3" />
+                  </svg>
+                ),
+              },
+            ].map(({ tag, title, desc, cta, svg }) => (
+              <div key={title} className="p-7 sm:p-9 flex flex-col gap-6">
+                <span className="font-mono text-[10px] tracking-[1.4px] text-[#474747] uppercase">{tag}</span>
+                <div className="flex flex-col gap-3">
+                  <h3
+                    className="font-sans font-normal text-white"
+                    style={{ fontSize: 'clamp(24px, 3vw, 32px)', letterSpacing: '-0.025em' }}
+                  >
+                    {title}
+                  </h3>
+                  <p className="font-sans text-[14px] leading-relaxed tracking-[-0.01em] text-[#7d8187]">{desc}</p>
+                </div>
+                <div className="border border-[#1f2228] bg-[#141619]/40 flex items-center justify-center p-4 h-[110px]">
+                  {svg}
+                </div>
+                <Link
+                  href="#scan"
+                  className="self-start rounded-full border border-[#474747] hover:border-white text-white font-sans text-[12px] tracking-[-0.02em] px-4 py-1.5 transition-colors"
+                >
+                  {cta} ↗
+                </Link>
               </div>
-              <h4 className="font-bold text-white">Security Vulnerabilities</h4>
-              <p className="text-gray-400 text-xs leading-relaxed">
-                Checks for exposed API keys (OpenAI, AWS, Stripe), unauthenticated endpoint API routes, CORS overrides, rate limiting, and missing cookie secure flags.
-              </p>
-            </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className="glass-card rounded-2xl p-6 border border-gray-800/80 flex flex-col gap-3">
-              <div className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                <Cpu className="h-5 w-5" />
-              </div>
-              <h4 className="font-bold text-white">SEO & Indexing Compliance</h4>
-              <p className="text-gray-400 text-xs leading-relaxed">
-                Audits pages for unique title tags, descriptive meta tag lengths, alt-text images, sitemaps, robots.txt exclusions, canonical URLs, and broken link responses.
-              </p>
-            </div>
+      {/* ─── Workflow / Copy-prompt ──────────────────── */}
+      <section className="border-t border-[#1f2228] py-24 sm:py-32">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 flex flex-col lg:flex-row items-start gap-16 lg:gap-24">
 
-            <div className="glass-card rounded-2xl p-6 border border-gray-800/80 flex flex-col gap-3">
-              <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                <Zap className="h-5 w-5" />
-              </div>
-              <h4 className="font-bold text-white">LCP & Web Vitals Speed</h4>
-              <p className="text-gray-400 text-xs leading-relaxed">
-                Flags unoptimized render-blocking scripts, uncompressed image assets, large unminified JS libraries, and determines LCP metrics using live Playwright test page loads.
-              </p>
+          {/* Left */}
+          <div className="flex-1 flex flex-col gap-6">
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Workflow ]</span>
+            <h2
+              className="font-sans font-normal text-white"
+              style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
+            >
+              Stop reading source files.<br />Copy the fix prompt.
+            </h2>
+            <p className="font-sans text-[15px] leading-relaxed tracking-[-0.01em] text-[#7d8187] max-w-[440px]">
+              For every issue detected, VibeAudit generates a precise fix prompt that specifies the file path, affected lines, and exact change needed. Paste directly into Cursor, Copilot, or Bolt.
+            </p>
+            <ul className="flex flex-col gap-3 mt-2">
+              {[
+                'File-path specific and framework-aware',
+                'Corrected variables and config values included',
+                'Validated against compile regressions',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3 font-sans text-[14px] tracking-[-0.01em] text-[#7d8187]">
+                  <span className="mt-0.5 shrink-0 text-white">+</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Right — fix prompt card */}
+          <div className="flex-1 w-full border border-[#1f2228] bg-[#0c0c0b] font-mono">
+            {/* Card header */}
+            <div className="flex items-center justify-between border-b border-[#1f2228] px-5 py-3">
+              <span className="text-[10px] tracking-[1.2px] text-[#474747] uppercase">[ Fix Prompt ]</span>
+              <span className="flex items-center gap-1.5 text-[10px] tracking-[1.2px] text-[#22c55e] uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" />
+                Active
+              </span>
+            </div>
+            {/* File path */}
+            <div className="border-b border-[#1f2228] px-5 py-2.5 text-[11px] text-[#474747]">
+              app/api/auth/route.ts · line 14–22
+            </div>
+            {/* Prompt body */}
+            <div className="px-5 py-5 text-[12px] leading-relaxed text-[#7d8187]">
+              {`Fix the unauthenticated endpoint issue in app/api/auth/route.ts. The GET handler returns user profile data without session verification. Import createClient and fetch the session first. If no session found, return a 401: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }).`}
+            </div>
+            {/* Footer */}
+            <div className="border-t border-[#1f2228] flex items-center justify-between px-5 py-3">
+              <span className="text-[10px] tracking-[1.2px] text-[#474747] uppercase">Issue 1 of 7 · Security</span>
+              <button className="rounded-full border border-[#474747] hover:border-white text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors">
+                Copy ↗
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Copy-paste demonstration */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 z-10 flex flex-col lg:flex-row items-center gap-12">
-        <div className="flex-1 flex flex-col gap-6">
-          <h2 className="text-3xl font-extrabold tracking-tight text-white leading-tight">
-            Stop reading source files. Just copy-paste the fix prompt.
-          </h2>
-          <p className="text-gray-400 text-sm leading-relaxed">
-            For every issue detected, VibeAudit generates a precise fix prompt that specifies the file path, the lines affected, and the exact code modification needed. Paste it directly in Cursor's chat composer. The AI handles the rewrite perfectly.
-          </p>
+      {/* ─── Pricing ────────────────────────────────── */}
+      <section id="pricing" className="border-t border-[#1f2228] py-24 sm:py-32">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
 
-          <div className="flex flex-col gap-3 text-xs text-gray-300">
-            <div className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-primary" />
-              <span>File-path specific and framework-aware</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-primary" />
-              <span>Corrected variables and configurations included</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-primary" />
-              <span>Validated to prevent compile regressions</span>
-            </div>
+          <div className="mb-16">
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Pricing ]</span>
+            <h2
+              className="mt-4 font-sans font-normal text-white"
+              style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
+            >
+              Simple, transparent plans
+            </h2>
           </div>
-        </div>
 
-        <div className="flex-1 w-full bg-black/60 border border-gray-800 rounded-3xl p-6 font-mono text-xs relative overflow-hidden max-w-lg shadow-2xl">
-          <div className="absolute top-2 right-2 px-2 py-1 bg-primary/10 border border-primary/20 text-primary text-[10px] rounded uppercase font-bold tracking-wider">
-            Fix Prompt
-          </div>
-          <span className="text-gray-500 font-bold block mb-3 font-mono">{`> TARGET: app/api/auth/route.ts`}</span>
-          <span className="text-gray-300 block mb-4 leading-relaxed">
-            {"Fix the unauthenticated endpoint issue in app/api/auth/route.ts. Currently, the GET handler returns user profile databases without verification. Import the createClient server helper and fetch the user session first. If no session is found, return a 401 response: return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })."}
-          </span>
-          <div className="border-t border-gray-800 pt-4 flex justify-between items-center text-[10px] text-gray-500">
-            <span>Copy Prompt</span>
-            <span className="text-primary">Ready to Paste into Cursor (Ctrl+I)</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 border border-[#1f2228] divide-y md:divide-y-0 md:divide-x divide-[#1f2228]">
+            {[
+              {
+                label: 'Free',
+                price: '$0',
+                sub: 'For testing individual pages',
+                features: ['1 scan per day', 'Top 3 issues per category', 'Up to 5 pages crawled', 'Generic fix prompts'],
+                cta: 'Start free',
+                highlight: false,
+              },
+              {
+                label: 'Pro',
+                price: '$19',
+                priceSub: '/ mo',
+                sub: 'For active vibe coders',
+                features: ['Unlimited scans', 'All issues, no gating', 'Up to 20 pages crawled', 'Line-aware fix prompts'],
+                cta: 'Upgrade',
+                highlight: true,
+              },
+              {
+                label: 'Team',
+                price: '$49',
+                priceSub: '/ mo',
+                sub: 'For startups and agencies',
+                features: ['Unlimited scans', 'Up to 50 pages crawled', 'Custom AI tool configs', 'Team member seats'],
+                cta: 'Start trial',
+                highlight: false,
+              },
+            ].map(({ label, price, priceSub, sub, features, cta, highlight }) => (
+              <div
+                key={label}
+                className={`relative flex flex-col gap-8 p-7 sm:p-9 ${highlight ? 'bg-[#141619]' : 'bg-transparent'}`}
+              >
+                {highlight && (
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 border border-[#1f2228] bg-[#141619] px-3 py-0.5 font-mono text-[9px] tracking-[1.4px] text-white uppercase whitespace-nowrap">
+                    [ Most Popular ]
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-1.5">
+                  <span className="font-mono text-[10px] tracking-[1.4px] text-[#474747] uppercase">{label}</span>
+                  <div className="flex items-baseline gap-1">
+                    <span className="font-sans text-[36px] tracking-[-0.04em] text-white">{price}</span>
+                    {priceSub && <span className="font-sans text-[14px] text-[#474747]">{priceSub}</span>}
+                  </div>
+                  <span className="font-sans text-[13px] text-[#7d8187] tracking-[-0.01em]">{sub}</span>
+                </div>
+
+                <ul className="flex flex-col gap-2.5 border-t border-[#1f2228] pt-6">
+                  {features.map((f) => (
+                    <li key={f} className="flex items-center gap-2.5 font-sans text-[13px] text-[#7d8187]">
+                      <span className="text-white text-[10px]">+</span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+
+                <Link
+                  href="/signup"
+                  className={`mt-auto rounded-full border text-white font-sans text-[12px] tracking-[-0.02em] py-2.5 text-center transition-colors ${highlight ? 'border-white hover:opacity-80' : 'border-[#474747] hover:border-white'}`}
+                >
+                  {cta} ↗
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Pricing Section */}
-      <section className="border-t border-gray-900 py-24 bg-black/20 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-extrabold text-white tracking-tight">Flexible, developer-friendly pricing</h2>
-            <p className="text-gray-400 text-sm mt-2">Get started free. Upgrade anytime to secure all deployments.</p>
-          </div>
+      {/* ─── Footer ─────────────────────────────────── */}
+      <footer className="border-t border-[#1f2228] relative overflow-hidden">
+        {/* Amber horizon gradient */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 left-0 w-full h-[500px]"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(255,99,8,0.055) 0%, rgba(189,201,230,0.015) 55%, transparent 100%)',
+          }}
+        />
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {/* Free */}
-            <div className="glass-card rounded-2xl p-8 border border-gray-800 flex flex-col gap-6 relative">
-              <div>
-                <h4 className="font-bold text-white text-lg">Free Plan</h4>
-                <p className="text-gray-500 text-xs mt-1">For testing individual pages</p>
-                <div className="mt-4">
-                  <span className="text-3xl font-extrabold text-white">$0</span>
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 pt-16 pb-10">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-10 pb-12 border-b border-[#1f2228]">
+            {[
+              { heading: 'VibeAudit', links: [{ label: 'About', href: '/about' }, { label: 'Blog', href: '/blog' }, { label: 'Careers', href: '/careers' }] },
+              { heading: 'Product', links: [{ label: 'Scan', href: '#scan' }, { label: 'API', href: '/api-info' }, { label: 'Audit Modules', href: '/features-list' }] },
+              { heading: 'Resources', links: [{ label: 'Docs', href: '/docs' }, { label: 'Status', href: '/status' }, { label: 'Support', href: '/support' }] },
+              { heading: 'Company', links: [{ label: 'News', href: '/news' }, { label: 'Shop', href: '/shop' }] },
+              { heading: 'Legal', links: [{ label: 'Privacy', href: '/privacy' }, { label: 'Terms', href: '/terms' }] },
+            ].map(({ heading, links }) => (
+              <div key={heading} className="flex flex-col gap-3.5">
+                <span className="font-mono text-[10px] tracking-[1.4px] text-white uppercase">{heading}</span>
+                <div className="flex flex-col gap-2.5">
+                  {links.map(({ label, href }) => (
+                    <Link
+                      key={label}
+                      href={href}
+                      className="font-sans text-[14px] tracking-[-0.01em] text-[#7d8187] hover:text-white transition-colors"
+                    >
+                      {label}
+                    </Link>
+                  ))}
                 </div>
               </div>
+            ))}
+          </div>
 
-              <ul className="text-xs text-gray-400 flex flex-col gap-3">
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> 1 scan per day</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Top 3 issues per category</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Crawls up to 5 pages</li>
-                <li className="flex items-center gap-2 text-gray-650"><Lock className="h-3.5 w-3.5 mr-0.5 inline" /> Generic fix prompts only</li>
-              </ul>
-
-              <Link
-                href="/signup"
-                className="w-full bg-gray-900 hover:bg-gray-800 text-gray-300 border border-gray-850 rounded-xl py-3 text-center text-xs font-semibold transition mt-auto"
-              >
-                Sign Up Free
-              </Link>
-            </div>
-
-            {/* Pro */}
-            <div className="glass-panel rounded-2xl p-8 border border-primary/40 flex flex-col gap-6 relative shadow-lg shadow-primary/5">
-              <div className="absolute top-0 right-8 transform -translate-y-1/2 bg-primary text-white text-[9px] font-black uppercase px-3 py-1 rounded-full tracking-wider">
-                Popular
-              </div>
-              <div>
-                <h4 className="font-bold text-white text-lg">Pro Plan</h4>
-                <p className="text-gray-400 text-xs mt-1">For active vibe coders</p>
-                <div className="mt-4">
-                  <span className="text-3xl font-extrabold text-white">$19</span>
-                  <span className="text-gray-500 text-xs font-normal"> / month</span>
-                </div>
-              </div>
-
-              <ul className="text-xs text-gray-300 flex flex-col gap-3">
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Unlimited scans</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> View all issues (no gating)</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Crawl up to 20 pages</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Line-aware fix prompts</li>
-              </ul>
-
-              <Link
-                href="/signup"
-                className="w-full bg-primary hover:bg-primary-hover text-white rounded-xl py-3 text-center text-xs font-semibold shadow-lg shadow-primary/20 transition mt-auto"
-              >
-                Upgrade Now
-              </Link>
-            </div>
-
-            {/* Team */}
-            <div className="glass-card rounded-2xl p-8 border border-gray-800 flex flex-col gap-6 relative">
-              <div>
-                <h4 className="font-bold text-white text-lg">Team Plan</h4>
-                <p className="text-gray-500 text-xs mt-1">For startups and agencies</p>
-                <div className="mt-4">
-                  <span className="text-3xl font-extrabold text-white">$49</span>
-                  <span className="text-gray-500 text-xs font-normal"> / month</span>
-                </div>
-              </div>
-
-              <ul className="text-xs text-gray-400 flex flex-col gap-3">
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Unlimited scans</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Crawl up to 50 pages</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Custom AI tool configurations</li>
-                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> Team member seats</li>
-              </ul>
-
-              <Link
-                href="/signup"
-                className="w-full bg-gray-900 hover:bg-gray-800 text-gray-300 border border-gray-850 rounded-xl py-3 text-center text-xs font-semibold transition mt-auto"
-              >
-                Start Free Trial
-              </Link>
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[10px] tracking-[1.2px] text-[#474747] uppercase">
+            <span>© 2026 VibeAudit. Keep vibe coding, securely.</span>
+            <div className="flex gap-6">
+              <Link href="https://x.com" className="hover:text-white transition-colors">X (Twitter)</Link>
+              <Link href="https://github.com" className="hover:text-white transition-colors">GitHub</Link>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-gray-900 py-8 bg-black/40 text-center text-xs text-gray-500 mt-auto z-10">
-        <p>© 2026 VibeAudit. All rights reserved. Keep vibe coding, securely.</p>
       </footer>
     </div>
   );

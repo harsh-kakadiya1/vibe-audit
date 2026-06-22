@@ -1,79 +1,57 @@
-# Inngest — Style Reference
-> Warm-black observatory — quiet, instrument-grade, lit by a single amber pilot light
+# xAI — Style Reference
+> cosmic void pierced by a single luminous thread
 
 **Theme:** dark
 
-Inngest operates in a dim, warm-toned command-center idiom: near-black canvas with a faint umber undertone, hairline borders instead of shadows, and geometry scattered like circuit-board fragments across negative space. Type does the heavy lifting — a humanist sans (CircularXX) at 300/400 weight keeps the UI conversational while a display cut (Whyte) at 300 weight with extreme negative tracking whispers rather than shouts headlines. A single muted gold (#cab16a) is the only chromatic accent reserved for primary actions; green, red, and gold appear as decorative punctuation in floating geometric shapes, never on functional UI. Surfaces stack through four warm-tinted grays (#0c0a09 → #1c1917 → #292524 → #44403c) so cards and elevated panels read as luminance shifts, not color shifts.
+xAI operates in the visual language of deep space: a near-black void where a single luminous word becomes the only source of light. The interface is almost entirely monochrome — pure whites and graphite grays on absolute black — treating the product wordmark as a celestial object that emits its own glow. Typography is whisper-thin (weight 400 across all sizes), trusting negative space and tight tracking to do the heavy lifting rather than weight or decoration. Components are skeletal: ghost pills, hairline borders at #1f2228, inputs defined only by a subtle focus ring, and abstract line illustrations that hint at cosmic phenomena. The only chromatic punctuation is a single electric blue (#2563eb) for input focus, and a warm amber light wash bleeding up from the footer horizon — the system treats color as rare atmospheric event, not decoration.
 
 ## Tokens — Colors
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|
-| Obsidian | `#0c0a09` | `--color-obsidian` | Page background, hero canvas, base surface — carries a warm umber undertone rather than neutral black so the page reads as lit, not void |
-| Graphite | `#1c1917` | `--color-graphite` | Card surface, elevated panels, nav bar, footer — one step lighter than canvas to create depth without color shift |
-| Charcoal | `#292524` | `--color-charcoal` | Higher elevation surfaces, input fields, nested cards — second step in the surface stack |
-| Slate | `#44403c` | `--color-slate` | Tertiary surface, hover states on dark panels, subtle dividers in dense contexts |
-| Stone | `#57534e` | `--color-stone` | Supporting neutral for secondary UI, dividers, and muted labels. Do not promote it to the primary CTA color |
-| Ash | `#78716c` | `--color-ash` | Muted icon color, secondary metadata text, inactive stroke |
-| Pebble | `#a8a29e` | `--color-pebble` | Tertiary text, captions, supporting metadata |
-| Mist | `#d6d3d1` | `--color-mist` | Secondary text, link hover, subtle icon stroke |
-| Fog | `#e5e7eb` | `--color-fog` | Primary text, headings, nav links — the dominant text color across the interface |
-| Bone | `#f6f6f6` | `--color-bone` | High-emphasis text, button labels on dark fills, hero headline accent |
-| Pure | `#ffffff` | `--color-pure` | Maximum contrast text, logo wordmark, high-priority callouts |
-| Pilot Gold | `#cab16a` | `--color-pilot-gold` | Yellow supporting accent for decorative details and low-frequency emphasis |
-| Circuit Green | `#89b482` | `--color-circuit-green` | Decorative geometry only — floating triangle/quarter-circle accents in hero and section backgrounds; never used on buttons or states |
-| Signal Red | `#ea6962` | `--color-signal-red` | Red supporting accent for decorative details and low-frequency emphasis |
+| Void Black | `#0c0c0b` | `--color-void-black` | Page canvas, input fills, icon backgrounds — the base layer everything floats on |
+| Graphite | `#1f2228` | `--color-graphite` | Hairline borders across all containers, cards, nav separators, and input outlines — defines structural edges without contrast |
+| Charcoal | `#141619` | `--color-charcoal` | Secondary border tone for deeper structural edges |
+| Smoke | `#474747` | `--color-smoke` | Dark borders and separators for elevated surfaces and inverted UI. Do not promote it to the primary CTA color |
+| Ash | `#7d8187` | `--color-ash` | Muted helper text, badge labels, secondary nav links — the voice that whispers rather than speaks |
+| Bone | `#71717a` | `--color-bone` | Input focus ring shadow at 0px 0px 0px 2px — the only ambient glow in the system |
+| Stellar White | `#ffffff` | `--color-stellar-white` | Primary text, icon strokes, ghost-pill borders, and the hero wordmark — everything that should feel like emitted light |
+| Signal Blue | `#2563eb` | `--color-signal-blue` | Input focus border — the single chromatic accent, used exclusively to signal active state in text fields |
+| Horizon Amber | `linear-gradient(to top, rgba(255, 99, 8, 0.1), rgba(189, 201, 230, 0.1), rgba(151, 196, 255, 0.1))` | `--color-horizon-amber` | Footer atmospheric wash — warm light bleeding from the bottom edge, transitioning through to cool blue at the horizon line |
 
 ## Tokens — Typography
 
-### CircularXX — Workhorse sans for body, nav, buttons, cards, and form labels. Weight 400 is the UI default; 500 for button text and emphasized labels; 300 appears in the logotype wordmark. The slight negative tracking (-0.019em) tightens the humanist forms into a more instrumented feel. · `--font-circularxx`
-- **Substitute:** Inter, Söhne, General Sans
-- **Weights:** 300, 400, 500, 600
-- **Sizes:** 12, 14, 16, 18, 20, 24, 72
-- **Line height:** 1.20–1.75
-- **Letter spacing:** -0.019em
-- **Role:** Workhorse sans for body, nav, buttons, cards, and form labels. Weight 400 is the UI default; 500 for button text and emphasized labels; 300 appears in the logotype wordmark. The slight negative tracking (-0.019em) tightens the humanist forms into a more instrumented feel.
-
-### Whyte — Display face for hero headlines and section titles. Weight 300 at 72px with -0.056em tracking is the signature move: anti-convention for a dev tool, where most competitors use 700-800. The whisper-weight display creates authority through restraint — the type breathes instead of pushing. · `--font-whyte`
-- **Substitute:** Söhne, GT America, Switzer
-- **Weights:** 300, 400, 600, 700
-- **Sizes:** 16, 24, 30, 36, 48, 72
-- **Line height:** 1.00–1.50
-- **Letter spacing:** -0.056em at display, -0.025em at subhead
-- **Role:** Display face for hero headlines and section titles. Weight 300 at 72px with -0.056em tracking is the signature move: anti-convention for a dev tool, where most competitors use 700-800. The whisper-weight display creates authority through restraint — the type breathes instead of pushing.
-
-### Whyte Inktrap — Mid-size headings (30-60px) where the inktrap terminals prevent thin strokes from closing up at smaller display sizes. Bridges the gap between the light display weight and readable mid-size headings. · `--font-whyte-inktrap`
-- **Substitute:** Söhne Breit, GT America Expanded
-- **Weights:** 400, 500, 600
-- **Sizes:** 18, 30, 36, 48, 60
-- **Line height:** 1.00–1.56
-- **Letter spacing:** -0.056em at display, -0.025em at mid
-- **Role:** Mid-size headings (30-60px) where the inktrap terminals prevent thin strokes from closing up at smaller display sizes. Bridges the gap between the light display weight and readable mid-size headings.
-
-### CircularXXMono — Code snippets, monospaced labels, technical metadata, version strings. Limited to 12-18px — always auxiliary, never structural. · `--font-circularxxmono`
-- **Substitute:** JetBrains Mono, IBM Plex Mono
+### universalSans — All display, heading, and body text — used universally across hero wordmark, section titles, card titles, descriptions, and navigation · `--font-universalsans`
+- **Substitute:** Inter
 - **Weights:** 400
-- **Sizes:** 12, 14, 18
-- **Line height:** 1.33–1.63
-- **Letter spacing:** normal
-- **Role:** Code snippets, monospaced labels, technical metadata, version strings. Limited to 12-18px — always auxiliary, never structural.
+- **Sizes:** 16px, 20px, 36px, 48px, 80px
+- **Line height:** 1.00, 1.11, 1.20, 1.40, 1.50
+- **Letter spacing:** -0.025em applied at all sizes (-0.4px at 16px, -0.5px at 20px, -0.9px at 36px, -1.2px at 48px, -2.0px at 80px)
+- **Role:** All display, heading, and body text — used universally across hero wordmark, section titles, card titles, descriptions, and navigation
+
+### GeistMono — Eyebrow labels in [ BRACKETS ], nav links, badge text, button micro-labels — tracked out at +0.1em to function as technical metadata · `--font-geistmono`
+- **Substitute:** JetBrains Mono
+- **Weights:** 400
+- **Sizes:** 12px, 14px
+- **Line height:** 1.33, 1.43, 2.00
+- **Letter spacing:** 0.1em (1.2px at 12px, 1.4px at 14px)
+- **Role:** Eyebrow labels in [ BRACKETS ], nav links, badge text, button micro-labels — tracked out at +0.1em to function as technical metadata
 
 ### Type Scale
 
 | Role | Size | Line Height | Letter Spacing | Token |
 |------|------|-------------|----------------|-------|
-| caption | 12px | 1.5 | -0.019px | `--text-caption` |
-| body-sm | 14px | 1.56 | -0.019px | `--text-body-sm` |
-| body | 16px | 1.5 | -0.019px | `--text-body` |
-| subheading | 20px | 1.4 | -0.025px | `--text-subheading` |
-| heading-sm | 24px | 1.33 | -0.025px | `--text-heading-sm` |
-| heading | 36px | 1.2 | -0.056px | `--text-heading` |
-| heading-lg | 48px | 1.11 | -0.056px | `--text-heading-lg` |
-| display | 72px | 1 | -0.056px | `--text-display` |
+| mono-badge | 12px | 1.33 | 1.2px | `--text-mono-badge` |
+| mono-label | 14px | 1.43 | 1.4px | `--text-mono-label` |
+| body | 16px | 1.4 | -0.4px | `--text-body` |
+| body-lg | 20px | 1.5 | -0.5px | `--text-body-lg` |
+| heading | 36px | 1.2 | -0.9px | `--text-heading` |
+| heading-lg | 48px | 1.11 | -1.2px | `--text-heading-lg` |
+| display | 80px | 1 | -2px | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 
-**Base unit:** 8px
+**Base unit:** 4px
 
 **Density:** comfortable
 
@@ -81,181 +59,177 @@ Inngest operates in a dim, warm-toned command-center idiom: near-black canvas wi
 
 | Name | Value | Token |
 |------|-------|-------|
+| 4 | 4px | `--spacing-4` |
 | 8 | 8px | `--spacing-8` |
+| 12 | 12px | `--spacing-12` |
 | 16 | 16px | `--spacing-16` |
+| 20 | 20px | `--spacing-20` |
 | 24 | 24px | `--spacing-24` |
 | 32 | 32px | `--spacing-32` |
 | 40 | 40px | `--spacing-40` |
 | 48 | 48px | `--spacing-48` |
 | 64 | 64px | `--spacing-64` |
-| 80 | 80px | `--spacing-80` |
-| 96 | 96px | `--spacing-96` |
 | 128 | 128px | `--spacing-128` |
-| 144 | 144px | `--spacing-144` |
-| 160 | 160px | `--spacing-160` |
-| 192 | 192px | `--spacing-192` |
 
 ### Border Radius
 
 | Element | Value |
 |---------|-------|
-| tags | 9999px |
-| cards | 12px |
-| inputs | 4px |
+| cards | 0px |
+| inputs | 24px |
 | buttons | 9999px |
 
 ### Shadows
 
 | Name | Value | Token |
 |------|-------|-------|
-| subtle | `rgba(0, 0, 0, 0.05) 0px 1px 2px 0px` | `--shadow-subtle` |
-| subtle-2 | `rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0p...` | `--shadow-subtle-2` |
-| xl | `rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1)...` | `--shadow-xl` |
+| subtle | `rgb(113, 113, 122) 0px 0px 0px 2px` | `--shadow-subtle` |
 
 ### Layout
 
 - **Page max-width:** 1200px
-- **Section gap:** 80-120px
+- **Section gap:** 96-120px
 - **Card padding:** 32px
-- **Element gap:** 16-24px
+- **Element gap:** 12-16px
 
 ## Components
 
-### Primary Pill Button
-**Role:** Hero and section CTAs (e.g., 'Start building for free', 'Sign up')
+### Top Navigation Bar
+**Role:** Persistent header across all pages
 
-Pill shape (9999px radius), Pilot Gold (#cab16a) fill, #0c0a09 text, CircularXX weight 500 at 14-16px, horizontal padding 20px, vertical padding 10px. No border. No shadow. The gold against warm-black is the page's only chromatic permission — used sparingly so it always feels switched on.
+Transparent background, no border, 80px tall. Left: xAI logomark (X mark) in white, 12px gap, then horizontal nav links in GeistMono 14px tracked +0.1em at #ffffff. Right: 'TRY GROK' ghost pill button. Nav items separated by visual spacing, not dividers.
 
-### Ghost Outline Button
-**Role:** Secondary CTAs (e.g., 'Get a demo', 'Contact us')
+### Ghost Pill CTA
+**Role:** Primary action button (TRY GROK in nav, READ ANNOUNCEMENT in hero)
 
-Pill shape (9999px radius), transparent fill, 1px border in #44403c, Fog (#e5e7eb) text, CircularXX weight 400 at 14-16px, padding 20px horizontal / 10px vertical. Hover lifts border to #78716c.
+Pill shape (9999px radius), 1px solid #ffffff border, transparent background, white text in universalSans 14px weight 400. Padding 8px 20px. No fill state — remains outlined on hover. Arrow icons (↗) appended in 12px for directional intent.
 
-### Nav Link
-**Role:** Top navigation items and footer links
+### Ghost Card Action Button
+**Role:** Card-level call-to-action (USE NOW, BUILD NOW, LEARN MORE)
 
-CircularXX weight 400 at 14px, Mist (#d6d3d1) default, Fog (#e5e7eb) hover, no underline. Padding 12px horizontal. Active page uses Pilot Gold underline or text color.
+Pill shape (9999px radius), 1px solid #474747 border, transparent background, white text in universalSans 14px. Arrow icon (↗) trailing. Lower-contrast than the nav CTA — signals secondary action within card context.
 
-### Feature Card
-**Role:** 3-column grid cards in feature sections (Infraless, Agnostic, Observable)
+### Navigation Link
+**Role:** Top-nav menu items (GROK, API, COMPANY, COLOSSUS, CAREERS, etc.)
 
-Graphite (#1c1917) fill, 1px border in #292524, 12px radius, padding 32px. Icon at top in single chromatic color (green or gold) at 24px, CircularXX weight 500 at 20px heading, 14px body in #a8a29e. No shadow — depth comes from the surface stack.
+GeistMono 14px weight 400, letter-spacing 0.1em, color #ffffff. No hover state styling. Lettercase: uppercase.
 
-### Trust Credential Card
-**Role:** Enterprise feature items in 'Built for trust' section
+### Hero Wordmark
+**Role:** Centerpiece of the landing hero
 
-Transparent fill, 1px border-bottom in #292524 (hairline divider pattern), padding 16px vertical / 24px horizontal. Heading in CircularXX uppercase at 12px, weight 500, +0.05em tracking. Body in #a8a29 at 14px.
+universalSans 80px weight 400, line-height 1.0, letter-spacing -2.0px, color #ffffff. Renders as a massive luminous 'Grok' text — the typographic hero IS the visual hero. Backed by a dramatic light-source gradient bloom radiating from the right side.
 
-### Open Source Badge
-**Role:** Nav bar GitHub link with star count
+### Search / Chat Input
+**Role:** Primary input for user queries in hero
 
-Ghost outline (1px #44403c border), pill radius, CircularXX at 14px, Fog text, small GitHub icon. Padding 8px 16px. Star count in #d6d3d1.
+Full container width, ~600px centered. Background #0c0c0b (same as canvas — no fill contrast). 1px solid #1f2228 border, 24px radius. Padding 20px top/bottom. Placeholder 'What do you want to know?' in #7d8187, universalSans 16px. On focus: 2px ring shadow in #71717a (0px 0px 0px 2px). Trailing circular submit button with up-arrow icon, 1px #1f2228 border.
 
-### Hero Headline
-**Role:** 72px display headline on hero sections
+### Announcement Banner
+**Role:** Hero-bottom callout for product updates
 
-Whyte weight 300 at 72px, line-height 1.0, letter-spacing -0.056em, color Fog (#e5e7eb). Two-line layout with line break creating a deliberate pause. Sets the whisper-weight authority for the entire site.
+Two-line text block: headline in universalSans 16px #ffffff, subtext in #7d8187. Ghost pill CTA aligned right. No background or border — floats on canvas.
 
-### Section Subtitle
-**Role:** Descriptive paragraph below section headings
+### Section Eyebrow Label
+**Role:** Pre-title metadata (e.g., '[ PRODUCTS ]')
 
-CircularXX weight 400 at 18px, line-height 1.56, color #a8a29e. Max-width ~640px when used as a lead paragraph under a centered heading.
+GeistMono 12px weight 400, letter-spacing 0.1em, color #7d8187. Enclosed in square brackets with spaces — functions as a technical spec annotation, not a heading.
 
-### Customer Logo Strip
-**Role:** Row of trusted-by company logos in hero and dedicated section
+### Section Title
+**Role:** Primary heading for content sections ('AI for all humanity')
 
-Horizontal flex row, logos in Fog (#e5e7eb) or white at 60-70% opacity, consistent baseline height ~20px, gap 32-48px. No borders or cards — logos sit directly on canvas with breathing room.
+universalSans 48px weight 400, line-height 1.11, letter-spacing -1.2px, color #ffffff. Left-aligned. No max-width constraint — runs natural width.
 
-### Decorative Geometry
-**Role:** Background scatter elements in hero and section headers
+### Product Card
+**Role:** Feature card in 3-column grid (Grok, API, Developer Docs)
 
-Floating quarter-circles and right-triangles in Pilot Gold (#cab16a), Circuit Green (#89b482), and Signal Red (#ea6962). Absolutely positioned, 40-80px size, partially clipped by section edges. 15-20% opacity in some placements. Never overlap text or interactive elements.
+No background fill, no card border — cards are typographic columns separated by column gap only. Structure: card title (universalSans 36px weight 400, -0.9px tracking, #ffffff) → description (16px #7d8187) → abstract line illustration (1px #1f2228 strokes, ~200px tall) → ghost pill action at bottom. Column gap: 24px.
 
-### Inline Code Token
-**Role:** Function names, file references, and method calls within body text
+### Abstract Line Illustration
+**Role:** Decorative visual within product cards
 
-CircularXXMono at 14px, text in #d8a657 (warm amber) to distinguish from regular body text. No background pill — inline within the sentence flow.
+Thin 1px line art in #1f2228 — a comet arc for Grok, a terminal window frame for API, stacked document rectangles for Developer Docs. Minimal, geometric, monochrome. Functions as iconography, not illustration.
 
-### Nav Dropdown Indicator
-**Role:** Chevron on nav items with submenus (Platform, Resources)
+### Footer Link Column
+**Role:** Site-map navigation in 5-column footer
 
-4px solid downward chevron, 1.5px stroke weight, color #78716c default, Mist on hover. Sits 4px right of the nav link text.
+Column header in GeistMono 12px tracked 0.1em, color #ffffff. Links below in universalSans 16px weight 400, color #ffffff, 8px row gap. No hover indicators. No dividers between columns.
+
+### Footer Horizon Glow
+**Role:** Atmospheric gradient wash at page bottom
+
+Full-bleed linear gradient at the footer: warm amber (rgba(255, 99, 8, 0.1)) at the bottom edge, transitioning through cool blue (rgba(151, 196, 255, 0.1)) upward. Creates a sunrise/horizon effect against the void black — the only large-scale color event in the system.
 
 ## Do's and Don'ts
 
 ### Do
-- Use Pilot Gold (#cab16a) exclusively for primary action fills — it is the only chromatic color permitted on functional UI elements
-- Set hero headlines at 72px Whyte weight 300 with -0.056em tracking; the whisper-weight display is the site's signature voice
-- Layer surfaces using the warm-gray stack (#0c0a09 → #1c1917 → #292524 → #44403c) to create depth without introducing hue
-- Use 9999px radius for all buttons, badges, and tags to maintain the pill-shape consistency
-- Set body text at 16px CircularXX weight 400 with -0.019em tracking; never go below 14px for readable content
-- Place floating geometric shapes (triangles, quarter-circles) in gold, green, and red as background atmosphere — they are decorative, not informative
-- Maintain 80-120px vertical breathing room between major sections to preserve the observatory spaciousness
+- Use #0c0c0b as the only canvas color — never introduce grays or off-blacks for page backgrounds
+- Apply 9999px radius to all buttons, tags, and pill-shaped elements
+- Define all structural edges with 1px solid #1f2228 borders — no shadows, no fills for separation
+- Use universalSans weight 400 at all sizes — hierarchy comes from size and tracking, never weight
+- Apply -0.025em letter-spacing to all universalSans text at every size
+- Reserve #2563eb exclusively for input focus borders — never for buttons, links, or decorative elements
+- Keep the amber horizon gradient as a full-bleed footer atmospheric event only — never repeat as section background
 
 ### Don't
-- Do not use green (#89b482) or red (#ea6962) on buttons, badges, or status indicators — they are decorative-only and lose meaning if repurposed
-- Do not use bold (700+) weights for headlines — the entire display system is built on the restraint of weight 300
-- Do not introduce drop shadows beyond the single subtle nav shadow (rgba(0,0,0,0.05) 0 1px 2px); depth comes from surface stack, not blur
-- Do not use pure #000000 as a background — the warm undertone of #0c0a09 is what makes the dark theme feel lit rather than void
-- Do not set body text below 14px or use weights above 500 for paragraphs — the type system is designed for quiet scanning, not shouting
-- Do not place text directly over decorative geometry — always maintain 40px+ clear space between type and floating shapes
-- Do not add gradients to functional UI elements; the palette is deliberately flat, letting the gold accent do the chromatic work
+- Never add background fills to cards — they must remain transparent, defined only by column gap and typography
+- Never use weight 500+ — the system operates entirely at weight 400, and introducing bold breaks the whisper-quiet voice
+- Never use shadows for elevation beyond the single 2px input focus ring — depth comes from luminosity, not z-axis
+- Never use color for decorative purposes — #2563eb is functional (input focus) and the amber gradient is atmospheric (footer only)
+- Never round card corners with 8-16px radii — cards have no radius (0px), only inputs (24px) and pills (9999px) are rounded
+- Never add hover state background fills to ghost buttons — they remain outlined at all times
+- Never introduce photography, human imagery, or product screenshots — the system is abstract and atmospheric only
 
 ## Surfaces
 
 | Level | Name | Value | Purpose |
 |-------|------|-------|---------|
-| 0 | Canvas | `#0c0a09` | Page background, hero sections, full-bleed bands |
-| 1 | Card | `#1c1917` | Feature cards, pricing panels, content blocks sitting on canvas |
-| 2 | Elevated | `#292524` | Nested elements, hover states, input fields, code blocks |
-| 3 | Overlay | `#44403c` | Modals, popovers, highest elevation surfaces |
+| 0 | Void | `#0c0c0b` | Page canvas — the space everything exists in |
+| 1 | Input Surface | `#0c0c0b` | Text field fills, same as canvas — fields are defined by border + focus ring, not fill contrast |
 
 ## Elevation
 
-- **Sticky Nav:** `rgba(0, 0, 0, 0.05) 0px 1px 2px 0px`
-- **Button Hover:** `rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px`
-- **Feature Card (active/expanded state):** `rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1) 0px 8px 10px -6px`
+- **Input Focus:** `rgb(113, 113, 122) 0px 0px 0px 2px`
 
 ## Imagery
 
-The site is almost entirely typographic and geometric — no photography, no product screenshots, no illustrations. The visual language is built from scattered geometric primitives (quarter-circles, right-triangles) in gold, green, and red that float around hero and section backgrounds like circuit-board fragments. These shapes are partially clipped by section edges, creating a sense of a larger pattern extending beyond the viewport. Icons are minimal and single-color: 24px, 1.5px stroke, outline style in green or gold to match the decorative palette. The customer logo strip is the only repeated photographic content, rendered flat-white at reduced opacity. The overall effect is text-dominant with geometric atmosphere — the interface itself is the visual.
+The visual language is entirely abstract and atmospheric — no photography, no product screenshots, no human figures. The hero is a single dramatic light bloom: a radial gradient of white-to-blue luminance radiating from the right edge, as if a star is emerging from behind the 'Grok' wordmark. Product cards contain minimal 1px line drawings: a comet-arc sweep, a terminal window frame, stacked document rectangles. These are iconographic gestures, not illustrations. The footer introduces the system's only warm color — an amber-to-blue gradient horizon bleeding up from the bottom edge, suggesting atmospheric depth. Everything is geometric, monochrome, and restrained.
 
 ## Layout
 
-The page follows a single-column, centered max-width (1200px) structure with full-bleed dark bands. The hero is centered text-only with the 72px headline and scattered geometric shapes floating in the negative space. Sections alternate between centered headline+subhead compositions and left-aligned text+content blocks. Feature sets use a 3-column equal-width card grid with 24px gaps. The trust/credentials section uses a 2-column grid (label+description pairs). Customer logos sit in a single horizontal row below the hero and in a dedicated section with carousel controls. Vertical rhythm is generous — 80-120px between sections — creating a spacious observatory feel rather than a dense information layout. The sticky top nav is minimal: logo left, platform/resources dropdowns center-left, GitHub badge + sign-in + sign-up right.
+Full-bleed dark canvas with a max-width 1200px content container, centered. The hero is full-viewport: massive centered 'Grok' wordmark (~80px) with a dramatic light-source bloom from the right, a single search input below at ~600px width, and an announcement banner anchored to the bottom. Sections flow vertically with generous 96-120px gaps. The 'AI for all humanity' section uses a 3-column product card grid with 24px column gaps — cards are borderless, defined only by vertical column separation. The footer is a 5-column link grid that bleeds into a full-width amber horizon gradient. Navigation is a single transparent top bar with no border or background. The overall rhythm is: massive whitespace → luminous centerpiece → quiet grid → atmospheric close.
 
 ## Agent Prompt Guide
 
-**Quick Color Reference**
-- text: #e5e7eb (Fog)
-- background: #0c0a09 (Obsidian)
-- card surface: #1c1917 (Graphite)
-- border: #292524 (Charcoal)
+## Quick Color Reference
+- Canvas: #0c0c0b
+- Primary text: #ffffff
+- Borders: #1f2228 (hairline), #474747 (button outlines)
+- Muted text: #7d8187
+- Accent (input focus only): #2563eb
 - primary action: no distinct CTA color
-- accent: #cab16a (Pilot Gold) — same as primary action
 
-**3-5 Example Component Prompts**
+## Example Component Prompts
+1. **Hero wordmark section**: Full-bleed #0c0c0b canvas. Centered 'Grok' headline at 80px universalSans weight 400, #ffffff, letter-spacing -2.0px, line-height 1.0. Backed by a right-side radial light bloom. Below: a 600px-wide search input — 24px radius, 1px #1f2228 border, #0c0c0b fill, placeholder 'What do you want to know?' in #7d8187 universalSans 16px. Trailing circular submit button with ↑ icon.
 
-1. Create a hero section: Obsidian (#0c0a09) background. Centered headline at 72px Whyte weight 300, color Fog (#e5e7eb), letter-spacing -0.056em, line-height 1.0. Subtitle at 18px CircularXX weight 400, color #a8a29e. Two buttons: primary pill with Pilot Gold (#cab16a) fill, #0c0a09 text at 14px CircularXX weight 500, padding 10px 20px; secondary ghost pill with 1px #44403c border, Fog text. Scatter 4-6 decorative shapes (quarter-circles and triangles) in gold (#cab16a), green (#89b482), and red (#ea6962) around the hero edges at 40-80px size.
+2. **Ghost pill nav button**: 9999px radius, 1px #ffffff border, transparent background, text 'TRY GROK' in universalSans 14px weight 400 #ffffff. Padding 8px 20px. Include trailing ↗ icon at 12px.
 
-2. Create a feature card grid: 3 equal columns with 24px gap. Each card uses Graphite (#1c1917) fill, 1px Charcoal (#292524) border, 12px radius, 32px padding. Icon at top in Circuit Green (#89b482) at 24px outline style. Heading in CircularXX weight 500 at 20px, Fog text. Body at 14px CircularXX weight 400, color #a8a29e.
+3. **Product card column**: No background, no border. Title at 36px universalSans weight 400 #ffffff, letter-spacing -0.9px. Description at 16px #7d8187. Below: abstract 1px #1f2228 line illustration ~200px tall. Bottom: ghost pill action button (9999px radius, 1px #474747 border, white text, trailing ↗ arrow).
 
-3. Create a nav bar: Obsidian (#0c0a09) background, 1px bottom border in #292524, hairline shadow rgba(0,0,0,0.05) 0 1px 2px. Logo 'INGEST' in white CircularXX at 18px weight 600 left. Center: nav links in CircularXX 14px weight 400, Mist (#d6d3d1) color. Right: GitHub ghost badge (1px #44403c border, pill radius, 8px 16px padding) + Ghost outline 'Sign in' + Primary pill 'Sign up' in Pilot Gold.
+4. **Section header block**: Eyebrow label '[ PRODUCTS ]' in GeistMono 12px weight 400, letter-spacing 1.2px, color #7d8187. Section title below in universalSans 48px weight 400 #ffffff, letter-spacing -1.2px, line-height 1.11. Left-aligned within 1200px max-width container.
 
-4. Create a trust credentials section: 2-column grid with 40px row gaps. Each row: left column has uppercase CircularXX at 12px weight 500, +0.05em tracking, Fog color. Right column has body text at 14px CircularXX weight 400, #a8a29e color. Rows separated by 1px #292524 bottom border.
+5. **Footer link column**: Column header in GeistMono 12px weight 400 letter-spacing 1.2px #ffffff (e.g. 'COMPANY'). Links below in universalSans 16px weight 400 #ffffff with 8px row gap. No dividers. Full-bleed amber-to-blue gradient glow at the bottom edge of the footer.
 
-5. Create a decorative background layer: 8 geometric shapes absolutely positioned in a full-bleed section. Mix of quarter-circles (40-60px radius) and right-triangles (30-50px) in Pilot Gold (#cab16a), Circuit Green (#89b482), and Signal Red (#ea6962). Positions should be 20-30% from edges, partially clipped by the viewport. No shape should overlap text content areas.
+## Typography Philosophy
 
-## Decorative Geometry System
-
-The scattered shapes are not random — they form a vocabulary. Three shape types (quarter-circle, right-triangle, small filled square) in three colors (Pilot Gold, Circuit Green, Signal Red) at three sizes (40px, 60px, 80px) create combinatorial variety from minimal primitives. Always position shapes so they are partially clipped by a section edge — this implies the pattern continues beyond the viewport and prevents the shapes from feeling like stickers placed on the page. Never center a shape. Never place two same-color shapes adjacent. Maintain at least 200px between shapes to preserve negative space.
+The system uses only weight 400 across both typefaces. There is no bold, no semibold, no light — hierarchy is built entirely through size and tracking. Display text (80px) gets aggressive -2.0px tracking to tighten the letterforms into a single luminous mass; body text (16px) gets a gentler -0.4px. The monospace GeistMono runs in the opposite direction with +0.1em tracking, making it feel like technical metadata or console output rather than prose. This creates a deliberate tension: the human-facing language is whisper-quiet and spacious, while the system labels are mechanical and tracked-out.
 
 ## Similar Brands
 
-- **Linear** — Same dark warm-toned canvas (#0c0a09 family), whisper-weight display headlines, single accent color reserved exclusively for primary CTAs, and geometric decorative elements scattered in negative space
-- **Vercel** — Similar full-bleed dark sections with generous 80-120px vertical rhythm, centered hero pattern, and minimal surface elevation relying on hairline borders rather than shadows
-- **Resend** — Dev-tool brand using warm-black backgrounds, pill-shaped buttons, and a single muted chromatic accent (Resend uses white, Inngest uses gold) against a near-identical typographic restraint
-- **Cal.com** — Same approach to floating geometric primitives as background atmosphere, warm-neutral dark palette, and humanist sans-serif as the UI workhorse
+- **SpaceX** — Same near-black void canvas with white minimal sans-serif typography and dramatic light/luminance effects as the primary visual language
+- **Linear** — Dark-mode UI with single accent color, generous spacing, and weight-400-only typography creating whisper-quiet hierarchy
+- **Vercel** — GeistMono monospace labels for metadata, hairline borders, pill-shaped ghost buttons, and near-black canvas
+- **Anthropic** — Dark monochromatic palette with minimal chromatic accent, large luminous display type, and abstract atmospheric backgrounds
+- **Stripe** — Clean restrained typography with tight letter-spacing on display sizes and pill-shaped UI controls
 
 ## Quick Start
 
@@ -264,103 +238,82 @@ The scattered shapes are not random — they form a vocabulary. Three shape type
 ```css
 :root {
   /* Colors */
-  --color-obsidian: #0c0a09;
-  --color-graphite: #1c1917;
-  --color-charcoal: #292524;
-  --color-slate: #44403c;
-  --color-stone: #57534e;
-  --color-ash: #78716c;
-  --color-pebble: #a8a29e;
-  --color-mist: #d6d3d1;
-  --color-fog: #e5e7eb;
-  --color-bone: #f6f6f6;
-  --color-pure: #ffffff;
-  --color-pilot-gold: #cab16a;
-  --color-circuit-green: #89b482;
-  --color-signal-red: #ea6962;
+  --color-void-black: #0c0c0b;
+  --color-graphite: #1f2228;
+  --color-charcoal: #141619;
+  --color-smoke: #474747;
+  --color-ash: #7d8187;
+  --color-bone: #71717a;
+  --color-stellar-white: #ffffff;
+  --color-signal-blue: #2563eb;
+  --color-horizon-amber: #ff6308;
+  --gradient-horizon-amber: linear-gradient(to top, rgba(255, 99, 8, 0.1), rgba(189, 201, 230, 0.1), rgba(151, 196, 255, 0.1));
 
   /* Typography — Font Families */
-  --font-circularxx: 'CircularXX', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-whyte: 'Whyte', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-whyte-inktrap: 'Whyte Inktrap', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-circularxxmono: 'CircularXXMono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-universalsans: 'universalSans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-geistmono: 'GeistMono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Typography — Scale */
-  --text-caption: 12px;
-  --leading-caption: 1.5;
-  --tracking-caption: -0.019px;
-  --text-body-sm: 14px;
-  --leading-body-sm: 1.56;
-  --tracking-body-sm: -0.019px;
+  --text-mono-badge: 12px;
+  --leading-mono-badge: 1.33;
+  --tracking-mono-badge: 1.2px;
+  --text-mono-label: 14px;
+  --leading-mono-label: 1.43;
+  --tracking-mono-label: 1.4px;
   --text-body: 16px;
-  --leading-body: 1.5;
-  --tracking-body: -0.019px;
-  --text-subheading: 20px;
-  --leading-subheading: 1.4;
-  --tracking-subheading: -0.025px;
-  --text-heading-sm: 24px;
-  --leading-heading-sm: 1.33;
-  --tracking-heading-sm: -0.025px;
+  --leading-body: 1.4;
+  --tracking-body: -0.4px;
+  --text-body-lg: 20px;
+  --leading-body-lg: 1.5;
+  --tracking-body-lg: -0.5px;
   --text-heading: 36px;
   --leading-heading: 1.2;
-  --tracking-heading: -0.056px;
+  --tracking-heading: -0.9px;
   --text-heading-lg: 48px;
   --leading-heading-lg: 1.11;
-  --tracking-heading-lg: -0.056px;
-  --text-display: 72px;
+  --tracking-heading-lg: -1.2px;
+  --text-display: 80px;
   --leading-display: 1;
-  --tracking-display: -0.056px;
+  --tracking-display: -2px;
 
   /* Typography — Weights */
-  --font-weight-light: 300;
   --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
 
   /* Spacing */
-  --spacing-unit: 8px;
+  --spacing-unit: 4px;
+  --spacing-4: 4px;
   --spacing-8: 8px;
+  --spacing-12: 12px;
   --spacing-16: 16px;
+  --spacing-20: 20px;
   --spacing-24: 24px;
   --spacing-32: 32px;
   --spacing-40: 40px;
   --spacing-48: 48px;
   --spacing-64: 64px;
-  --spacing-80: 80px;
-  --spacing-96: 96px;
   --spacing-128: 128px;
-  --spacing-144: 144px;
-  --spacing-160: 160px;
-  --spacing-192: 192px;
 
   /* Layout */
   --page-max-width: 1200px;
-  --section-gap: 80-120px;
+  --section-gap: 96-120px;
   --card-padding: 32px;
-  --element-gap: 16-24px;
+  --element-gap: 12-16px;
 
   /* Border Radius */
-  --radius-md: 4px;
-  --radius-xl: 12px;
+  --radius-3xl: 24px;
   --radius-full: 9999px;
 
   /* Named Radii */
-  --radius-tags: 9999px;
-  --radius-cards: 12px;
-  --radius-inputs: 4px;
+  --radius-cards: 0px;
+  --radius-inputs: 24px;
   --radius-buttons: 9999px;
 
   /* Shadows */
-  --shadow-subtle: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
-  --shadow-subtle-2: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px;
-  --shadow-xl: rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1) 0px 8px 10px -6px;
+  --shadow-subtle: rgb(113, 113, 122) 0px 0px 0px 2px;
 
   /* Surfaces */
-  --surface-canvas: #0c0a09;
-  --surface-card: #1c1917;
-  --surface-elevated: #292524;
-  --surface-overlay: #44403c;
+  --surface-void: #0c0c0b;
+  --surface-input-surface: #0c0c0b;
 }
 ```
 
@@ -369,76 +322,61 @@ The scattered shapes are not random — they form a vocabulary. Three shape type
 ```css
 @theme {
   /* Colors */
-  --color-obsidian: #0c0a09;
-  --color-graphite: #1c1917;
-  --color-charcoal: #292524;
-  --color-slate: #44403c;
-  --color-stone: #57534e;
-  --color-ash: #78716c;
-  --color-pebble: #a8a29e;
-  --color-mist: #d6d3d1;
-  --color-fog: #e5e7eb;
-  --color-bone: #f6f6f6;
-  --color-pure: #ffffff;
-  --color-pilot-gold: #cab16a;
-  --color-circuit-green: #89b482;
-  --color-signal-red: #ea6962;
+  --color-void-black: #0c0c0b;
+  --color-graphite: #1f2228;
+  --color-charcoal: #141619;
+  --color-smoke: #474747;
+  --color-ash: #7d8187;
+  --color-bone: #71717a;
+  --color-stellar-white: #ffffff;
+  --color-signal-blue: #2563eb;
+  --color-horizon-amber: #ff6308;
 
   /* Typography */
-  --font-circularxx: 'CircularXX', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-whyte: 'Whyte', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-whyte-inktrap: 'Whyte Inktrap', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-circularxxmono: 'CircularXXMono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-universalsans: 'universalSans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-geistmono: 'GeistMono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Typography — Scale */
-  --text-caption: 12px;
-  --leading-caption: 1.5;
-  --tracking-caption: -0.019px;
-  --text-body-sm: 14px;
-  --leading-body-sm: 1.56;
-  --tracking-body-sm: -0.019px;
+  --text-mono-badge: 12px;
+  --leading-mono-badge: 1.33;
+  --tracking-mono-badge: 1.2px;
+  --text-mono-label: 14px;
+  --leading-mono-label: 1.43;
+  --tracking-mono-label: 1.4px;
   --text-body: 16px;
-  --leading-body: 1.5;
-  --tracking-body: -0.019px;
-  --text-subheading: 20px;
-  --leading-subheading: 1.4;
-  --tracking-subheading: -0.025px;
-  --text-heading-sm: 24px;
-  --leading-heading-sm: 1.33;
-  --tracking-heading-sm: -0.025px;
+  --leading-body: 1.4;
+  --tracking-body: -0.4px;
+  --text-body-lg: 20px;
+  --leading-body-lg: 1.5;
+  --tracking-body-lg: -0.5px;
   --text-heading: 36px;
   --leading-heading: 1.2;
-  --tracking-heading: -0.056px;
+  --tracking-heading: -0.9px;
   --text-heading-lg: 48px;
   --leading-heading-lg: 1.11;
-  --tracking-heading-lg: -0.056px;
-  --text-display: 72px;
+  --tracking-heading-lg: -1.2px;
+  --text-display: 80px;
   --leading-display: 1;
-  --tracking-display: -0.056px;
+  --tracking-display: -2px;
 
   /* Spacing */
+  --spacing-4: 4px;
   --spacing-8: 8px;
+  --spacing-12: 12px;
   --spacing-16: 16px;
+  --spacing-20: 20px;
   --spacing-24: 24px;
   --spacing-32: 32px;
   --spacing-40: 40px;
   --spacing-48: 48px;
   --spacing-64: 64px;
-  --spacing-80: 80px;
-  --spacing-96: 96px;
   --spacing-128: 128px;
-  --spacing-144: 144px;
-  --spacing-160: 160px;
-  --spacing-192: 192px;
 
   /* Border Radius */
-  --radius-md: 4px;
-  --radius-xl: 12px;
+  --radius-3xl: 24px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-subtle: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
-  --shadow-subtle-2: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px;
-  --shadow-xl: rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1) 0px 8px 10px -6px;
+  --shadow-subtle: rgb(113, 113, 122) 0px 0px 0px 2px;
 }
 ```

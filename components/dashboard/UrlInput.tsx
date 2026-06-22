@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 
 interface UrlInputProps {
   onSubmit: (url: string) => Promise<void>;
@@ -12,6 +12,7 @@ interface UrlInputProps {
 export default function UrlInput({ onSubmit, loading, placeholder, buttonText, large = false }: UrlInputProps) {
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,14 +40,15 @@ export default function UrlInput({ onSubmit, loading, placeholder, buttonText, l
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-2xl mx-auto flex flex-col gap-2 relative">
-      <div className={`relative flex items-center p-1.5 rounded-2xl bg-black/40 border transition-all ${
-        error ? 'border-rose-500/50' : 'border-gray-800 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30'
-      }`}>
-        <div className="pl-4 pr-2 text-gray-500 shrink-0">
-          <ShieldCheck className={`h-5 w-5 ${loading ? 'text-primary animate-pulse' : 'text-gray-500'}`} />
-        </div>
-
+    <div className="w-full max-w-[600px] mx-auto flex flex-col gap-2.5">
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          boxShadow: isFocused ? '0 0 0 2px #71717a' : 'none',
+          borderColor: error ? 'rgba(239, 68, 68, 0.5)' : (isFocused ? '#2563eb' : '#1f2228'),
+        }}
+        className="relative flex items-center w-full px-5 py-3.5 rounded-[24px] bg-[#0c0c0b] border transition-all duration-200"
+      >
         <input
           type="text"
           value={url}
@@ -54,39 +56,32 @@ export default function UrlInput({ onSubmit, loading, placeholder, buttonText, l
             setUrl(e.target.value);
             if (error) setError('');
           }}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           disabled={loading}
-          placeholder={placeholder || 'Enter website URL (e.g., mycoolapp.com)'}
-          className="w-full bg-transparent border-0 outline-none text-white text-sm py-2 px-1 placeholder-gray-500 font-mono disabled:opacity-50"
+          placeholder={placeholder || 'Enter website URL...'}
+          className="w-full bg-transparent border-0 outline-none text-white text-base placeholder-[#7d8187] font-sans font-normal tracking-[-0.025em] disabled:opacity-50"
         />
 
         <button
           type="submit"
           disabled={loading}
-          className={`shrink-0 rounded-xl px-5 py-2.5 font-semibold text-xs transition-all flex items-center gap-1.5 active:scale-95 ${
-            loading
-              ? 'bg-gray-800 text-gray-400 cursor-not-allowed'
-              : 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20 hover:shadow-primary/35'
-          }`}
+          className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full border border-[#1f2228] text-white hover:border-white transition-colors duration-200 active:scale-95 disabled:opacity-50"
+          aria-label={buttonText || 'Scan'}
         >
           {loading ? (
-            <>
-              <div className="h-3 w-3 animate-spin rounded-full border-2 border-t-transparent border-gray-400"></div>
-              Auditing...
-            </>
+            <div className="h-4 w-4 animate-spin rounded-full border border-t-transparent border-white"></div>
           ) : (
-            <>
-              {buttonText || 'Analyze Site'}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </>
+            <ArrowUp className="h-4 w-4 stroke-[1.5]" />
           )}
         </button>
-      </div>
+      </form>
 
       {error && (
-        <span className="text-[11px] text-rose-400 pl-3 font-medium animate-fadeIn">
-          {error}
+        <span className="text-xs text-rose-500 pl-4 font-mono tracking-[0.1em] uppercase animate-fadeIn">
+          [ {error} ]
         </span>
       )}
-    </form>
+    </div>
   );
 }

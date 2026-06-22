@@ -1,98 +1,82 @@
 @import "tailwindcss";
 
-:root {
-  --background: #07080d;
-  --foreground: #f3f4f6;
-  --card: #0f111a;
-  --card-foreground: #f3f4f6;
-  --popover: #0f111a;
-  --popover-foreground: #f3f4f6;
-  --primary: #8b5cf6;
-  --primary-foreground: #ffffff;
-  --secondary: #1e1b4b;
-  --secondary-foreground: #f3f4f6;
-  --muted: #1f2937;
-  --muted-foreground: #9ca3af;
-  --accent: #4f46e5;
-  --accent-foreground: #f3f4f6;
-  --destructive: #ef4444;
-  --destructive-foreground: #f3f4f6;
-  --border: #1f2937;
-  --input: #1f2937;
-  --ring: #8b5cf6;
-  --radius: 0.75rem;
+@theme {
+  --color-void-black: #0c0c0b;
+  --color-graphite: #1f2228;
+  --color-charcoal: #141619;
+  --color-smoke: #474747;
+  --color-ash: #7d8187;
+  --color-bone: #71717a;
+  --color-stellar-white: #ffffff;
+  --color-signal-blue: #2563eb;
+  --color-horizon-amber: #ff6308;
+
+  --font-universalsans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-geistmono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  
-  --font-sans: var(--font-geist-sans), Inter, sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
+:root {
+  --background: #0c0c0b;
+  --foreground: #ffffff;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  background-image: 
-    radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
-    radial-gradient(at 50% 0%, hsla(263,45%,12%,0.6) 0, transparent 50%), 
-    radial-gradient(at 100% 0%, hsla(220,30%,10%,1) 0, transparent 50%);
-  background-attachment: fixed;
+  background-color: #0c0c0b;
+  color: #ffffff;
+  font-family: var(--font-universalsans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* Glassmorphism custom styling */
-.glass-panel {
-  background: rgba(15, 17, 26, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.glass-card {
-  background: rgba(15, 17, 26, 0.55);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.2s ease-in-out;
-}
-
-.glass-card:hover {
-  border-color: rgba(139, 92, 246, 0.4);
-  box-shadow: 0 0 25px rgba(139, 92, 246, 0.15);
-  transform: translateY(-2px);
-}
-
-/* Custom scrollbars */
+/* Custom scrollbars matching the minimal aesthetic */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(7, 8, 13, 0.5);
+  background: #0c0c0b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  background: #1f2228;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #474747;
+}
+
+/* Luminous text style */
+.text-luminous {
+  text-shadow: 0 0 40px rgba(255, 255, 255, 0.15), 0 0 80px rgba(255, 255, 255, 0.05);
+}
+
+/* Light source bloom in the hero section */
+.hero-bloom {
+  position: absolute;
+  top: 50%;
+  right: -200px;
+  transform: translateY(-50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(37, 99, 235, 0.03) 45%, transparent 75%);
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Footer amber to blue atmospheric wash */
+.footer-horizon {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 450px;
+  background: linear-gradient(to top, rgba(255, 99, 8, 0.06) 0%, rgba(189, 201, 230, 0.02) 50%, rgba(151, 196, 255, 0.005) 100%);
+  pointer-events: none;
+  z-index: 0;
 }
