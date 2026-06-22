@@ -189,10 +189,12 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
       </div>
 
       {/* Row of Score Gauges */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <ScoreCard title="Security Score" score={scan?.security_score} />
         <ScoreCard title="SEO Score" score={scan?.seo_score} />
         <ScoreCard title="Performance Score" score={scan?.performance_score} />
+        <ScoreCard title="GDPR Score" score={scan?.gdpr_score} />
+        <ScoreCard title="Accessibility Score" score={scan?.accessibility_score} />
         <ScoreCard title="Overall Grade" score={scan?.overall_score} />
       </div>
 
@@ -208,7 +210,7 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
         </div>
 
         {/* Right Column: AI Prompt box & Description details */}
-        <div className="lg:col-span-7 h-full">
+        <div className="lg:col-span-7 lg:sticky lg:top-20 lg:h-[calc(100vh-120px)] min-h-[500px]">
           <FixPromptBox
             issue={selectedIssue}
             onMarkResolved={handleMarkResolved}

@@ -92,7 +92,7 @@ async function checkMissingAuthOnApiRoutes(data: CrawlData, add: (i: IssueDraft)
     try {
       const url = `${origin}${route}`;
       const res = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
-      
+
       // If returning 200 OK and JSON containing data that doesn't look like an auth error page
       if (res.status === 200) {
         const contentType = res.headers.get('content-type') || '';
@@ -137,7 +137,7 @@ async function checkSqlInjection(data: CrawlData, add: (i: IssueDraft) => void) 
     for (const payload of payloads) {
       try {
         const res = await fetch(`${testUrl}${encodeURIComponent(payload)}`);
-        
+
         // If it throws server error 500, it might be database query failing due to unescaped input
         if (res.status === 500) {
           add({
@@ -214,13 +214,13 @@ async function checkCorsPolicy(data: CrawlData, add: (i: IssueDraft) => void) {
 // 6. checkNoRateLimiting
 async function checkNoRateLimiting(data: CrawlData, add: (i: IssueDraft) => void) {
   const origin = new URL(data.url).origin;
-  
+
   // Test root or common API endpoint for rapid requests
   const url = `${origin}/`;
   let successCount = 0;
-  
+
   try {
-    const requests = Array.from({ length: 20 }).map(() => 
+    const requests = Array.from({ length: 20 }).map(() =>
       fetch(url, { method: 'GET' }).then(res => res.status)
     );
     const statuses = await Promise.all(requests);
@@ -247,7 +247,7 @@ async function checkHttpsRedirect(data: CrawlData, add: (i: IssueDraft) => void)
     const url = new URL(data.url);
     if (url.protocol === 'https:') {
       const httpUrl = `http://${url.host}${url.pathname}${url.search}`;
-      
+
       const res = await fetch(httpUrl, { redirect: 'manual' });
       const status = res.status;
       const location = res.headers.get('location') || '';
@@ -278,7 +278,7 @@ function checkCookieFlags(data: CrawlData, add: (i: IssueDraft) => void) {
       for (const cookie of cookies) {
         const lower = cookie.toLowerCase();
         const isAuthCookie = lower.includes('session') || lower.includes('token') || lower.includes('jwt') || lower.includes('sb-');
-        
+
         if (isAuthCookie) {
           const missingHttpOnly = !lower.includes('httponly');
           const missingSecure = !lower.includes('secure');
@@ -289,13 +289,12 @@ function checkCookieFlags(data: CrawlData, add: (i: IssueDraft) => void) {
               category: 'security',
               severity: 'medium',
               title: `Insecure Auth Cookie Flags`,
-              description: `Session cookie "${cookie.split('=')[0]}" is missing one or more secure flags: ${
-                [
+              description: `Session cookie "${cookie.split('=')[0]}" is missing one or more secure flags: ${[
                   missingHttpOnly ? 'HttpOnly' : null,
                   missingSecure ? 'Secure' : null,
                   missingSameSite ? 'SameSite' : null
                 ].filter(Boolean).join(', ')
-              }.`,
+                }.`,
               affected_url: page.url,
               detected_code: cookie,
               tool_hint: 'any',
@@ -314,10 +313,10 @@ async function checkDependencyVersions(data: CrawlData, add: (i: IssueDraft) => 
     const res = await fetch(`${origin}/package.json`);
     if (res.ok) {
       const pkg = await res.json();
-      
+
       // Look for known vulnerable library versions (example check)
       const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-      
+
       if (deps['lodash'] && deps['lodash'].replace(/[\^~]/g, '').startsWith('4.17.15')) {
         add({
           category: 'security',

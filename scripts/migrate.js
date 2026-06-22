@@ -57,12 +57,20 @@ async function migrate() {
         security_score integer,
         seo_score integer,
         performance_score integer,
+        gdpr_score integer,
+        accessibility_score integer,
         overall_score integer,
         pages_crawled integer DEFAULT 0,
         started_at timestamptz,
         completed_at timestamptz,
         created_at timestamptz NOT NULL DEFAULT now()
       );
+    `;
+    await sql`
+      ALTER TABLE public.scans ADD COLUMN IF NOT EXISTS gdpr_score integer;
+    `;
+    await sql`
+      ALTER TABLE public.scans ADD COLUMN IF NOT EXISTS accessibility_score integer;
     `;
     console.log('✓ Scans table checked/created.');
 

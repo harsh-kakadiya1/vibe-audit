@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import {
   Swords, ShieldCheck, TrendingUp, Globe, AlertTriangle,
-  ChevronRight, BarChart3, Zap, Search, RefreshCw, ArrowLeft
+  ChevronRight, BarChart3, Zap, Search, RefreshCw, ArrowLeft,
+  Lock, Sparkles
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -11,8 +12,21 @@ interface ScoreData {
   url: string;
   framework: string;
   pagesCrawled: number;
-  scores: { security: number; seo: number; performance: number; overall: number };
-  issuesByCategory: { security: number; seo: number; performance: number };
+  scores: {
+    security: number;
+    seo: number;
+    performance: number;
+    gdpr: number;
+    accessibility: number;
+    overall: number;
+  };
+  issuesByCategory: {
+    security: number;
+    seo: number;
+    performance: number;
+    gdpr: number;
+    accessibility: number;
+  };
   criticalIssues: number;
   highIssues: number;
   topIssues: { title: string; category: string; severity: string }[];
@@ -91,6 +105,8 @@ export default function ComparePage() {
     { key: 'security' as const, label: 'Security', icon: ShieldCheck, color: 'text-rose-400' },
     { key: 'seo' as const, label: 'SEO', icon: Search, color: 'text-blue-400' },
     { key: 'performance' as const, label: 'Performance', icon: Zap, color: 'text-amber-400' },
+    { key: 'gdpr' as const, label: 'GDPR & Privacy', icon: Lock, color: 'text-emerald-400' },
+    { key: 'accessibility' as const, label: 'Accessibility', icon: Sparkles, color: 'text-indigo-400' },
   ];
 
   return (
@@ -260,6 +276,8 @@ export default function ComparePage() {
                   { label: 'Security', yourScore: result.yours.scores.security, compScore: result.competitor.scores.security, icon: ShieldCheck },
                   { label: 'SEO', yourScore: result.yours.scores.seo, compScore: result.competitor.scores.seo, icon: Search },
                   { label: 'Performance', yourScore: result.yours.scores.performance, compScore: result.competitor.scores.performance, icon: Zap },
+                  { label: 'GDPR & Privacy', yourScore: result.yours.scores.gdpr, compScore: result.competitor.scores.gdpr, icon: Lock },
+                  { label: 'Accessibility', yourScore: result.yours.scores.accessibility, compScore: result.competitor.scores.accessibility, icon: Sparkles },
                 ].map(({ label, yourScore, compScore, icon: Icon }) => {
                   const diff = yourScore - compScore;
                   return (

@@ -71,8 +71,9 @@ export default function FixPromptBox({ issue, onMarkResolved, isResolving, plan 
   const isFreePlan = plan === 'free';
 
   return (
-    <div className="glass-panel rounded-3xl p-6 border border-gray-800 flex flex-col gap-6 h-full relative overflow-y-auto">
-      <div>
+    <div className="glass-panel rounded-3xl border border-gray-800 flex flex-col h-full relative overflow-hidden">
+      {/* Scrollable content area */}
+      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
         <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-gray-500 font-mono">ISSUE DETAIL</span>
@@ -94,12 +95,12 @@ export default function FixPromptBox({ issue, onMarkResolved, isResolving, plan 
           )}
         </div>
 
-        <h3 className="text-xl font-bold tracking-tight text-white mb-2">{issue.title}</h3>
+        <h3 className="text-xl font-bold tracking-tight text-white mb-1">{issue.title}</h3>
         <p className="text-sm text-gray-300 leading-relaxed">{issue.description}</p>
-      </div>
 
-      {/* Affected Info */}
-      <div className="bg-gray-900/40 border border-gray-800 rounded-2xl p-4 flex flex-col gap-2">
+
+        {/* Affected Info */}
+        <div className="bg-gray-900/40 border border-gray-800 rounded-2xl p-4 flex flex-col gap-2">
         <div className="flex justify-between items-center text-xs">
           <span className="text-gray-500 font-medium">Category</span>
           <span className="font-mono text-gray-300 uppercase">{issue.category}</span>
@@ -118,10 +119,10 @@ export default function FixPromptBox({ issue, onMarkResolved, isResolving, plan 
             <span className="font-mono text-gray-300">L{issue.affected_line}</span>
           </div>
         )}
-      </div>
+        </div>
 
-      {/* Prompt Monospace Box */}
-      <div className="flex flex-col gap-2">
+        {/* Prompt Monospace Box */}
+        <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-gray-400 flex items-center gap-1">
             <Lightbulb className="h-3.5 w-3.5 text-primary" /> AI Fix Prompt
@@ -153,10 +154,18 @@ export default function FixPromptBox({ issue, onMarkResolved, isResolving, plan 
             </button>
           )}
         </div>
+        </div>
+
+        {/* Explainer Panel */}
+        {explanation && (
+          <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 text-xs leading-relaxed text-gray-300 whitespace-pre-wrap font-sans">
+            {explanation}
+          </div>
+        )}
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex gap-3 mt-auto pt-4 border-t border-gray-800/80">
+      {/* Sticky action buttons — always visible at the bottom */}
+      <div className="flex-shrink-0 border-t border-gray-800/80 bg-black/20 px-6 py-4 flex gap-3">
         <button
           onClick={handleExplain}
           disabled={explaining}
@@ -191,13 +200,6 @@ export default function FixPromptBox({ issue, onMarkResolved, isResolving, plan 
           </button>
         )}
       </div>
-
-      {/* Explainer Panel */}
-      {explanation && (
-        <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 mt-2 text-xs leading-relaxed text-gray-300 animate-fadeIn whitespace-pre-wrap font-sans">
-          {explanation}
-        </div>
-      )}
     </div>
   );
 }

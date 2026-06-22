@@ -138,6 +138,8 @@ export async function completeScan(
     securityScore: number;
     seoScore: number;
     performanceScore: number;
+    gdprScore: number;
+    accessibilityScore: number;
     overallScore: number;
     pagesCrawled: number;
   }
@@ -149,6 +151,8 @@ export async function completeScan(
         security_score = ${scores.securityScore},
         seo_score = ${scores.seoScore},
         performance_score = ${scores.performanceScore},
+        gdpr_score = ${scores.gdprScore},
+        accessibility_score = ${scores.accessibilityScore},
         overall_score = ${scores.overallScore},
         pages_crawled = ${scores.pagesCrawled}
     WHERE id = ${scanId}

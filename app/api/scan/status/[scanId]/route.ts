@@ -64,6 +64,8 @@ export async function GET(
         security: scan.security_score,
         seo: scan.seo_score,
         performance: scan.performance_score,
+        gdpr: scan.gdpr_score,
+        accessibility: scan.accessibility_score,
         overall: scan.overall_score,
       },
     });

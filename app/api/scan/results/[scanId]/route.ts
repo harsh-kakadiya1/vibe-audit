@@ -46,8 +46,16 @@ export async function GET(
       const securityIssues = processedIssues.filter((i: any) => i.category === 'security');
       const seoIssues = processedIssues.filter((i: any) => i.category === 'seo');
       const performanceIssues = processedIssues.filter((i: any) => i.category === 'performance');
+      const gdprIssues = processedIssues.filter((i: any) => i.category === 'gdpr');
+      const accessibilityIssues = processedIssues.filter((i: any) => i.category === 'accessibility');
 
-      if (securityIssues.length > 3 || seoIssues.length > 3 || performanceIssues.length > 3) {
+      if (
+        securityIssues.length > 3 ||
+        seoIssues.length > 3 ||
+        performanceIssues.length > 3 ||
+        gdprIssues.length > 3 ||
+        accessibilityIssues.length > 3
+      ) {
         isGated = true;
       }
 
@@ -55,6 +63,8 @@ export async function GET(
         ...securityIssues.slice(0, 3),
         ...seoIssues.slice(0, 3),
         ...performanceIssues.slice(0, 3),
+        ...gdprIssues.slice(0, 3),
+        ...accessibilityIssues.slice(0, 3),
       ];
     }
 

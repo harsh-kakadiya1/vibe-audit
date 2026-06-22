@@ -79,6 +79,8 @@ export async function runScanJobDirect(job: { scanId: string; url: string; userI
       securityScore: scanResult.securityScore,
       seoScore: scanResult.seoScore,
       performanceScore: scanResult.performanceScore,
+      gdprScore: scanResult.gdprScore,
+      accessibilityScore: scanResult.accessibilityScore,
       overallScore: scanResult.overallScore,
       pagesCrawled: scanResult.pagesCrawled,
     });
