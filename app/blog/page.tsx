@@ -6,6 +6,15 @@ import PublicLayout from '../../components/layout/PublicLayout';
 
 const BLOG_POSTS = [
   {
+    id: 5,
+    title: 'The Magic of Merged Prompts: Fix 40+ Codebase Vulnerabilities in One Pass',
+    excerpt: 'How VibeAudit’s custom prompt consolidation engine packages category-specific and all-in-one security, performance, and SEO fixes for one-click copy-pasting.',
+    date: 'June 23, 2026',
+    readTime: '3 min read',
+    tag: 'Features',
+    slug: 'merged-prompts-one-click-fixes',
+  },
+  {
     id: 4,
     title: 'Vibe-Coding Safely: How Freelancers & Agencies Scale Compliant Client Sites',
     excerpt: 'Why quick-build development loops ignore compliance regulations, and how prompt-based security auditing helps client sites grow.',
