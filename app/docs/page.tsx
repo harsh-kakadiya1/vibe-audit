@@ -65,6 +65,24 @@ export default function DocsPage() {
               Our analyzer searches compiled client scripts, HTML attributes, and source maps for patterns matching database passwords, Supabase keys, Stripe keys, and custom authorization headers. If a vulnerability is found, an exact prompt configuration is supplied to migrate the credential into a secure endpoint.
             </p>
           </section>
+
+          <section id="geo-compliance" className="mb-12 border-t border-[#1f2228]/50 pt-8">
+            <h2 className="text-xl font-bold text-white mb-4">GEO SEO Compliance</h2>
+            <p className="text-[#7d8187] text-sm mb-4">
+              Search engine crawlers and users see different headers or redirect loops depending on where the DNS queries originate. This is especially true for vibe-coded applications deployed on serverless edges without proper regional testing.
+            </p>
+            <p className="text-[#7d8187] text-sm mb-4">
+              Our <strong>ThinkDeep</strong> model routes page crawls through a distributed network of global proxies (including US, EU, and Asia Pacific locations) to verify:
+            </p>
+            <ul className="list-disc pl-5 text-[#7d8187] text-sm flex flex-col gap-2.5 mb-4">
+              <li><strong>SEO Cloaking</strong>: Ensures search engine bots from any region receive the same semantic HTML tags and meta structures as real users.</li>
+              <li><strong>GDPR Consent Blocks</strong>: Verifies that required cookie flags, script loading restrictions, and regional policy modals trigger correctly for EU traffic.</li>
+              <li><strong>Regional Firewalls</strong>: Flags accidental CDN blocklists that reject crawlers or clients operating in specific countries.</li>
+            </ul>
+            <p className="text-[#7d8187] text-sm">
+              If regional discrepancy is detected, VibeAudit generates an Edge Middleware fix prompt to unify headers and resolve redirection blocks seamlessly.
+            </p>
+          </section>
         </article>
       </div>
     </PublicLayout>

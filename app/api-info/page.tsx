@@ -9,17 +9,27 @@ export default function ApiInfoPage() {
       <div className="max-w-[900px] mx-auto px-4 sm:px-8 py-20 sm:py-32">
         {/* Header */}
         <div className="max-w-[650px] mb-16">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
-            <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
-              VibeAudit Developer SDK
-            </span>
+          <div className="flex flex-wrap gap-2.5 mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+              <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
+                VibeAudit Developer SDK
+              </span>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/5 px-3.5 py-1.5 text-amber-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="font-mono text-[9px] tracking-[1.4px] uppercase font-bold">
+                Under Development
+              </span>
+            </div>
           </div>
           <h1 className="text-4xl sm:text-6xl font-sans tracking-[-0.03em] font-normal text-white mb-6">
             Audit your stack via REST.
           </h1>
           <p className="text-[#7d8187] text-base leading-relaxed tracking-[-0.01em]">
-            Integrate VibeAudit directly into your CI/CD pipelines, GitHub Actions, or deployment scripts. Scan endpoints dynamically upon deployment.
+            Integrate VibeAudit directly into your CI/CD pipelines, GitHub Actions, or deployment scripts.
+            <br></br>
+            <br></br>**NOTE: REST endpoints are currently under development. In a future update, you will be able to query scans and retrieve fix prompts dynamically.**
           </p>
         </div>
 
@@ -37,7 +47,7 @@ export default function ApiInfoPage() {
 
             <h4 className="font-mono text-[9px] text-[#474747] uppercase tracking-wider mb-2">Request Payload</h4>
             <pre className="font-mono text-xs text-gray-400 bg-black/60 p-4 border border-[#1f2228] overflow-x-auto mb-6">
-{`{
+              {`{
   "url": "https://chatgpt-writer.vercel.app",
   "scanModel": "thinkdeep"
 }`}
@@ -45,7 +55,7 @@ export default function ApiInfoPage() {
 
             <h4 className="font-mono text-[9px] text-[#474747] uppercase tracking-wider mb-2">Response Payload</h4>
             <pre className="font-mono text-xs text-[#2563eb] bg-black/60 p-4 border border-[#1f2228] overflow-x-auto">
-{`{
+              {`{
   "scanId": "8bfa2e9a-76d1-4f81-a901-d8a4cf8a4128",
   "status": "queued",
   "estimatedTimeMs": 20000
@@ -65,7 +75,7 @@ export default function ApiInfoPage() {
 
             <h4 className="font-mono text-[9px] text-[#474747] uppercase tracking-wider mb-2">Response Snapshot</h4>
             <pre className="font-mono text-xs text-[#2563eb] bg-black/60 p-4 border border-[#1f2228] overflow-x-auto">
-{`{
+              {`{
   "scanId": "8bfa2e9a-76d1-4f81-a901-d8a4cf8a4128",
   "overallScore": 88,
   "securityScore": 92,

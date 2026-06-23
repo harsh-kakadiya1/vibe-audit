@@ -12,6 +12,7 @@ export default function LandingPage() {
   const [loading, setLoading] = useState(false);
   const [selectedFramework, setSelectedFramework] = useState('Next.js');
   const [selectedModel, setSelectedModel] = useState<'thinkfast' | 'thinkdeep'>('thinkfast');
+  const [promptTab, setPromptTab] = useState<'single' | 'merged'>('single');
 
   const handleStartScan = async (url: string) => {
     setLoading(true);
@@ -323,8 +324,18 @@ export default function LandingPage() {
               Stop reading source files.<br />Copy the fix prompt.
             </h2>
             <p className="font-sans text-[15px] leading-relaxed tracking-[-0.01em] text-[#7d8187] max-w-[440px]">
-              For every issue detected, VibeAudit generates a precise fix prompt that specifies the file path, affected lines, and exact change needed. Paste directly into Cursor, Copilot, or Bolt.
+              For every issue detected, VibeAudit generates a precise fix prompt specifying the exact changes needed. Paste directly into Cursor, Copilot, or Bolt to repair code instantly.
             </p>
+            
+            <div className="border border-primary/20 bg-primary/5 rounded-xl p-4 my-2 max-w-[440px] relative overflow-hidden">
+              <div className="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-primary/10 filter blur-xl pointer-events-none" />
+              <span className="font-mono text-[9px] uppercase tracking-wider text-primary font-bold block mb-1">Exclusive Feature</span>
+              <h4 className="text-white text-xs font-bold mb-1">Merged Multi-Issue Prompting</h4>
+              <p className="text-[#7d8187] text-[11px] leading-relaxed">
+                If your app has 40 security, performance, or SEO issues, do not copy-paste them one by one. VibeAudit merges all detected issue fixes into a single comprehensive prompt. Apply all fixes in one single pass. **No other tool gives you this.**
+              </p>
+            </div>
+
             <ul className="flex flex-col gap-3 mt-2">
               {[
                 'File-path specific and framework-aware',
@@ -341,29 +352,91 @@ export default function LandingPage() {
 
           {/* Right — fix prompt card */}
           <div className="flex-1 w-full border border-[#1f2228] bg-[#0c0c0b] font-mono">
-            {/* Card header */}
-            <div className="flex items-center justify-between border-b border-[#1f2228] px-5 py-3">
-              <span className="text-[10px] tracking-[1.2px] text-[#474747] uppercase">[ Fix Prompt ]</span>
-              <span className="flex items-center gap-1.5 text-[10px] tracking-[1.2px] text-[#22c55e] uppercase">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" />
-                Active
-              </span>
-            </div>
-            {/* File path */}
-            <div className="border-b border-[#1f2228] px-5 py-2.5 text-[11px] text-[#474747]">
-              app/api/auth/route.ts · line 14–22
-            </div>
-            {/* Prompt body */}
-            <div className="px-5 py-5 text-[12px] leading-relaxed text-[#7d8187]">
-              {`Fix the unauthenticated endpoint issue in app/api/auth/route.ts. The GET handler returns user profile data without session verification. Import createClient and fetch the session first. If no session found, return a 401: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }).`}
-            </div>
-            {/* Footer */}
-            <div className="border-t border-[#1f2228] flex items-center justify-between px-5 py-3">
-              <span className="text-[10px] tracking-[1.2px] text-[#474747] uppercase">Issue 1 of 7 · Security</span>
-              <button className="rounded-full border border-[#474747] hover:border-white text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors">
-                Copy ↗
+            {/* Tab selector */}
+            <div className="flex border-b border-[#1f2228] bg-black/40">
+              <button
+                onClick={() => setPromptTab('single')}
+                className={`flex-1 py-3 px-4 text-[10px] uppercase tracking-wider text-center border-r border-[#1f2228] transition-all cursor-pointer ${
+                  promptTab === 'single'
+                    ? 'bg-black text-white font-bold'
+                    : 'text-[#474747] hover:text-[#7d8187]'
+                }`}
+              >
+                Single Fix Prompt
+              </button>
+              <button
+                onClick={() => setPromptTab('merged')}
+                className={`flex-1 py-3 px-4 text-[10px] uppercase tracking-wider text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  promptTab === 'merged'
+                    ? 'bg-black text-white font-bold'
+                    : 'text-[#474747] hover:text-[#7d8187]'
+                }`}
+              >
+                Merged All-in-One Prompt
+                <span className="bg-primary/20 text-primary border border-primary/30 px-1 py-0.2 rounded-full text-[8px] font-bold tracking-tight">Exclusive</span>
               </button>
             </div>
+
+            {promptTab === 'single' ? (
+              <>
+                {/* File path */}
+                <div className="border-b border-[#1f2228] px-5 py-2.5 text-[11px] text-[#474747]">
+                  app/api/auth/route.ts · line 14–22
+                </div>
+                {/* Prompt body */}
+                <div className="px-5 py-5 text-[12px] leading-relaxed text-[#7d8187] min-h-[150px]">
+                  {`Fix the unauthenticated endpoint issue in app/api/auth/route.ts. The GET handler returns user profile data without session verification. Import createClient and fetch the session first. If no session found, return a 401: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }).`}
+                </div>
+                {/* Footer */}
+                <div className="border-t border-[#1f2228] flex items-center justify-between px-5 py-3">
+                  <span className="text-[10px] tracking-[1.2px] text-[#474747] uppercase">Issue 1 of 7 · Security</span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText("Fix the unauthenticated endpoint issue in app/api/auth/route.ts. The GET handler returns user profile data without session verification. Import createClient and fetch the session first. If no session found, return a 401: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }).");
+                      alert("Copied single fix prompt!");
+                    }}
+                    className="rounded-full border border-[#474747] hover:border-white text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors cursor-pointer"
+                  >
+                    Copy ↗
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* File path */}
+                <div className="border-b border-[#1f2228] px-5 py-2.5 text-[11px] text-primary">
+                  7 issues merged across 3 files
+                </div>
+                {/* Prompt body */}
+                <div className="px-5 py-5 text-[12px] leading-relaxed text-[#7d8187] whitespace-pre-line min-h-[150px] font-sans">
+                  {`Here are the merged fixes. Apply them in one pass:
+
+1. In \`app/api/auth/route.ts\` (Security):
+Verify the user session using createClient before returning any profile data.
+
+2. In \`components/Footer.tsx\` (SEO):
+Add missing Alt attribute tags to all social network Link SVGs.
+
+3. In \`app/layout.tsx\` (SEO):
+Add a static fallback Title tag in Metadata to ensure search indexing works.
+
+Apply all of these changes now.`}
+                </div>
+                {/* Footer */}
+                <div className="border-t border-[#1f2228] flex items-center justify-between px-5 py-3">
+                  <span className="text-[10px] tracking-[1.2px] text-primary uppercase">Merged Prompt · 1-Click Fix</span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(`Here are the merged fixes. Apply them in one pass:\n\n1. In app/api/auth/route.ts (Security):\nVerify the user session using createClient before returning any profile data.\n\n2. In components/Footer.tsx (SEO):\nAdd missing Alt attribute tags to all social network Link SVGs.\n\n3. In app/layout.tsx (SEO):\nAdd a static fallback Title tag in Metadata to ensure search indexing works.\n\nApply all of these changes now.`);
+                      alert("Copied merged prompt!");
+                    }}
+                    className="rounded-full bg-primary hover:bg-primary-hover text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors cursor-pointer"
+                  >
+                    Copy Merged Prompt ↗
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>

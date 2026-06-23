@@ -5,7 +5,7 @@ import { createClient } from '../../../lib/supabase/client';
 import UrlInput from '../../../components/dashboard/UrlInput';
 import SiteCard from '../../../components/dashboard/SiteCard';
 import { Site, Scan } from '../../../types';
-import { ShieldCheck, Plus, RefreshCw, Layers, BarChart3, ArrowRight, Swords } from 'lucide-react';
+import { ShieldCheck, Plus, RefreshCw, Layers, BarChart3, ArrowRight, Swords, History } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -19,6 +19,8 @@ export default function DashboardPage() {
   const [rescanLoadingId, setRescanLoadingId] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<'auditor' | null>(null);
   const [selectedModel, setSelectedModel] = useState<'thinkfast' | 'thinkdeep'>('thinkfast');
+  const [showAllSites, setShowAllSites] = useState(false);
+  const [showAllHistory, setShowAllHistory] = useState(false);
 
   async function loadSites() {
     const { data: { user } } = await supabase.auth.getUser();
@@ -34,7 +36,15 @@ export default function DashboardPage() {
         );
         return { ...site, scans: sortedScans };
       });
-      setSites(formattedSites);
+
+      // Sort sites by their latest scan timestamp so the most recently scanned site is first
+      const sortedSites = formattedSites.sort((a: any, b: any) => {
+        const aTime = a.scans && a.scans[0] ? new Date(a.scans[0].created_at).getTime() : 0;
+        const bTime = b.scans && b.scans[0] ? new Date(b.scans[0].created_at).getTime() : 0;
+        return bTime - aTime;
+      });
+
+      setSites(sortedSites);
     } else {
       setSites([]);
     }
@@ -90,6 +100,18 @@ export default function DashboardPage() {
       setRescanLoadingId(null);
     }
   };
+
+  const displayedSites = showAllSites ? sites : sites.slice(0, 6);
+
+  const allScans = sites.flatMap(site => 
+    (site.scans || []).map(scan => ({
+      ...scan,
+      siteLabel: site.label,
+      siteUrl: site.url
+    }))
+  ).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+  const displayedHistory = showAllHistory ? allScans : allScans.slice(0, 5);
 
   return (
     <div className="flex-1 flex flex-col gap-8 w-full max-w-6xl mx-auto">
@@ -226,16 +248,28 @@ export default function DashboardPage() {
                 <p className="text-xs text-gray-500 mt-1 max-w-xs">Submit a URL in the box above to generate your first audit report.</p>
               </div>
             ) : (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {sites.map((site) => (
-                  <SiteCard
-                    key={site.id}
-                    site={site}
-                    onRescan={handleRescan}
-                    isRescanning={rescanLoadingId === site.id}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {displayedSites.map((site) => (
+                    <SiteCard
+                      key={site.id}
+                      site={site}
+                      onRescan={handleRescan}
+                      isRescanning={rescanLoadingId === site.id}
+                    />
+                  ))}
+                </div>
+                {sites.length > 6 && (
+                  <div className="flex justify-center mt-6">
+                    <button
+                      onClick={() => setShowAllSites(!showAllSites)}
+                      className="px-5 py-2 border border-gray-800 hover:border-gray-700 bg-black/40 text-gray-300 hover:text-white rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer"
+                    >
+                      {showAllSites ? 'Show Less' : `View All Monitored Codebases (${sites.length})`}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -258,15 +292,115 @@ export default function DashboardPage() {
               <p className="text-xs text-gray-500 mt-1 max-w-xs">Select the Secure Auditor tool above to run your first audit.</p>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {sites.map((site) => (
-                <SiteCard
-                  key={site.id}
-                  site={site}
-                  onRescan={handleRescan}
-                  isRescanning={rescanLoadingId === site.id}
-                />
-              ))}
+            <>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {displayedSites.map((site) => (
+                  <SiteCard
+                    key={site.id}
+                    site={site}
+                    onRescan={handleRescan}
+                    isRescanning={rescanLoadingId === site.id}
+                  />
+                ))}
+              </div>
+              {sites.length > 6 && (
+                <div className="flex justify-center mt-6">
+                  <button
+                    onClick={() => setShowAllSites(!showAllSites)}
+                    className="px-5 py-2 border border-gray-800 hover:border-gray-700 bg-black/40 text-gray-300 hover:text-white rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer"
+                  >
+                    {showAllSites ? 'Show Less' : `View All Monitored Codebases (${sites.length})`}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Audit History Section */}
+      {sites.length > 0 && (
+        <div className="flex flex-col gap-4 border-t border-gray-800/60 pt-8 mt-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-gray-300 flex items-center gap-2">
+              <History className="h-4 w-4 text-gray-400" /> Complete Audit History
+            </h2>
+            <span className="text-[10px] font-mono text-gray-500 uppercase">
+              {allScans.length} Total Audits Run
+            </span>
+          </div>
+
+          <div className="glass-card rounded-2xl border border-gray-800/80 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-gray-800/60 bg-black/20 text-gray-400 font-mono text-[9px] uppercase tracking-wider">
+                    <th className="p-4">Target Website</th>
+                    <th className="p-4">Model</th>
+                    <th className="p-4">Date & Time</th>
+                    <th className="p-4">Pages</th>
+                    <th className="p-4">Grade</th>
+                    <th className="p-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-850">
+                  {displayedHistory.map((scan) => {
+                    const dateStr = new Date(scan.created_at).toLocaleString();
+                    const score = scan.overall_score !== null && scan.overall_score !== undefined ? Math.round(scan.overall_score) : null;
+                    return (
+                      <tr key={scan.id} className="hover:bg-white/[0.01] transition-colors">
+                        <td className="p-4">
+                          <div className="font-semibold text-white">{scan.siteLabel || (scan.siteUrl ? new URL(scan.siteUrl).hostname : 'unknown')}</div>
+                          <div className="text-[10px] text-gray-500 font-mono mt-0.5">{scan.siteUrl}</div>
+                        </td>
+                        <td className="p-4 font-mono text-[10px]">
+                          {scan.scan_model === 'thinkdeep' ? (
+                            <span className="text-[#2563eb]">🧠 ThinkDeep</span>
+                          ) : (
+                            <span className="text-gray-400">⚡ ThinkFast</span>
+                          )}
+                        </td>
+                        <td className="p-4 text-gray-400">{dateStr}</td>
+                        <td className="p-4 text-gray-400 font-mono">{scan.pages_crawled}</td>
+                        <td className="p-4">
+                          {scan.status === 'complete' && score !== null ? (
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono ${
+                              score >= 90 ? 'bg-emerald-500/10 text-emerald-400' :
+                              score >= 70 ? 'bg-amber-500/10 text-amber-400' : 'bg-rose-500/10 text-rose-400'
+                            }`}>
+                              {score}/100
+                            </span>
+                          ) : (
+                            <span className="text-gray-500 italic uppercase text-[9px] font-mono">{scan.status}</span>
+                          )}
+                        </td>
+                        <td className="p-4 text-right">
+                          {scan.status === 'complete' ? (
+                            <Link
+                              href={`/scan/${scan.id}`}
+                              className="inline-flex items-center gap-1 text-primary hover:text-white font-semibold transition"
+                            >
+                              View Report <ArrowRight className="h-3 w-3" />
+                            </Link>
+                          ) : (
+                            <span className="text-gray-600 font-mono text-[10px]">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {allScans.length > 5 && (
+            <div className="flex justify-center mt-2">
+              <button
+                onClick={() => setShowAllHistory(!showAllHistory)}
+                className="px-5 py-2 border border-gray-800 hover:border-gray-700 bg-black/40 text-gray-300 hover:text-white rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer"
+              >
+                {showAllHistory ? 'Show Less Audits' : `View All Scan History (${allScans.length})`}
+              </button>
             </div>
           )}
         </div>
