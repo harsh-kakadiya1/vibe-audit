@@ -4,9 +4,10 @@ interface ScoreCardProps {
   title: string;
   score: number | undefined;
   loading?: boolean;
+  isSkipped?: boolean;
 }
 
-export default function ScoreCard({ title, score, loading }: ScoreCardProps) {
+export default function ScoreCard({ title, score, loading, isSkipped }: ScoreCardProps) {
   const getScoreColor = (val: number) => {
     if (val >= 90) return 'text-emerald-400 border-emerald-500/20 bg-emerald-500/5';
     if (val >= 70) return 'text-amber-400 border-amber-500/20 bg-amber-500/5';
@@ -18,6 +19,34 @@ export default function ScoreCard({ title, score, loading }: ScoreCardProps) {
     if (val >= 70) return 'stroke-amber-400';
     return 'stroke-rose-400';
   };
+
+  if (isSkipped) {
+    return (
+      <div className="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center opacity-60">
+        <span className="text-sm font-medium text-gray-500 mb-4">{title}</span>
+        <div className="relative flex items-center justify-center">
+          <svg className="w-28 h-28 transform -rotate-90">
+            <circle
+              cx="56"
+              cy="56"
+              r="48"
+              className="stroke-gray-800"
+              strokeWidth="8"
+              strokeDasharray="4 4"
+              fill="transparent"
+            />
+          </svg>
+          <div className="absolute text-center">
+            <span className="text-xl font-bold tracking-tight text-gray-500">N/A</span>
+            <span className="text-[9px] text-gray-600 block uppercase font-mono mt-0.5">Skipped</span>
+          </div>
+        </div>
+        <span className="mt-4 px-3 py-1 rounded-full text-xs font-semibold border border-gray-800 bg-gray-900/40 text-gray-500">
+          Not Scanned
+        </span>
+      </div>
+    );
+  }
 
   const displayScore = score !== undefined && score !== null ? Math.round(score) : null;
 

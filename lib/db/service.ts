@@ -106,10 +106,10 @@ export async function findOrCreateSite(url: string, userId: string | null): Prom
   return insertResult[0].id;
 }
 
-export async function createScan(siteId: string, userId: string | null): Promise<string> {
+export async function createScan(siteId: string, userId: string | null, scanModel: string = 'thinkfast'): Promise<string> {
   const result = await sql`
-    INSERT INTO public.scans (site_id, user_id, status)
-    VALUES (${siteId}, ${userId}, 'queued')
+    INSERT INTO public.scans (site_id, user_id, status, scan_model)
+    VALUES (${siteId}, ${userId}, 'queued', ${scanModel})
     RETURNING id
   `;
   return result[0].id;

@@ -18,6 +18,7 @@ export default function DashboardPage() {
   const [auditLoading, setAuditLoading] = useState(false);
   const [rescanLoadingId, setRescanLoadingId] = useState<string | null>(null);
   const [activeTool, setActiveTool] = useState<'auditor' | null>(null);
+  const [selectedModel, setSelectedModel] = useState<'thinkfast' | 'thinkdeep'>('thinkfast');
 
   async function loadSites() {
     const { data: { user } } = await supabase.auth.getUser();
@@ -26,7 +27,7 @@ export default function DashboardPage() {
     const res = await fetch('/api/sites');
     const sitesData = await res.json();
 
-    if (sitesData) {
+    if (Array.isArray(sitesData)) {
       const formattedSites = sitesData.map((site: any) => {
         const sortedScans = (site.scans || []).sort(
           (a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -34,6 +35,8 @@ export default function DashboardPage() {
         return { ...site, scans: sortedScans };
       });
       setSites(formattedSites);
+    } else {
+      setSites([]);
     }
     setLoading(false);
   }
@@ -48,7 +51,7 @@ export default function DashboardPage() {
       const res = await fetch('/api/scan/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, scanModel: selectedModel }),
       });
 
       const data = await res.json();
@@ -71,7 +74,7 @@ export default function DashboardPage() {
       const res = await fetch('/api/scan/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, siteId }),
+        body: JSON.stringify({ url, siteId, scanModel: selectedModel }),
       });
 
       const data = await res.json();
@@ -166,11 +169,45 @@ export default function DashboardPage() {
           </div>
 
           {/* URL Input Area */}
-          <div className="glass-panel rounded-2xl p-5 border border-gray-800/80">
-            <h3 className="text-sm font-semibold text-gray-300 mb-4 flex items-center gap-2">
+          <div className="glass-panel rounded-2xl p-5 border border-gray-800/80 flex flex-col gap-4">
+            <h3 className="text-sm font-semibold text-gray-300 mb-1 flex items-center gap-2">
               <Plus className="h-4 w-4 text-primary" /> Audit New Target
             </h3>
             <UrlInput onSubmit={handleStartScan} loading={auditLoading} />
+            
+            {/* Model Selector */}
+            <div className="flex flex-wrap items-center gap-4 mt-2">
+              <span className="text-[11px] font-mono tracking-wider text-gray-500 uppercase">Audit Model:</span>
+              <div className="flex items-center gap-1.5 bg-black border border-gray-800 p-0.5 rounded-full">
+                <button
+                  type="button"
+                  onClick={() => setSelectedModel('thinkfast')}
+                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                    selectedModel === 'thinkfast'
+                      ? 'bg-gray-800 text-white border border-gray-700'
+                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                  }`}
+                >
+                  ⚡ ThinkFast
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedModel('thinkdeep')}
+                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                    selectedModel === 'thinkdeep'
+                      ? 'bg-gray-800 text-white border border-gray-700'
+                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                  }`}
+                >
+                  🧠 ThinkDeep
+                </button>
+              </div>
+              <span className="text-[10px] text-gray-500 italic">
+                {selectedModel === 'thinkfast'
+                  ? '⚡ Faster scan (skips geo checks)'
+                  : '🧠 Deeper AI crawl & comprehensive checks'}
+              </span>
+            </div>
           </div>
 
           {/* Sites Listing */}

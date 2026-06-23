@@ -8,7 +8,7 @@ export const maxDuration = 300; // Extend max Vercel function duration to 5 min
 
 export async function POST(req: NextRequest) {
   try {
-    const { url, siteId } = await req.json();
+    const { url, siteId, scanModel } = await req.json();
 
     if (!url) {
       return NextResponse.json({ error: 'URL is required' }, { status: 400 });
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Create the scan record in queued state
-    const newScanId = await createScan(siteRecordId, userId);
+    const newScanId = await createScan(siteRecordId, userId, scanModel || 'thinkfast');
 
     // Increment user scan usage count
     if (userId) {
@@ -82,7 +82,12 @@ export async function POST(req: NextRequest) {
       await updateProfileScanLimits(userId, currentUsed + 1, profile?.scans_reset_at || new Date().toISOString());
     }
 
-    const payload = { scanId: newScanId, url: targetUrl, userId: userId || 'anonymous' };
+    const payload = { 
+      scanId: newScanId, 
+      url: targetUrl, 
+      userId: userId || 'anonymous', 
+      scanModel: scanModel || 'thinkfast' 
+    };
 
     // Use next/server `after()` to run the scan AFTER the response is sent.
     // This keeps the API response fast while the scan runs in the background.

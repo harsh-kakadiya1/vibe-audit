@@ -169,9 +169,20 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-white truncate max-w-[300px]">
-              Audit Report: {scan?.sites?.label}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-extrabold tracking-tight text-white truncate max-w-[300px]">
+                Audit Report: {scan?.sites?.label}
+              </h1>
+              {scan?.scan_model && (
+                <span className={`text-[9px] font-mono tracking-wider px-2 py-0.5 rounded-full border ${
+                  scan.scan_model === 'thinkdeep'
+                    ? 'bg-[#2563eb]/10 text-[#2563eb] border-[#2563eb]/20'
+                    : 'bg-gray-800 text-gray-400 border-gray-700'
+                }`}>
+                  {scan.scan_model === 'thinkdeep' ? '🧠 ThinkDeep 1.0' : '⚡ ThinkFast 1.0'}
+                </span>
+              )}
+            </div>
             <p className="text-xs text-gray-500 font-mono mt-0.5 truncate max-w-[300px]">
               {scan?.sites?.url}
             </p>
@@ -191,8 +202,8 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
       {/* Row of Score Gauges */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
         <ScoreCard title="Security Score" score={scan?.security_score} />
-        <ScoreCard title="SEO Score" score={scan?.seo_score} />
-        <ScoreCard title="GEO Score" score={scan?.geo_score} />
+        <ScoreCard title="SEO Score" score={scan?.seo_score} isSkipped={scan?.scan_model === 'thinkfast'} />
+        <ScoreCard title="GEO Score" score={scan?.geo_score} isSkipped={scan?.scan_model === 'thinkfast'} />
         <ScoreCard title="Performance Score" score={scan?.performance_score} />
         <ScoreCard title="GDPR Score" score={scan?.gdpr_score} />
         <ScoreCard title="Accessibility Score" score={scan?.accessibility_score} />

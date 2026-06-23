@@ -48,7 +48,8 @@ export function calculateScores(issues: { category: string; severity: string }[]
 
 export async function runFullScan(
   url: string,
-  maxPages: number = 5
+  maxPages: number = 5,
+  scanModel?: string
 ): Promise<ScanResult> {
   // 1. Crawl the site
   const crawlData = await crawlSite(url, maxPages);
@@ -56,11 +57,11 @@ export async function runFullScan(
   // 2. Run all checks in parallel
   const [securityIssues, seoIssues, perfIssues, gdprIssues, a11yIssues, geoIssues] = await Promise.all([
     runSecurityChecks(crawlData),
-    runSeoChecks(crawlData),
+    scanModel === 'thinkfast' ? Promise.resolve([]) : runSeoChecks(crawlData),
     runPerformanceChecks(crawlData),
     runGdprChecks(crawlData),
     runAccessibilityChecks(crawlData),
-    runGeoChecks(crawlData),
+    scanModel === 'thinkfast' ? Promise.resolve([]) : runGeoChecks(crawlData),
   ]);
 
   const allIssues = [...securityIssues, ...seoIssues, ...perfIssues, ...gdprIssues, ...a11yIssues, ...geoIssues];

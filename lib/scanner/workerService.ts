@@ -3,7 +3,7 @@ import { generateFixPrompt } from '../ai/generatePrompt';
 import { SiteFramework } from '../../types';
 import { updateScanStatus, insertIssues, completeScan, failScan } from '../db/service';
 
-export async function runScanJobDirect(job: { scanId: string; url: string; userId: string }) {
+export async function runScanJobDirect(job: { scanId: string; url: string; userId: string; scanModel?: string }) {
   console.log(`Starting scan job ${job.scanId} for URL ${job.url}`);
 
   // 1. Update scan status to 'running'
@@ -17,7 +17,8 @@ export async function runScanJobDirect(job: { scanId: string; url: string; userI
   try {
     // 2. Perform the crawl and audits
     // Set a hard timeout of 90 seconds
-    const scanPromise = runFullScan(job.url, 20); // Default to 20 pages max for worker scans
+    const maxPages = job.scanModel === 'thinkfast' ? 5 : 20;
+    const scanPromise = runFullScan(job.url, maxPages, job.scanModel);
     
     const timeoutPromise = new Promise<never>((_, reject) => {
       setTimeout(() => reject(new Error('Scan job timed out after 90 seconds')), 90000);
@@ -43,6 +44,7 @@ export async function runScanJobDirect(job: { scanId: string; url: string; userI
           affectedUrl: issueDraft.affected_url,
           siteFramework: scanResult.framework,
           detectedCode: issueDraft.detected_code,
+          scanModel: job.scanModel || 'thinkfast',
         });
 
         return {

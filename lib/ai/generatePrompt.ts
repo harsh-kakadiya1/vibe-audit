@@ -10,6 +10,7 @@ export async function generateFixPrompt(issue: {
   affectedUrl?: string;
   siteFramework: string; // 'nextjs' | 'vite' | 'remix' | 'unknown'
   detectedCode?: string; // the actual problematic code snippet if found
+  scanModel?: string;    // 'thinkfast' | 'thinkdeep'
 }): Promise<string> {
   if (!apiKey) {
     // Return a mocked high-quality prompt if Groq is not configured
@@ -24,11 +25,16 @@ export async function generateFixPrompt(issue: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'meta-llama/llama-prompt-guard-2-86m',
+        model: 'llama3-8b-8192',
         messages: [
           {
             role: 'system',
-            content: `You generate fix prompts for AI coding assistants (like Cursor, Bolt, or Windsurf).
+            content: issue.scanModel === 'thinkfast'
+              ? `You generate fix prompts for AI coding assistants (like Cursor, Bolt, or Windsurf).
+Your output is ONLY the prompt text — no preamble, no explanation, no markdown.
+Make the instructions extremely short, concise, and direct. Keep it under 40 words.
+For example: "Fix security in auth/route.ts by adding session verification using createClient."`
+              : `You generate fix prompts for AI coding assistants (like Cursor, Bolt, or Windsurf).
 Your output is ONLY the prompt text — no preamble, no explanation, no markdown.
 The prompt must be specific, actionable, and completable in a single AI coding session.
 Include exact file paths, variable names, and framework-specific patterns.
@@ -77,9 +83,14 @@ function getFallbackPrompt(issue: {
   affectedUrl?: string;
   siteFramework: string;
   detectedCode?: string;
+  scanModel?: string;
 }): string {
   const file = issue.affectedFile || (issue.category === 'security' ? 'next.config.ts' : 'app/page.tsx');
   const details = issue.detectedCode ? `specifically addressing the line: ${issue.detectedCode}` : '';
+
+  if (issue.scanModel === 'thinkfast') {
+    return `Fix ${issue.title} in ${file} by resolving the security vulnerability or configuration error directly.`;
+  }
 
   if (issue.category === 'security') {
     if (issue.title.includes('Exposed')) {

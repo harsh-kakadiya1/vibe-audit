@@ -39,6 +39,7 @@ export interface Scan {
   geo_score?: number;
   overall_score?: number;
   pages_crawled: number;
+  scan_model?: string;
   started_at?: string;
   completed_at?: string;
   created_at: string;
