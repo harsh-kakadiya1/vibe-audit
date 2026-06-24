@@ -73,6 +73,134 @@ Description: ${issue.description}`,
   }
 }
 
+export interface BatchIssueInput {
+  tempId: string;
+  title: string;
+  description: string;
+  category: string;
+  severity: string;
+  affectedFile?: string;
+  affectedLine?: number;
+  affectedUrl?: string;
+  detectedCode?: string;
+}
+
+export async function generateFixPromptsBatch(
+  issues: BatchIssueInput[],
+  siteFramework: string,
+  scanModel: string = 'thinkfast'
+): Promise<Record<string, string>> {
+  const fallbackMap: Record<string, string> = {};
+  for (const issue of issues) {
+    fallbackMap[issue.tempId] = getFallbackPrompt({
+      ...issue,
+      siteFramework,
+      scanModel,
+    });
+  }
+
+  if (!apiKey || issues.length === 0) {
+    return fallbackMap;
+  }
+
+  try {
+    const systemPrompt = scanModel === 'thinkfast'
+      ? `You generate fix prompts for AI coding assistants (like Cursor, Bolt, or Windsurf).
+You must return a valid JSON object with a single "fixes" key containing an array of objects.
+Each object must have "id" (the tempId of the issue) and "fixPrompt" (extremely short, concise, and direct fix instructions under 40 words).
+Example JSON response:
+{
+  "fixes": [
+    {
+      "id": "1",
+      "fixPrompt": "Fix security in auth/route.ts by adding session verification using createClient."
+    }
+  ]
+}`
+      : `You generate fix prompts for AI coding assistants (like Cursor, Bolt, or Windsurf).
+You must return a valid JSON object with a single "fixes" key containing an array of objects.
+Each object must have "id" (the tempId of the issue) and "fixPrompt" (specific, actionable, and under 120 words. Include exact file paths and code instructions).
+Example JSON response:
+{
+  "fixes": [
+    {
+      "id": "1",
+      "fixPrompt": "Fix the Exposed API Key in lib/api.ts. Move the hardcoded secret 'sk_live_...' into a local .env.local file as process.env.STRIPE_SECRET_KEY, and retrieve it on a secure server-side API handler."
+    }
+  ]
+}`;
+
+    const userPrompt = `Here is a batch of issues detected in a ${siteFramework} application.
+For each issue, generate its custom fix prompt.
+Issues:
+${JSON.stringify(
+  issues.map((i) => ({
+    tempId: i.tempId,
+    title: i.title,
+    category: i.category,
+    severity: i.severity,
+    file: i.affectedFile ?? 'unknown',
+    line: i.affectedLine ?? 'unknown',
+    description: i.description,
+    detectedCode: i.detectedCode ?? 'not available'
+  })),
+  null,
+  2
+)}`;
+
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        max_tokens: 2000,
+        temperature: 0.2,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      console.warn(`Groq API responded with status ${res.status}: ${errText}`);
+      return fallbackMap;
+    }
+
+    const data = await res.json();
+    const content = data.choices?.[0]?.message?.content;
+    if (content) {
+      const parsed = JSON.parse(content);
+      const fixesMap: Record<string, string> = {};
+      if (Array.isArray(parsed.fixes)) {
+        for (const f of parsed.fixes) {
+          if (f.id && f.fixPrompt) {
+            fixesMap[f.id] = f.fixPrompt.trim();
+          }
+        }
+        
+        // Fill in any missing ids that the LLM forgot to return
+        for (const issue of issues) {
+          if (!fixesMap[issue.tempId]) {
+            fixesMap[issue.tempId] = fallbackMap[issue.tempId];
+          }
+        }
+        return fixesMap;
+      }
+    }
+    return fallbackMap;
+  } catch (error) {
+    console.error('Error generating batch fix prompts via Groq:', error);
+    return fallbackMap;
+  }
+}
+
+
 function getFallbackPrompt(issue: {
   title: string;
   description: string;

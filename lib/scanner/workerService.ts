@@ -1,5 +1,5 @@
 import { runFullScan } from './index';
-import { generateFixPrompt } from '../ai/generatePrompt';
+import { generateFixPromptsBatch } from '../ai/generatePrompt';
 import { SiteFramework } from '../../types';
 import { updateScanStatus, insertIssues, completeScan, failScan } from '../db/service';
 
@@ -27,26 +27,33 @@ export async function runScanJobDirect(job: { scanId: string; url: string; userI
     const scanResult = await Promise.race([scanPromise, timeoutPromise]);
     console.log(`Scan completed for ${job.scanId}. Found ${scanResult.issues.length} issues.`);
 
-    // 3. Generate AI fix prompts for issues in parallel batches
+    // 3. Generate AI fix prompts for issues in parallel batches of 5
     const issuesWithPrompts = [];
     const batchSize = 5;
 
     for (let i = 0; i < scanResult.issues.length; i += batchSize) {
       const batch = scanResult.issues.slice(i, i + batchSize);
-      const batchPromises = batch.map(async (issueDraft) => {
-        const fixPrompt = await generateFixPrompt({
-          title: issueDraft.title,
-          description: issueDraft.description,
-          category: issueDraft.category,
-          severity: issueDraft.severity,
-          affectedFile: issueDraft.affected_file,
-          affectedLine: issueDraft.affected_line,
-          affectedUrl: issueDraft.affected_url,
-          siteFramework: scanResult.framework,
-          detectedCode: issueDraft.detected_code,
-          scanModel: job.scanModel || 'thinkfast',
-        });
+      
+      const batchInputs = batch.map((issueDraft, idx) => ({
+        tempId: String(idx),
+        title: issueDraft.title,
+        description: issueDraft.description,
+        category: issueDraft.category,
+        severity: issueDraft.severity,
+        affectedFile: issueDraft.affected_file,
+        affectedLine: issueDraft.affected_line,
+        affectedUrl: issueDraft.affected_url,
+        detectedCode: issueDraft.detected_code,
+      }));
 
+      const promptsMap = await generateFixPromptsBatch(
+        batchInputs,
+        scanResult.framework,
+        job.scanModel || 'thinkfast'
+      );
+
+      const processedBatch = batch.map((issueDraft, idx) => {
+        const fixPrompt = promptsMap[String(idx)] || '';
         return {
           scan_id: job.scanId,
           category: issueDraft.category,
@@ -62,7 +69,6 @@ export async function runScanJobDirect(job: { scanId: string; url: string; userI
         };
       });
 
-      const processedBatch = await Promise.all(batchPromises);
       issuesWithPrompts.push(...processedBatch);
 
       // Brief delay to prevent hitting rate limits
