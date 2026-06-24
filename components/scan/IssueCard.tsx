@@ -50,7 +50,7 @@ export default function IssueCard({ issue, isSelected, onSelect }: IssueCardProp
         isSelected
           ? 'glass-panel border-primary shadow-lg shadow-primary/5'
           : 'bg-card/40 border-gray-800/80 hover:border-gray-700/80 hover:bg-card/60'
-      }`}
+      } ${issue.is_gated ? 'opacity-70 hover:opacity-90' : ''}`}
     >
       <div className="flex gap-3 flex-1 min-w-0">
         <div className="mt-0.5 shrink-0">{getCategoryIcon(issue.category)}</div>
@@ -67,13 +67,18 @@ export default function IssueCard({ issue, isSelected, onSelect }: IssueCardProp
                 <ShieldCheck className="h-3 w-3" /> Fixed
               </span>
             )}
+            {issue.is_gated && (
+              <span className="flex items-center gap-0.5 text-amber-400 text-[10px] font-semibold bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                <Lock className="h-3 w-3" /> Locked
+              </span>
+            )}
           </div>
-          <h4 className={`text-sm font-semibold truncate ${issue.is_resolved ? 'text-gray-500 line-through' : 'text-gray-200'}`}>
+          <h4 className={`text-sm font-semibold truncate ${issue.is_resolved ? 'text-gray-500 line-through' : 'text-gray-200'} ${issue.is_gated ? 'blur-[5px] select-none' : ''}`}>
             {issue.title}
           </h4>
-          <p className="text-gray-400 truncate mt-1 text-xs">{issue.description}</p>
+          <p className={`text-gray-400 truncate mt-1 text-xs ${issue.is_gated ? 'blur-[7px] select-none' : ''}`}>{issue.description}</p>
           {issue.affected_file && (
-            <div className="flex items-center gap-1 mt-2 text-[10px] text-gray-500 font-mono truncate">
+            <div className={`flex items-center gap-1 mt-2 text-[10px] text-gray-500 font-mono truncate ${issue.is_gated ? 'blur-[5px] select-none' : ''}`}>
               <Code className="h-3 w-3 shrink-0" />
               <span>{issue.affected_file}</span>
             </div>

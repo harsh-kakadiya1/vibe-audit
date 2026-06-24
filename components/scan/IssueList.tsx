@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Issue } from '../../types';
 import IssueCard from './IssueCard';
-import { Filter, Sparkles, Check } from 'lucide-react';
+import { Filter, Sparkles, Check, Lock } from 'lucide-react';
+import { useNotification } from '../layout/NotificationContext';
 
 interface IssueListProps {
   issues: Issue[];
@@ -11,6 +12,7 @@ interface IssueListProps {
 }
 
 export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan = 'free' }: IssueListProps) {
+  const { showAlert } = useNotification();
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('open');
@@ -127,10 +129,25 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
           {/* Specific Category Button (only visible if we are filtering by a specific category) */}
           {categoryFilter !== 'all' && openIssuesFiltered.length > 0 && (
             <button
-              onClick={() => handleCopyPrompts(openIssuesFiltered, false)}
+              onClick={() => {
+                if (plan === 'free') {
+                  showAlert({
+                    title: "Feature Locked",
+                    message: "Merged Multi-Issue Prompting is a Pro feature. Please upgrade to unlock.",
+                    type: "warning",
+                    ctaText: "Upgrade Plan"
+                  });
+                  return;
+                }
+                handleCopyPrompts(openIssuesFiltered, false);
+              }}
               className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-xl py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
             >
-              {copiedCombined ? (
+              {plan === 'free' ? (
+                <>
+                  <Lock className="h-3.5 w-3.5 text-amber-500" /> Copy merged {categoryFilter.toUpperCase()} prompt (Locked)
+                </>
+              ) : copiedCombined ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied {categoryFilter.toUpperCase()} prompt!
                 </>
@@ -145,10 +162,25 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
           {/* All Categories Button */}
           {openIssuesTotal.length > 0 && (
             <button
-              onClick={() => handleCopyPrompts(openIssuesTotal, true)}
+              onClick={() => {
+                if (plan === 'free') {
+                  showAlert({
+                    title: "Feature Locked",
+                    message: "Merged Multi-Issue Prompting is a Pro feature. Please upgrade to unlock.",
+                    type: "warning",
+                    ctaText: "Upgrade Plan"
+                  });
+                  return;
+                }
+                handleCopyPrompts(openIssuesTotal, true);
+              }}
               className="w-full bg-gray-900 hover:bg-gray-800 text-gray-300 border border-gray-800 rounded-xl py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
             >
-              {copiedAll ? (
+              {plan === 'free' ? (
+                <>
+                  <Lock className="h-3.5 w-3.5 text-amber-500" /> Copy merged ALL categories prompt (Locked)
+                </>
+              ) : copiedAll ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied all open issues prompt!
                 </>

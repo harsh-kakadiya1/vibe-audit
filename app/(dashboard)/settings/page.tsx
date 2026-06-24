@@ -4,10 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { createClient } from '../../../lib/supabase/client';
 import { Shield, Sparkles, CreditCard, User, LogOut, Check, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useNotification } from '../../../components/layout/NotificationContext';
 
 export default function SettingsPage() {
   const supabase = createClient();
   const router = useRouter();
+  const { showAlert } = useNotification();
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [profile, setProfile] = useState<any>(null);
@@ -46,11 +48,21 @@ export default function SettingsPage() {
       if (data.url) {
         window.location.href = data.url;
       } else if (data.error) {
-        alert(data.error);
+        showAlert({
+          title: "Billing Error",
+          message: data.error,
+          type: "error",
+          ctaText: "Dismiss"
+        });
       }
     } catch (err) {
       console.error(err);
-      alert('An error occurred. Please try again.');
+      showAlert({
+        title: "Billing Error",
+        message: "An error occurred with billing. Please try again.",
+        type: "error",
+        ctaText: "Try Again"
+      });
     } finally {
       setActionLoading(null);
     }

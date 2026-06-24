@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Issue } from '../../types';
-import { Copy, Check, CheckCircle2, RefreshCw, HelpCircle, Code, ExternalLink, Lightbulb } from 'lucide-react';
+import { Copy, Check, CheckCircle2, RefreshCw, HelpCircle, Code, ExternalLink, Lightbulb, Lock } from 'lucide-react';
+import Link from 'next/link';
 
 interface FixPromptBoxProps {
   issue: Issue | null;
@@ -24,6 +25,36 @@ export default function FixPromptBox({ issue, onMarkResolved, isResolving, plan 
         <p className="text-xs text-gray-500 mt-2 max-w-xs">
           Select any security, SEO, or performance vulnerability to retrieve its custom AI coding fix prompt.
         </p>
+      </div>
+    );
+  }
+
+  if (issue.is_gated) {
+    return (
+      <div className="glass-panel rounded-3xl p-8 flex flex-col items-center justify-center text-center h-full border border-gray-800 bg-[#141619]/40 relative overflow-hidden min-h-[400px]">
+        {/* Glow */}
+        <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-500 to-red-500 rounded-3xl blur opacity-5 pointer-events-none"></div>
+        
+        <div className="h-14 w-14 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-6 relative">
+          <Lock className="h-6 w-6 text-amber-400" />
+          <span className="absolute -top-1 -right-1 flex h-3 w-3">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+          </span>
+        </div>
+        
+        <span className="text-xs font-mono tracking-widest text-amber-500 uppercase mb-2">PRO FEATURE ACCESS GATED</span>
+        <h3 className="text-lg font-bold text-white mb-2">{issue.title}</h3>
+        <p className="text-xs text-gray-400 mt-2 max-w-sm leading-relaxed mb-6">
+          This scan found additional vulnerabilities on your website, but they are locked on the Free plan. Upgrade to Pro to unlock all {issue.severity} severity findings, line-aware code listings, and copy-paste AI fix prompts.
+        </p>
+        
+        <Link
+          href="/settings"
+          className="bg-amber-500 hover:bg-amber-600 text-black px-6 py-3 rounded-xl text-xs font-bold transition flex items-center gap-2 active:scale-95 shadow-lg shadow-amber-500/10"
+        >
+          Upgrade to Pro Plan ⚡
+        </Link>
       </div>
     );
   }

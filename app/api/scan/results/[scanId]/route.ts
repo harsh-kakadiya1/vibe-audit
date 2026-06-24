@@ -37,35 +37,40 @@ export async function GET(
       }
     }
 
-    // Apply plan limits: Free/anonymous only gets top 3 issues per category
+    // Apply plan limits: Free/anonymous only gets top 3 issues fully visible
     let processedIssues = issues || [];
     let isGated = false;
     const totalIssuesCount = processedIssues.length;
 
     if (plan === 'free') {
-      const securityIssues = processedIssues.filter((i: any) => i.category === 'security');
-      const seoIssues = processedIssues.filter((i: any) => i.category === 'seo');
-      const performanceIssues = processedIssues.filter((i: any) => i.category === 'performance');
-      const gdprIssues = processedIssues.filter((i: any) => i.category === 'gdpr');
-      const accessibilityIssues = processedIssues.filter((i: any) => i.category === 'accessibility');
-
-      if (
-        securityIssues.length > 3 ||
-        seoIssues.length > 3 ||
-        performanceIssues.length > 3 ||
-        gdprIssues.length > 3 ||
-        accessibilityIssues.length > 3
-      ) {
+      if (processedIssues.length > 3) {
         isGated = true;
       }
 
-      processedIssues = [
-        ...securityIssues.slice(0, 3),
-        ...seoIssues.slice(0, 3),
-        ...performanceIssues.slice(0, 3),
-        ...gdprIssues.slice(0, 3),
-        ...accessibilityIssues.slice(0, 3),
-      ];
+      processedIssues = processedIssues.map((issue: any, index: number) => {
+        if (index >= 3) {
+          return {
+            id: issue.id,
+            scan_id: issue.scan_id,
+            category: issue.category,
+            severity: issue.severity,
+            title: issue.title,
+            description: 'This issue detail is locked on the Free plan. Upgrade to Pro to view details.',
+            fix_prompt: 'This fix prompt is locked. Upgrade to Pro to view.',
+            affected_file: 'Upgrade to view',
+            affected_line: null,
+            affected_url: '',
+            tool_hint: issue.tool_hint,
+            is_resolved: issue.is_resolved,
+            created_at: issue.created_at,
+            is_gated: true,
+          };
+        }
+        return {
+          ...issue,
+          is_gated: false,
+        };
+      });
     }
 
     return NextResponse.json({

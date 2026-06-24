@@ -60,6 +60,7 @@ export interface Issue {
   is_resolved: boolean;
   resolved_at?: string;
   created_at: string;
+  is_gated?: boolean;
 }
 
 export interface CrawlPageData {

@@ -8,10 +8,12 @@ import { Site, Scan } from '../../../types';
 import { ShieldCheck, Plus, RefreshCw, Layers, BarChart3, ArrowRight, Swords, History } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useNotification } from '../../../components/layout/NotificationContext';
 
 export default function DashboardPage() {
   const supabase = createClient();
   const router = useRouter();
+  const { showAlert } = useNotification();
 
   const [loading, setLoading] = useState(true);
   const [sites, setSites] = useState<(Site & { scans?: Scan[] })[]>([]);
@@ -68,11 +70,21 @@ export default function DashboardPage() {
       if (data.scanId) {
         router.push(`/scan/${data.scanId}`);
       } else if (data.error) {
-        alert(data.error);
+        showAlert({
+          title: "Scan Limit / Error",
+          message: data.error,
+          type: "warning",
+          ctaText: "Dismiss"
+        });
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to initialize scan.');
+      showAlert({
+        title: "Error Starting Scan",
+        message: "Failed to initialize scan.",
+        type: "error",
+        ctaText: "Try Again"
+      });
     } finally {
       setAuditLoading(false);
     }
@@ -91,11 +103,21 @@ export default function DashboardPage() {
       if (data.scanId) {
         router.push(`/scan/${data.scanId}`);
       } else if (data.error) {
-        alert(data.error);
+        showAlert({
+          title: "Scan Limit / Error",
+          message: data.error,
+          type: "warning",
+          ctaText: "Dismiss"
+        });
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to initialize re-scan.');
+      showAlert({
+        title: "Error Starting Scan",
+        message: "Failed to initialize re-scan.",
+        type: "error",
+        ctaText: "Try Again"
+      });
     } finally {
       setRescanLoadingId(null);
     }

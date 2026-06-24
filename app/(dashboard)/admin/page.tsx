@@ -5,8 +5,10 @@ import {
   Users, Globe, RefreshCw, TrendingUp, ShieldAlert,
   Settings, Eye, Check, ChevronRight, X, UserCheck, Trash2
 } from 'lucide-react';
+import { useNotification } from '../../../components/layout/NotificationContext';
 
 export default function AdminDashboardPage() {
+  const { showAlert } = useNotification();
   const [stats, setStats] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,8 +28,15 @@ export default function AdminDashboardPage() {
       ]);
 
       if (statsRes.status === 403 || usersRes.status === 403) {
-        alert('Access Denied: Super Admin permission required.');
-        window.location.href = '/dashboard';
+        showAlert({
+          title: "Access Denied",
+          message: "Super Admin permission is required to view this panel.",
+          type: "error",
+          ctaText: "Return to Dashboard",
+          onConfirm: () => {
+            window.location.href = '/dashboard';
+          }
+        });
         return;
       }
 
@@ -57,7 +66,12 @@ export default function AdminDashboardPage() {
       });
       const data = await res.json();
       if (data.error) {
-        alert(data.error);
+        showAlert({
+          title: "Update Error",
+          message: data.error,
+          type: "error",
+          ctaText: "Dismiss"
+        });
       } else {
         // Update local users state
         setUsers(users.map(u => u.id === userId ? { ...u, ...data } : u));
@@ -77,7 +91,12 @@ export default function AdminDashboardPage() {
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to update user details');
+      showAlert({
+        title: "Update Failed",
+        message: "Failed to update user details.",
+        type: "error",
+        ctaText: "Dismiss"
+      });
     } finally {
       setUpdatingUserId(null);
     }
@@ -95,7 +114,12 @@ export default function AdminDashboardPage() {
       });
       const data = await res.json();
       if (data.error) {
-        alert(data.error);
+        showAlert({
+          title: "Deletion Failed",
+          message: data.error,
+          type: "error",
+          ctaText: "Dismiss"
+        });
       } else {
         // Remove from local list
         setUsers(users.filter(u => u.id !== userId));
@@ -112,7 +136,12 @@ export default function AdminDashboardPage() {
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to delete user');
+      showAlert({
+        title: "Error",
+        message: "Failed to delete user account.",
+        type: "error",
+        ctaText: "Dismiss"
+      });
     } finally {
       setUpdatingUserId(null);
     }
@@ -126,7 +155,12 @@ export default function AdminDashboardPage() {
       setSelectedUserDetail(data);
     } catch (err) {
       console.error(err);
-      alert('Failed to fetch user details');
+      showAlert({
+        title: "Error",
+        message: "Failed to fetch user details.",
+        type: "error",
+        ctaText: "Dismiss"
+      });
     } finally {
       setDetailLoading(false);
     }

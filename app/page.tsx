@@ -6,9 +6,11 @@ import { useRouter } from 'next/navigation';
 import UrlInput from '../components/dashboard/UrlInput';
 import Logo from '../components/brand/Logo';
 import InteractiveScannerDemo from '../components/dashboard/InteractiveScannerDemo';
+import { useNotification } from '../components/layout/NotificationContext';
 
 export default function LandingPage() {
   const router = useRouter();
+  const { showAlert } = useNotification();
   const [loading, setLoading] = useState(false);
   const [selectedFramework, setSelectedFramework] = useState('Next.js');
   const [selectedModel, setSelectedModel] = useState<'thinkfast' | 'thinkdeep'>('thinkfast');
@@ -26,11 +28,21 @@ export default function LandingPage() {
       if (data.scanId) {
         router.push(`/scan/${data.scanId}`);
       } else if (data.error) {
-        alert(data.error);
+        showAlert({
+          title: "Scan Limit / Error",
+          message: data.error,
+          type: "warning",
+          ctaText: "Dismiss"
+        });
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to initialize audit scan.');
+      showAlert({
+        title: "Error Starting Scan",
+        message: "Failed to initialize audit scan. Please check the target URL.",
+        type: "error",
+        ctaText: "Try Again"
+      });
     } finally {
       setLoading(false);
     }
@@ -393,7 +405,12 @@ export default function LandingPage() {
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText("Fix the unauthenticated endpoint issue in app/api/auth/route.ts. The GET handler returns user profile data without session verification. Import createClient and fetch the session first. If no session found, return a 401: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }).");
-                      alert("Copied single fix prompt!");
+                      showAlert({
+                        title: "Copied!",
+                        message: "Copied single fix prompt to clipboard.",
+                        type: "success",
+                        ctaText: "Done"
+                      });
                     }}
                     className="rounded-full border border-[#474747] hover:border-white text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors cursor-pointer"
                   >
@@ -428,7 +445,12 @@ Apply all of these changes now.`}
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(`Here are the merged fixes. Apply them in one pass:\n\n1. In app/api/auth/route.ts (Security):\nVerify the user session using createClient before returning any profile data.\n\n2. In components/Footer.tsx (SEO):\nAdd missing Alt attribute tags to all social network Link SVGs.\n\n3. In app/layout.tsx (SEO):\nAdd a static fallback Title tag in Metadata to ensure search indexing works.\n\nApply all of these changes now.`);
-                      alert("Copied merged prompt!");
+                      showAlert({
+                        title: "Copied!",
+                        message: "Copied merged fix prompt to clipboard.",
+                        type: "success",
+                        ctaText: "Done"
+                      });
                     }}
                     className="rounded-full bg-primary hover:bg-primary-hover text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors cursor-pointer"
                   >

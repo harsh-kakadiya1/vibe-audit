@@ -33,6 +33,17 @@ export async function POST(req: NextRequest) {
     let userId = user?.id || null;
     let plan = 'free';
 
+    // For anonymous users, check cookie-based limit
+    if (!userId) {
+      const hasScannedCookie = req.cookies.get('vibe_anon_scanned');
+      if (hasScannedCookie) {
+        return NextResponse.json(
+          { error: 'Daily scan limit reached. Please sign up or log in to scan more.' },
+          { status: 429 }
+        );
+      }
+    }
+
     // If logged in, check profile and limits
     if (userId) {
       const profile = await getProfileById(userId);
@@ -100,7 +111,18 @@ export async function POST(req: NextRequest) {
       }
     });
 
-    return NextResponse.json({ scanId: newScanId });
+    const response = NextResponse.json({ scanId: newScanId });
+    if (!userId) {
+      // Set anonymous scan limit cookie for 24 hours
+      response.cookies.set('vibe_anon_scanned', 'true', {
+        maxAge: 86400,
+        path: '/',
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+      });
+    }
+    return response;
   } catch (err: any) {
     console.error('Error starting scan:', err);
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
