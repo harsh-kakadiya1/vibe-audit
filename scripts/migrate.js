@@ -78,6 +78,9 @@ async function migrate() {
     await sql`
       ALTER TABLE public.scans ADD COLUMN IF NOT EXISTS scan_model text DEFAULT 'thinkfast';
     `;
+    await sql`
+      ALTER TABLE public.scans ADD COLUMN IF NOT EXISTS page_analysis_unlocked boolean NOT NULL DEFAULT false;
+    `;
     console.log('✓ Scans table checked/created.');
 
     // 4. Create issues table

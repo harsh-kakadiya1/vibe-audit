@@ -394,6 +394,14 @@ export async function updateProfileCredits(id: string, credits: number): Promise
   `;
 }
 
+export async function unlockScanPageAnalysis(scanId: string): Promise<void> {
+  await sql`
+    UPDATE public.scans
+    SET page_analysis_unlocked = true
+    WHERE id = ${scanId}
+  `;
+}
+
 export async function adminDeleteUser(userId: string): Promise<void> {
   await sql`
     DELETE FROM public.profiles

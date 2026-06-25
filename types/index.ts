@@ -40,6 +40,7 @@ export interface Scan {
   overall_score?: number;
   pages_crawled: number;
   scan_model?: string;
+  page_analysis_unlocked?: boolean;
   started_at?: string;
   completed_at?: string;
   created_at: string;

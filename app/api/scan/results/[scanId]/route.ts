@@ -28,12 +28,14 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
-    // Determine plan
+    // Determine plan and credits
     let plan = 'free';
+    let credits = 0;
     if (user?.id) {
       const profile = await getProfileById(user.id);
       if (profile) {
         plan = profile.plan;
+        credits = profile.credits || 0;
       }
     }
 
@@ -77,6 +79,7 @@ export async function GET(
       scan,
       issues: processedIssues,
       plan,
+      credits,
       isGated,
       totalIssuesCount,
     });

@@ -6,10 +6,12 @@ import ScoreCard from '../../../../components/scan/ScoreCard';
 import IssueList from '../../../../components/scan/IssueList';
 import FixPromptBox from '../../../../components/scan/FixPromptBox';
 import ScanProgress from '../../../../components/scan/ScanProgress';
+import PageInsights from '../../../../components/scan/PageInsights';
 import { Issue, Scan } from '../../../../types';
-import { RefreshCw, ArrowLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { RefreshCw, ArrowLeft, ShieldCheck, Sparkles, Lock, Unlock, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import Logo from '../../../../components/brand/Logo';
+import { useNotification } from '../../../../components/layout/NotificationContext';
 
 interface ScanResultsPageProps {
   params: Promise<{ scanId: string }>;
@@ -18,16 +20,20 @@ interface ScanResultsPageProps {
 export default function ScanResultsPage({ params }: ScanResultsPageProps) {
   const router = useRouter();
   const { scanId } = use(params);
+  const { showAlert } = useNotification();
 
   const [loading, setLoading] = useState(true);
   const [scan, setScan] = useState<(Scan & { sites?: any }) | null>(null);
   const [issues, setIssues] = useState<Issue[]>([]);
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
   const [plan, setPlan] = useState<string>('free');
+  const [credits, setCredits] = useState<number>(0);
+  const [isUnlocking, setIsUnlocking] = useState(false);
   const [isGated, setIsGated] = useState(false);
   const [totalIssuesCount, setTotalIssuesCount] = useState(0);
 
   const [isResolving, setIsResolving] = useState(false);
+  const [viewMode, setViewMode] = useState<'standard' | 'pages'>('standard');
 
   // Poll status while scan is running
   const [scanStatus, setScanStatus] = useState<string>('queued');
@@ -47,6 +53,7 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
       setScan(data.scan);
       setIssues(data.issues);
       setPlan(data.plan);
+      setCredits(data.credits);
       setIsGated(data.isGated);
       setTotalIssuesCount(data.totalIssuesCount);
       setScanStatus(data.scan.status);
@@ -61,6 +68,16 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
       setLoading(false);
     }
   }
+
+  // Read query parameters for view mode
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'pages' || params.get('tab') === 'pages') {
+        setViewMode('pages');
+      }
+    }
+  }, []);
 
   // Effect to load final results or poll if queued/running
   useEffect(() => {
@@ -121,6 +138,43 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
     }
   };
 
+  const handleUnlockPageAnalysis = async () => {
+    setIsUnlocking(true);
+    try {
+      const res = await fetch(`/api/scan/${scanId}/unlock-page-analysis`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setCredits(data.creditsRemaining);
+        setScan(prev => prev ? { ...prev, page_analysis_unlocked: true } : null);
+        showAlert({
+          title: "Analysis Unlocked",
+          message: "Page-by-page analysis has been successfully unlocked using 1 token.",
+          type: "success",
+          ctaText: "Acknowledge"
+        });
+      } else {
+        showAlert({
+          title: "Unlock Failed",
+          message: data.error || "An error occurred while unlocking.",
+          type: "error",
+          ctaText: "Dismiss"
+        });
+      }
+    } catch (err) {
+      console.error('Error unlocking page analysis:', err);
+      showAlert({
+        title: "Unlock Error",
+        message: "Failed to connect to the server.",
+        type: "error",
+        ctaText: "Try Again"
+      });
+    } finally {
+      setIsUnlocking(false);
+    }
+  };
+
   const isScanning = scanStatus === 'queued' || scanStatus === 'running';
 
   if (loading && !isScanning) {
@@ -171,7 +225,7 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-extrabold tracking-tight text-white truncate max-w-[300px]">
-                Audit Report: {scan?.sites?.label}
+                {viewMode === 'pages' ? 'Page Insights' : 'Audit Report'}: {scan?.sites?.label}
               </h1>
               {scan?.scan_model && (
                 <span className={`text-[9px] font-mono tracking-wider px-2 py-0.5 rounded-full border ${
@@ -210,28 +264,131 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
         <ScoreCard title="Overall Grade" score={scan?.overall_score} />
       </div>
 
-      {/* Main Issue / Prompt Grid */}
-      <div className="grid lg:grid-cols-12 gap-8 flex-1 min-h-[500px]">
-        {/* Left Column: Filterable Issue Cards */}
-        <div className="lg:col-span-5 flex flex-col">
-          <IssueList
-            issues={issues}
-            selectedIssueId={selectedIssue?.id || null}
-            onSelectIssue={(issue) => setSelectedIssue(issue)}
-            plan={plan}
-          />
-        </div>
-
-        {/* Right Column: AI Prompt box & Description details */}
-        <div className="lg:col-span-7 lg:sticky lg:top-20 lg:h-[calc(100vh-120px)] min-h-[500px]">
-          <FixPromptBox
-            issue={selectedIssue}
-            onMarkResolved={handleMarkResolved}
-            isResolving={isResolving}
-            plan={plan}
-          />
-        </div>
+      {/* View Mode Tab Switcher */}
+      <div className="flex border-b border-gray-800 gap-6">
+        <button
+          onClick={() => setViewMode('standard')}
+          className={`pb-3 text-sm font-semibold relative transition ${
+            viewMode === 'standard' ? 'text-primary' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          Audit Report
+          {viewMode === 'standard' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full animate-in fade-in duration-200" />
+          )}
+        </button>
+        <button
+          onClick={() => setViewMode('pages')}
+          className={`pb-3 text-sm font-semibold relative transition flex items-center gap-1.5 ${
+            viewMode === 'pages' ? 'text-primary' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          Page Insights
+          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-500/10 border border-amber-500/20 text-amber-400 animate-pulse">
+            Page-by-Page
+          </span>
+          {viewMode === 'pages' && (
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full animate-in fade-in duration-200" />
+          )}
+        </button>
       </div>
+
+      {/* Main Content Area based on View Mode */}
+      {viewMode === 'standard' ? (
+        <div className="grid lg:grid-cols-12 gap-8 flex-1 min-h-[500px]">
+          {/* Left Column: Filterable Issue Cards */}
+          <div className="lg:col-span-5 flex flex-col">
+            <IssueList
+              issues={issues}
+              selectedIssueId={selectedIssue?.id || null}
+              onSelectIssue={(issue) => setSelectedIssue(issue)}
+              plan={plan}
+            />
+          </div>
+
+          {/* Right Column: AI Prompt box & Description details */}
+          <div className="lg:col-span-7 lg:sticky lg:top-20 lg:h-[calc(100vh-120px)] min-h-[500px]">
+            <FixPromptBox
+              issue={selectedIssue}
+              onMarkResolved={handleMarkResolved}
+              isResolving={isResolving}
+              plan={plan}
+            />
+          </div>
+        </div>
+      ) : (
+        (plan === 'pro' || plan === 'team' || scan?.page_analysis_unlocked) ? (
+          <PageInsights issues={issues} scan={scan!} />
+        ) : (
+          <div className="max-w-2xl mx-auto w-full glass-panel rounded-3xl border border-gray-800 p-8 flex flex-col items-center text-center gap-6 my-8 animate-in fade-in duration-300">
+            <div className="h-16 w-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+              <Lock className="h-8 w-8 animate-pulse" />
+            </div>
+            
+            <div className="flex flex-col gap-2">
+              <h2 className="text-2xl font-extrabold text-white tracking-tight">Unlock Page-by-Page Diagnostics</h2>
+              <p className="text-sm text-gray-400 max-w-md mx-auto">
+                Access deep page-specific grades, granular security analyses, and page-wide merged AI prompts to fix all issues in one go.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-4 w-full max-w-lg mt-2">
+              {[
+                { title: 'Page Health Grades', desc: 'Separate scores and ratings for each subpage.' },
+                { title: 'AI Fix Recommendations', desc: 'Targeted tips custom-tailored to each page context.' },
+                { title: 'Merged Prompts', desc: 'Copy a single code-fix prompt for the whole page.' },
+              ].map((feat, idx) => (
+                <div key={idx} className="bg-black/20 border border-gray-850 p-4 rounded-xl flex flex-col gap-1.5 text-left" style={{ borderColor: '#1f1f1e' }}>
+                  <h4 className="text-xs font-bold text-white">{feat.title}</h4>
+                  <p className="text-[10px] text-gray-500 leading-normal">{feat.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-col items-center gap-3 w-full max-w-sm mt-4 border-t border-gray-800/80 pt-6">
+              <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2">
+                <span>Your Token Balance:</span>
+                <span className="font-mono font-bold text-white bg-gray-900 border border-gray-850 rounded px-2 py-0.5">{credits} {credits === 1 ? 'Token' : 'Tokens'}</span>
+              </div>
+
+              {credits >= 1 ? (
+                <button
+                  onClick={handleUnlockPageAnalysis}
+                  disabled={isUnlocking}
+                  className="w-full bg-amber-500 hover:bg-amber-600 text-black py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                >
+                  {isUnlocking ? (
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <>
+                      <Unlock className="h-4 w-4" /> Unlock for 1 Token
+                    </>
+                  )}
+                </button>
+              ) : (
+                <div className="w-full flex flex-col gap-3">
+                  <div className="text-xs text-rose-400 bg-rose-500/5 border border-rose-500/10 rounded-xl p-3">
+                    You don't have enough tokens to unlock this analysis.
+                  </div>
+                  <Link
+                    href="/settings"
+                    className="w-full bg-gray-905 hover:bg-gray-800 text-white py-3 border border-gray-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95"
+                  >
+                    Get More Tokens in Settings
+                  </Link>
+                </div>
+              )}
+
+              <Link
+                href="/settings"
+                className="text-[11px] text-primary hover:text-white font-medium mt-1 flex items-center gap-0.5 transition"
+              >
+                Or upgrade to Pro Plan for unlimited access <ChevronRight className="h-3 w-3" />
+              </Link>
+            </div>
+          </div>
+        )
+      )}
     </div>
   );
 }

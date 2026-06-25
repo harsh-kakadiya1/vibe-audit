@@ -5,7 +5,7 @@ import { createClient } from '../../../lib/supabase/client';
 import UrlInput from '../../../components/dashboard/UrlInput';
 import SiteCard from '../../../components/dashboard/SiteCard';
 import { Site, Scan } from '../../../types';
-import { ShieldCheck, Plus, RefreshCw, Layers, BarChart3, ArrowRight, Swords, History } from 'lucide-react';
+import { ShieldCheck, Plus, RefreshCw, Layers, BarChart3, ArrowRight, Swords, History, Cpu } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useNotification } from '../../../components/layout/NotificationContext';
@@ -18,8 +18,9 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [sites, setSites] = useState<(Site & { scans?: Scan[] })[]>([]);
   const [auditLoading, setAuditLoading] = useState(false);
+  const [insightsLoading, setInsightsLoading] = useState(false);
   const [rescanLoadingId, setRescanLoadingId] = useState<string | null>(null);
-  const [activeTool, setActiveTool] = useState<'auditor' | null>(null);
+  const [activeTool, setActiveTool] = useState<'auditor' | 'insights' | null>(null);
   const [selectedModel, setSelectedModel] = useState<'thinkfast' | 'thinkdeep'>('thinkfast');
   const [showAllSites, setShowAllSites] = useState(false);
   const [showAllHistory, setShowAllHistory] = useState(false);
@@ -123,6 +124,39 @@ export default function DashboardPage() {
     }
   };
 
+  const handleStartPageInsightsScan = async (url: string) => {
+    setInsightsLoading(true);
+    try {
+      const res = await fetch('/api/scan/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, scanModel: selectedModel }),
+      });
+
+      const data = await res.json();
+      if (data.scanId) {
+        router.push(`/scan/${data.scanId}?view=pages`);
+      } else if (data.error) {
+        showAlert({
+          title: "Scan Limit / Error",
+          message: data.error,
+          type: "warning",
+          ctaText: "Dismiss"
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      showAlert({
+        title: "Error Starting Scan",
+        message: "Failed to initialize page insights scan.",
+        type: "error",
+        ctaText: "Try Again"
+      });
+    } finally {
+      setInsightsLoading(false);
+    }
+  };
+
   const displayedSites = showAllSites ? sites : sites.slice(0, 6);
 
   const allScans = sites.flatMap(site => 
@@ -141,12 +175,12 @@ export default function DashboardPage() {
       {/* Tools Section */}
       <div>
         <h2 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">Available Tools</h2>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
           {/* Tool 1: Secure Auditor */}
           <button
             onClick={() => setActiveTool(activeTool === 'auditor' ? null : 'auditor')}
-            className={`group relative text-left rounded-2xl p-5 border transition-all duration-200 ${
+            className={`group relative text-left rounded-2xl p-5 border transition-all duration-200 cursor-pointer ${
               activeTool === 'auditor'
                 ? 'border-primary/60 bg-primary/8 shadow-lg shadow-primary/10'
                 : 'border-gray-800 bg-black/20 hover:border-gray-700 hover:bg-white/[0.03]'
@@ -197,6 +231,36 @@ export default function DashboardPage() {
               <ArrowRight className="h-4 w-4 text-gray-700 group-hover:text-violet-400 transition-colors mt-1 flex-shrink-0" />
             </div>
           </Link>
+
+          {/* Tool 3: Page-by-Page Insights */}
+          <button
+            onClick={() => setActiveTool(activeTool === 'insights' ? null : 'insights')}
+            className={`group relative text-left rounded-2xl p-5 border transition-all duration-200 cursor-pointer ${
+              activeTool === 'insights'
+                ? 'border-amber-500/60 bg-amber-500/8 shadow-lg shadow-amber-500/10'
+                : 'border-gray-800 bg-black/20 hover:border-gray-700 hover:bg-white/[0.03]'
+            }`}
+          >
+            <div className="flex items-start gap-4">
+              <div className={`h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
+                activeTool === 'insights' ? 'bg-amber-500/20 text-amber-400' : 'bg-gray-900 text-gray-400 group-hover:text-amber-400 group-hover:bg-amber-500/10'
+              }`}>
+                <Cpu className="h-5 w-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-white">Page Insights</h3>
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">New</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-0.5">Inspect page-specific diagnostic breakdowns. Get targeted AI advice and page-wide merged prompts.</p>
+                <div className="flex gap-3 mt-3">
+                  {['Pages', 'AI Advice', 'Fixes'].map(tag => (
+                    <span key={tag} className="text-[10px] text-gray-500 bg-gray-900 border border-gray-800 rounded-md px-2 py-0.5">{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </button>
 
         </div>
       </div>
@@ -252,6 +316,15 @@ export default function DashboardPage() {
                   : '🧠 Deeper AI crawl & comprehensive checks'}
               </span>
             </div>
+
+            {selectedModel === 'thinkfast' && (
+              <div className="text-[11px] text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded-xl p-3 flex items-start gap-2.5">
+                <span className="text-sm mt-0.5">⚠️</span>
+                <span>
+                  <strong>Notice</strong>: The ThinkFast model only audits the main home page. To scan and diagnostics all subpages in your codebase, please select the <strong>ThinkDeep</strong> model.
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Sites Listing */}
@@ -292,6 +365,73 @@ export default function DashboardPage() {
                   </div>
                 )}
               </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Page Insights Panel — expands inline when active */}
+      {activeTool === 'insights' && (
+        <div className="flex flex-col gap-6 animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center gap-3">
+            <Cpu className="h-6 w-6 text-amber-500" />
+            <div>
+              <h1 className="text-xl font-extrabold tracking-tight text-white">Page-by-Page Insights</h1>
+              <p className="text-gray-400 text-xs">Run granular diagnostics and generate targeted AI code-fix advice for every subpage.</p>
+            </div>
+          </div>
+
+          <div className="glass-panel rounded-2xl p-6 border border-gray-800/80 flex flex-col gap-5">
+            <div>
+              <h3 className="text-sm font-semibold text-gray-300 mb-1 flex items-center gap-2">
+                <Plus className="h-4 w-4 text-amber-500" /> Analyze New Target URL
+              </h3>
+              <p className="text-xs text-gray-500">Enter a website URL below to run page diagnostics manually. Access to the detailed subpage reports costs 1 token on the Free plan.</p>
+            </div>
+            
+            <UrlInput onSubmit={handleStartPageInsightsScan} loading={insightsLoading} />
+
+            {/* Model Selector */}
+            <div className="flex flex-wrap items-center gap-4 mt-1 border-t border-gray-950 pt-4">
+              <span className="text-[11px] font-mono tracking-wider text-gray-500 uppercase">Audit Model:</span>
+              <div className="flex items-center gap-1.5 bg-black border border-gray-800 p-0.5 rounded-full">
+                <button
+                  type="button"
+                  onClick={() => setSelectedModel('thinkfast')}
+                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                    selectedModel === 'thinkfast'
+                      ? 'bg-gray-800 text-white border border-gray-700'
+                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                  }`}
+                >
+                  ⚡ ThinkFast
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedModel('thinkdeep')}
+                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                    selectedModel === 'thinkdeep'
+                      ? 'bg-gray-800 text-white border border-gray-700'
+                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                  }`}
+                >
+                  🧠 ThinkDeep
+                </button>
+              </div>
+              <span className="text-[10px] text-gray-500 italic">
+                {selectedModel === 'thinkfast'
+                  ? '⚡ Faster scan (skips geo checks)'
+                  : '🧠 Deeper AI crawl & comprehensive checks'}
+              </span>
+            </div>
+
+            {selectedModel === 'thinkfast' && (
+              <div className="text-[11px] text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded-xl p-3 flex items-start gap-2.5">
+                <span className="text-sm mt-0.5">⚠️</span>
+                <span>
+                  <strong>Notice</strong>: The ThinkFast model only audits the main home page. To scan and diagnostics all subpages in your codebase, please select the <strong>ThinkDeep</strong> model.
+                </span>
+              </div>
             )}
           </div>
         </div>
