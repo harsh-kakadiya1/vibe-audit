@@ -30,18 +30,29 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
     }
   };
 
+  const score = lastScan && lastScan.status === 'complete' && lastScan.overall_score !== undefined && lastScan.overall_score !== null
+    ? Math.round(lastScan.overall_score)
+    : null;
+
+  const glowColor = score !== null
+    ? (score >= 90 ? 'from-emerald-500/10' : score >= 70 ? 'from-amber-500/10' : 'from-rose-500/10')
+    : 'from-primary/5';
+
   return (
-    <div className="group relative rounded-2xl p-6 border border-gray-800/80 bg-[#0e0f12]/60 hover:bg-[#12141a]/95 hover:border-gray-700/80 transition-all duration-300 flex flex-col gap-5 overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-primary/5 hover:-translate-y-1">
+    <div className="group relative rounded-3xl p-6 border border-gray-800/85 bg-gradient-to-br from-black via-[#0a0a09] to-black transition-all duration-300 flex flex-col gap-5 overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-primary/5 hover:-translate-y-1">
+      {/* Dynamic Radial Glow */}
+      <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] ${glowColor} via-transparent to-transparent pointer-events-none`} />
+
       {/* Top indicator line matching overall score */}
       {lastScan && lastScan.status === 'complete' && lastScan.overall_score !== undefined && lastScan.overall_score !== null && (
-        <div className={`absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r opacity-80 group-hover:opacity-100 transition-opacity duration-300 ${
+        <div className={`absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r opacity-80 group-hover:opacity-100 transition-opacity duration-300 relative z-10 ${
           lastScan.overall_score >= 90 ? 'from-emerald-500/20 via-emerald-400 to-emerald-500/20' :
           lastScan.overall_score >= 70 ? 'from-amber-500/20 via-amber-400 to-amber-500/20' :
           'from-rose-500/20 via-rose-500 to-rose-500/20'
         }`} />
       )}
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="h-10 w-10 rounded-xl bg-gray-900/80 border border-gray-800 flex items-center justify-center shrink-0 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-300">
             <Globe className="h-5 w-5 text-primary group-hover:scale-110 transition-transform duration-300" />
@@ -75,7 +86,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
 
       {/* Category Scores breakdown */}
       {lastScan && lastScan.status === 'complete' && (
-        <div className="grid grid-cols-6 gap-1 border border-gray-800/40 py-3.5 my-0.5 bg-black/35 backdrop-blur-md rounded-xl px-2">
+        <div className="relative z-10 grid grid-cols-6 gap-1 border border-gray-800/40 py-3.5 my-0.5 bg-black/35 backdrop-blur-md rounded-xl px-2">
           {[
             { label: 'SEC', score: lastScan.security_score },
             { label: 'SEO', score: lastScan.seo_score },
@@ -97,7 +108,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
         </div>
       )}
 
-      <div className="flex items-center justify-between text-xs mt-1">
+      <div className="relative z-10 flex items-center justify-between text-xs mt-1">
         <span className="text-gray-500 font-medium">
           {lastScan?.completed_at
             ? `Last scan: ${new Date(lastScan.completed_at).toLocaleDateString()}`
@@ -114,7 +125,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
       </div>
 
       {/* Action buttons */}
-      <div className="flex gap-2">
+      <div className="relative z-10 flex gap-2">
         <button
           onClick={() => onRescan(site.url, site.id)}
           disabled={isRescanning || lastScan?.status === 'running'}

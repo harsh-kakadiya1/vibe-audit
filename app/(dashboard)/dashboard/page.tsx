@@ -212,13 +212,14 @@ export default function DashboardPage() {
           {/* Tool 1: Secure Auditor */}
           <button
             onClick={() => setActiveTool(activeTool === 'auditor' ? null : 'auditor')}
-            className={`group relative text-left rounded-2xl p-5 border transition-all duration-300 cursor-pointer ${
+            className={`group relative text-left rounded-3xl p-6 border transition-all duration-300 cursor-pointer overflow-hidden ${
               activeTool === 'auditor'
-                ? 'border-primary/60 bg-primary/[0.04] shadow-lg shadow-primary/10 -translate-y-0.5'
-                : 'border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-gray-700/80 hover:bg-[#12141a]/95 hover:shadow-xl hover:shadow-primary/5'
+                ? 'border-primary/70 bg-gradient-to-br from-black via-[#06080e] to-black shadow-lg shadow-primary/10 -translate-y-0.5'
+                : 'border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-gradient-to-br hover:from-black hover:via-[#06080e]/40 hover:to-black hover:shadow-xl'
             }`}
           >
-            <div className="flex items-start gap-4">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
+            <div className="relative z-10 flex items-start gap-4">
               <div className={`h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
                 activeTool === 'auditor' ? 'bg-primary/20 text-primary scale-105' : 'bg-gray-900 text-gray-400 group-hover:text-primary group-hover:bg-primary/10'
               }`}>
@@ -232,7 +233,7 @@ export default function DashboardPage() {
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">Crawl any URL for security holes, SEO gaps, and performance issues. Get AI-powered fix prompts.</p>
                 <div className="flex gap-2 mt-3">
                   {['Security', 'SEO', 'Performance'].map(tag => (
-                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800 rounded px-1.5 py-0.5">{tag}</span>
+                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800/80 rounded px-1.5 py-0.5">{tag}</span>
                   ))}
                 </div>
               </div>
@@ -242,9 +243,10 @@ export default function DashboardPage() {
           {/* Tool 2: Competitor Benchmarking */}
           <Link
             href="/compare"
-            className="group relative text-left rounded-2xl p-5 border border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-violet-500/50 hover:bg-[#12141a]/95 hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300"
+            className="group relative text-left rounded-3xl p-6 border border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-violet-500/50 hover:bg-gradient-to-br hover:from-black hover:via-[#0b060e]/40 hover:to-black hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300 overflow-hidden"
           >
-            <div className="flex items-start gap-4">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-violet-500/10 via-transparent to-transparent pointer-events-none" />
+            <div className="relative z-10 flex items-start gap-4">
               <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 bg-gray-900 text-gray-400 group-hover:text-violet-400 group-hover:bg-violet-500/10 group-hover:scale-105 transition-all duration-300">
                 <Swords className="h-5 w-5" />
               </div>
@@ -256,7 +258,7 @@ export default function DashboardPage() {
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">Compare your site's security, SEO, and performance scores against any competitor side by side.</p>
                 <div className="flex gap-2 mt-3">
                   {['Compare', 'Insights', 'Benchmarks'].map(tag => (
-                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800 rounded px-1.5 py-0.5">{tag}</span>
+                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800/80 rounded px-1.5 py-0.5">{tag}</span>
                   ))}
                 </div>
               </div>
@@ -267,13 +269,14 @@ export default function DashboardPage() {
           {/* Tool 3: Page-by-Page Insights */}
           <button
             onClick={() => setActiveTool(activeTool === 'insights' ? null : 'insights')}
-            className={`group relative text-left rounded-2xl p-5 border transition-all duration-300 cursor-pointer ${
+            className={`group relative text-left rounded-3xl p-6 border transition-all duration-300 cursor-pointer overflow-hidden ${
               activeTool === 'insights'
-                ? 'border-amber-500/60 bg-amber-500/[0.04] shadow-lg shadow-amber-500/10 -translate-y-0.5'
-                : 'border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-amber-500/50 hover:bg-[#12141a]/95 hover:shadow-xl hover:shadow-amber-500/5'
+                ? 'border-amber-500/70 bg-gradient-to-br from-black via-[#0f0b06] to-black shadow-lg shadow-amber-500/10 -translate-y-0.5'
+                : 'border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-amber-500/50 hover:bg-gradient-to-br hover:from-black hover:via-[#0f0b06]/40 hover:to-black hover:shadow-xl'
             }`}
           >
-            <div className="flex items-start gap-4">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none" />
+            <div className="relative z-10 flex items-start gap-4">
               <div className={`h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
                 activeTool === 'insights' ? 'bg-amber-500/20 text-amber-400 scale-105' : 'bg-gray-900 text-gray-400 group-hover:text-amber-400 group-hover:bg-amber-500/10'
               }`}>
@@ -287,7 +290,7 @@ export default function DashboardPage() {
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">Inspect page-specific diagnostic breakdowns. Get targeted AI advice and page-wide merged prompts.</p>
                 <div className="flex gap-2 mt-3">
                   {['Pages', 'AI Advice', 'Fixes'].map(tag => (
-                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800 rounded px-1.5 py-0.5">{tag}</span>
+                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800/80 rounded px-1.5 py-0.5">{tag}</span>
                   ))}
                 </div>
               </div>
@@ -309,54 +312,68 @@ export default function DashboardPage() {
           </div>
 
           {/* URL Input Area */}
-          <div className="glass-panel rounded-2xl p-5 border border-gray-800/80 flex flex-col gap-4">
-            <h3 className="text-sm font-semibold text-gray-300 mb-1 flex items-center gap-2">
-              <Plus className="h-4 w-4 text-primary" /> Audit New Target
-            </h3>
-            <UrlInput onSubmit={handleStartScan} loading={auditLoading} />
+          <div className="relative rounded-3xl overflow-hidden border border-gray-800/80 bg-gradient-to-br from-black via-[#0a0a09] to-black p-6 md:p-8 shadow-2xl flex flex-col gap-5">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
             
-            {/* Model Selector */}
-            <div className="flex flex-wrap items-center gap-4 mt-2">
-              <span className="text-[11px] font-mono tracking-wider text-gray-500 uppercase">Audit Model:</span>
-              <div className="flex items-center gap-1.5 bg-black border border-gray-800 p-0.5 rounded-full">
-                <button
-                  type="button"
-                  onClick={() => setSelectedModel('thinkfast')}
-                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
-                    selectedModel === 'thinkfast'
-                      ? 'bg-gray-800 text-white border border-gray-700'
-                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
-                  }`}
-                >
-                  ⚡ ThinkFast
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedModel('thinkdeep')}
-                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
-                    selectedModel === 'thinkdeep'
-                      ? 'bg-gray-800 text-white border border-gray-700'
-                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
-                  }`}
-                >
-                  🧠 ThinkDeep
-                </button>
+            <div className="relative z-10 flex flex-col gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                  <span className="text-[9px] font-mono tracking-widest text-primary uppercase font-bold">New Scan Target</span>
+                </div>
+                <h3 className="text-lg font-black tracking-tight text-white mb-1">
+                  Audit New Codebase
+                </h3>
+                <p className="text-gray-400 text-xs font-sans">
+                  Analyze any deployment URL or API endpoint for security compliance, SEO metadata, and Lighthouse speed metrics.
+                </p>
               </div>
-              <span className="text-[10px] text-gray-500 italic">
-                {selectedModel === 'thinkfast'
-                  ? '⚡ Faster scan (skips geo checks)'
-                  : '🧠 Deeper AI crawl & comprehensive checks'}
-              </span>
-            </div>
-
-            {selectedModel === 'thinkfast' && (
-              <div className="text-[11px] text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded-xl p-3 flex items-start gap-2.5">
-                <span className="text-sm mt-0.5">⚠️</span>
-                <span>
-                  <strong>Notice</strong>: The ThinkFast model only audits the main home page. To scan and diagnostics all subpages in your codebase, please select the <strong>ThinkDeep</strong> model.
+              
+              <UrlInput onSubmit={handleStartScan} loading={auditLoading} />
+              
+              {/* Model Selector */}
+              <div className="flex flex-wrap items-center gap-4 mt-2 border-t border-gray-800/40 pt-4">
+                <span className="text-[11px] font-mono tracking-wider text-gray-500 uppercase">Audit Model:</span>
+                <div className="flex items-center gap-1.5 bg-black border border-gray-800 p-0.5 rounded-full">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedModel('thinkfast')}
+                    className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                      selectedModel === 'thinkfast'
+                        ? 'bg-gray-800 text-white border border-gray-700'
+                        : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                    }`}
+                  >
+                    ⚡ ThinkFast
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedModel('thinkdeep')}
+                    className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                      selectedModel === 'thinkdeep'
+                        ? 'bg-gray-800 text-white border border-gray-700'
+                        : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                    }`}
+                  >
+                    🧠 ThinkDeep
+                  </button>
+                </div>
+                <span className="text-[10px] text-gray-500 italic">
+                  {selectedModel === 'thinkfast'
+                    ? '⚡ Faster scan (skips geo checks)'
+                    : '🧠 Deeper AI crawl & comprehensive checks'}
                 </span>
               </div>
-            )}
+
+              {selectedModel === 'thinkfast' && (
+                <div className="text-[11px] text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded-xl p-3 flex items-start gap-2.5">
+                  <span className="text-sm mt-0.5">⚠️</span>
+                  <span>
+                    <strong>Notice</strong>: The ThinkFast model only audits the main home page. To scan and diagnostics all subpages in your codebase, please select the <strong>ThinkDeep</strong> model.
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Sites Listing */}
@@ -413,58 +430,68 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="glass-panel rounded-2xl p-6 border border-gray-800/80 flex flex-col gap-5">
-            <div>
-              <h3 className="text-sm font-semibold text-gray-300 mb-1 flex items-center gap-2">
-                <Plus className="h-4 w-4 text-amber-500" /> Analyze New Target URL
-              </h3>
-              <p className="text-xs text-gray-500">Enter a website URL below to run page diagnostics manually. Access to the detailed subpage reports costs 1 token on the Free plan.</p>
-            </div>
+          <div className="relative rounded-3xl overflow-hidden border border-gray-800/80 bg-gradient-to-br from-black via-[#0a0a09] to-black p-6 md:p-8 shadow-2xl flex flex-col gap-5">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none" />
             
-            <UrlInput onSubmit={handleStartPageInsightsScan} loading={insightsLoading} />
-
-            {/* Model Selector */}
-            <div className="flex flex-wrap items-center gap-4 mt-1 border-t border-gray-950 pt-4">
-              <span className="text-[11px] font-mono tracking-wider text-gray-500 uppercase">Audit Model:</span>
-              <div className="flex items-center gap-1.5 bg-black border border-gray-800 p-0.5 rounded-full">
-                <button
-                  type="button"
-                  onClick={() => setSelectedModel('thinkfast')}
-                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
-                    selectedModel === 'thinkfast'
-                      ? 'bg-gray-800 text-white border border-gray-700'
-                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
-                  }`}
-                >
-                  ⚡ ThinkFast
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedModel('thinkdeep')}
-                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
-                    selectedModel === 'thinkdeep'
-                      ? 'bg-gray-800 text-white border border-gray-700'
-                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
-                  }`}
-                >
-                  🧠 ThinkDeep
-                </button>
+            <div className="relative z-10 flex flex-col gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  <span className="text-[9px] font-mono tracking-widest text-amber-500 uppercase font-bold">Page-by-Page Diagnostic</span>
+                </div>
+                <h3 className="text-lg font-black tracking-tight text-white mb-1">
+                  Analyze New Subpages
+                </h3>
+                <p className="text-gray-400 text-xs font-sans">
+                  Enter a target website URL below to manually crawl and diagnose granular pages. Access to subpage reports costs 1 token on the Free plan.
+                </p>
               </div>
-              <span className="text-[10px] text-gray-500 italic">
-                {selectedModel === 'thinkfast'
-                  ? '⚡ Faster scan (skips geo checks)'
-                  : '🧠 Deeper AI crawl & comprehensive checks'}
-              </span>
-            </div>
+              
+              <UrlInput onSubmit={handleStartPageInsightsScan} loading={insightsLoading} />
 
-            {selectedModel === 'thinkfast' && (
-              <div className="text-[11px] text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded-xl p-3 flex items-start gap-2.5">
-                <span className="text-sm mt-0.5">⚠️</span>
-                <span>
-                  <strong>Notice</strong>: The ThinkFast model only audits the main home page. To scan and diagnostics all subpages in your codebase, please select the <strong>ThinkDeep</strong> model.
+              {/* Model Selector */}
+              <div className="flex flex-wrap items-center gap-4 mt-2 border-t border-gray-800/40 pt-4">
+                <span className="text-[11px] font-mono tracking-wider text-gray-500 uppercase">Audit Model:</span>
+                <div className="flex items-center gap-1.5 bg-black border border-gray-800 p-0.5 rounded-full">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedModel('thinkfast')}
+                    className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                      selectedModel === 'thinkfast'
+                        ? 'bg-gray-800 text-white border border-gray-700'
+                        : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                    }`}
+                  >
+                    ⚡ ThinkFast
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedModel('thinkdeep')}
+                    className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                      selectedModel === 'thinkdeep'
+                        ? 'bg-gray-800 text-white border border-gray-700'
+                        : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                    }`}
+                  >
+                    🧠 ThinkDeep
+                  </button>
+                </div>
+                <span className="text-[10px] text-gray-500 italic">
+                  {selectedModel === 'thinkfast'
+                    ? '⚡ Faster scan (skips geo checks)'
+                    : '🧠 Deeper AI crawl & comprehensive checks'}
                 </span>
               </div>
-            )}
+
+              {selectedModel === 'thinkfast' && (
+                <div className="text-[11px] text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded-xl p-3 flex items-start gap-2.5">
+                  <span className="text-sm mt-0.5">⚠️</span>
+                  <span>
+                    <strong>Notice</strong>: The ThinkFast model only audits the main home page. To scan and diagnostics all subpages in your codebase, please select the <strong>ThinkDeep</strong> model.
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
