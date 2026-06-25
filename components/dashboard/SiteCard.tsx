@@ -13,6 +13,17 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
   // Find last complete or running scan
   const lastScan = site.scans && site.scans.length > 0 ? site.scans[0] : null;
 
+  const [imgError, setImgError] = React.useState(false);
+
+  let domain = '';
+  try {
+    const urlWithProto = site.url.startsWith('http') ? site.url : `https://${site.url}`;
+    domain = new URL(urlWithProto).hostname;
+  } catch (e) {
+    domain = site.url;
+  }
+  const faviconUrl = `https://www.google.com/s2/favicons?sz=64&domain=${domain}`;
+
   const getScoreColor = (val: number | undefined) => {
     if (val === undefined || val === null) return 'text-gray-500 border-gray-800 bg-gray-900/40';
     if (val >= 90) return 'text-emerald-400 border-emerald-500/20 bg-emerald-500/5';
@@ -54,8 +65,17 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
 
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-10 w-10 rounded-xl bg-gray-900/80 border border-gray-800 flex items-center justify-center shrink-0 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-300">
-            <Globe className="h-5 w-5 text-primary group-hover:scale-110 transition-transform duration-300" />
+          <div className="h-10 w-10 rounded-xl bg-gray-900/80 border border-gray-800 flex items-center justify-center shrink-0 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-300 overflow-hidden">
+            {!imgError && domain ? (
+              <img
+                src={faviconUrl}
+                alt={`${domain} favicon`}
+                className="h-5 w-5 object-contain group-hover:scale-110 transition-transform duration-300"
+                onError={() => setImgError(true)}
+              />
+            ) : (
+              <Globe className="h-5 w-5 text-primary group-hover:scale-110 transition-transform duration-300" />
+            )}
           </div>
           <div className="min-w-0">
             <h4 className="text-sm font-bold text-white truncate group-hover:text-primary transition-colors duration-200" title={site.label || site.url}>
