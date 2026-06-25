@@ -31,17 +31,26 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
   };
 
   return (
-    <div className="glass-card rounded-2xl p-6 border border-gray-800/80 flex flex-col gap-5 relative overflow-hidden">
+    <div className="group relative rounded-2xl p-6 border border-gray-800/80 bg-[#0e0f12]/60 hover:bg-[#12141a]/95 hover:border-gray-700/80 transition-all duration-300 flex flex-col gap-5 overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-primary/5 hover:-translate-y-1">
+      {/* Top indicator line matching overall score */}
+      {lastScan && lastScan.status === 'complete' && lastScan.overall_score !== undefined && lastScan.overall_score !== null && (
+        <div className={`absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r opacity-80 group-hover:opacity-100 transition-opacity duration-300 ${
+          lastScan.overall_score >= 90 ? 'from-emerald-500/20 via-emerald-400 to-emerald-500/20' :
+          lastScan.overall_score >= 70 ? 'from-amber-500/20 via-amber-400 to-amber-500/20' :
+          'from-rose-500/20 via-rose-500 to-rose-500/20'
+        }`} />
+      )}
+
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-10 w-10 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-center shrink-0">
-            <Globe className="h-5 w-5 text-primary" />
+          <div className="h-10 w-10 rounded-xl bg-gray-900/80 border border-gray-800 flex items-center justify-center shrink-0 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-300">
+            <Globe className="h-5 w-5 text-primary group-hover:scale-110 transition-transform duration-300" />
           </div>
           <div className="min-w-0">
-            <h4 className="text-sm font-bold text-white truncate" title={site.label || site.url}>
+            <h4 className="text-sm font-bold text-white truncate group-hover:text-primary transition-colors duration-200" title={site.label || site.url}>
               {site.label || new URL(site.url).hostname}
             </h4>
-            <span className="text-[10px] text-gray-500 font-mono block truncate">
+            <span className="text-[10px] text-gray-500 font-mono block truncate mt-0.5">
               {site.url}
             </span>
           </div>
@@ -49,24 +58,24 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
 
         {/* Premium Overall Score Badge */}
         {lastScan && lastScan.status === 'complete' ? (
-          <div className={`h-11 w-11 rounded-xl border flex flex-col items-center justify-center font-mono shrink-0 select-none ${getScoreColor(lastScan.overall_score)}`}>
-            <span className="text-[8px] text-gray-400 font-bold uppercase tracking-tighter">Grade</span>
-            <span className="text-sm font-extrabold mt-0.5 leading-none">{Math.round(lastScan.overall_score ?? 0)}</span>
+          <div className={`h-11 w-11 rounded-xl border flex flex-col items-center justify-center font-mono shrink-0 select-none transition-all duration-300 ${getScoreColor(lastScan.overall_score)}`}>
+            <span className="text-[7px] text-gray-400 font-extrabold uppercase tracking-widest">Grade</span>
+            <span className="text-sm font-black mt-0.5 leading-none">{Math.round(lastScan.overall_score ?? 0)}</span>
           </div>
         ) : lastScan ? (
-          <div className="px-2.5 py-1 rounded-lg border border-gray-800 bg-gray-900/40 text-gray-400 text-[10px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
+          <div className="px-2.5 py-1.5 rounded-lg border border-gray-800 bg-gray-900/40 text-gray-400 text-[9px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
             {getStatusText(lastScan.status)}
           </div>
         ) : (
-          <div className="px-2.5 py-1 rounded-lg border border-gray-850 text-gray-500 text-[10px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
+          <div className="px-2.5 py-1.5 rounded-lg border border-gray-850 text-gray-500 text-[9px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
             No Audits
           </div>
         )}
       </div>
 
-      {/* Category Scores breakdown (Security, SEO, GEO, Perf, GDPR, Accessibility) */}
+      {/* Category Scores breakdown */}
       {lastScan && lastScan.status === 'complete' && (
-        <div className="grid grid-cols-6 gap-1 border-t border-b border-gray-800/60 py-3 my-0.5 bg-black/10 rounded-xl px-2">
+        <div className="grid grid-cols-6 gap-1 border border-gray-800/40 py-3.5 my-0.5 bg-black/35 backdrop-blur-md rounded-xl px-2">
           {[
             { label: 'SEC', score: lastScan.security_score },
             { label: 'SEO', score: lastScan.seo_score },
@@ -109,7 +118,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
         <button
           onClick={() => onRescan(site.url, site.id)}
           disabled={isRescanning || lastScan?.status === 'running'}
-          className="flex-1 bg-gray-900 hover:bg-gray-800 text-gray-300 border border-gray-800 rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-50"
+          className="flex-1 bg-[#16181d] hover:bg-[#1f2229] text-gray-300 border border-gray-800 rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isRescanning ? 'animate-spin' : ''}`} /> Re-scan
         </button>
@@ -117,9 +126,9 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
         {lastScan ? (
           <Link
             href={`/scan/${lastScan.id}`}
-            className="flex-1 bg-primary hover:bg-primary-hover text-white rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95"
+            className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer shadow-md hover:shadow-primary/20"
           >
-            View Results <ArrowRight className="h-3.5 w-3.5" />
+            View Results <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
         ) : (
           <div className="flex-1 text-center py-2.5 text-[10px] text-gray-500 font-mono border border-dashed border-gray-800 rounded-xl flex items-center justify-center gap-1">

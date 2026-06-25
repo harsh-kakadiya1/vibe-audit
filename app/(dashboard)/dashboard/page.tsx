@@ -170,7 +170,39 @@ export default function DashboardPage() {
   const displayedHistory = showAllHistory ? allScans : allScans.slice(0, 5);
 
   return (
-    <div className="flex-1 flex flex-col gap-8 w-full max-w-6xl mx-auto">
+    <div className="flex-1 flex flex-col gap-8 w-full max-w-6xl mx-auto px-4 md:px-0">
+
+      {/* Hero Welcome & Quick Stats */}
+      <div className="relative rounded-3xl overflow-hidden border border-gray-800/80 bg-gradient-to-br from-black via-[#0a0a09] to-black p-6 md:p-8 shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mt-2">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
+        
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[9px] font-mono tracking-widest text-primary uppercase font-bold">VibeAudit Command Center</span>
+          </div>
+          <h1 className="text-xl md:text-2xl font-black tracking-tight text-white mt-1.5">
+            Continuous Web Audits & AI Fixes
+          </h1>
+          <p className="text-gray-400 text-xs mt-0.5 max-w-xl font-sans">
+            Crawl security, SEO, latency, GDPR, accessibility, and Generative Engine Optimization (GEO) scores on any codebase.
+          </p>
+        </div>
+
+        {/* Stats Grid */}
+        <div className="flex items-center gap-6 w-full md:w-auto mt-2 md:mt-0 border-t md:border-t-0 md:border-l border-gray-800/50 pt-4 md:pt-0 md:pl-8 shrink-0">
+          <div className="flex gap-8">
+            <div className="flex flex-col">
+              <span className="text-[9px] font-mono text-gray-500 uppercase font-bold tracking-wider">Monitored</span>
+              <span className="text-xl font-black text-white mt-0.5">{sites.length} Sites</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[9px] font-mono text-gray-500 uppercase font-bold tracking-wider">Total Audits</span>
+              <span className="text-xl font-black text-white mt-0.5">{allScans.length} Run</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Tools Section */}
       <div>
@@ -180,27 +212,27 @@ export default function DashboardPage() {
           {/* Tool 1: Secure Auditor */}
           <button
             onClick={() => setActiveTool(activeTool === 'auditor' ? null : 'auditor')}
-            className={`group relative text-left rounded-2xl p-5 border transition-all duration-200 cursor-pointer ${
+            className={`group relative text-left rounded-2xl p-5 border transition-all duration-300 cursor-pointer ${
               activeTool === 'auditor'
-                ? 'border-primary/60 bg-primary/8 shadow-lg shadow-primary/10'
-                : 'border-gray-800 bg-black/20 hover:border-gray-700 hover:bg-white/[0.03]'
+                ? 'border-primary/60 bg-primary/[0.04] shadow-lg shadow-primary/10 -translate-y-0.5'
+                : 'border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-gray-700/80 hover:bg-[#12141a]/95 hover:shadow-xl hover:shadow-primary/5'
             }`}
           >
             <div className="flex items-start gap-4">
-              <div className={`h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
-                activeTool === 'auditor' ? 'bg-primary/20 text-primary' : 'bg-gray-900 text-gray-400 group-hover:text-primary group-hover:bg-primary/10'
+              <div className={`h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
+                activeTool === 'auditor' ? 'bg-primary/20 text-primary scale-105' : 'bg-gray-900 text-gray-400 group-hover:text-primary group-hover:bg-primary/10'
               }`}>
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white">Secure Auditor</h3>
+                  <h3 className="text-sm font-bold text-white group-hover:text-primary transition-colors">Secure Auditor</h3>
                   <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">Active</span>
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">Crawl any URL for security holes, SEO gaps, and performance issues. Get AI-powered fix prompts.</p>
-                <div className="flex gap-3 mt-3">
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">Crawl any URL for security holes, SEO gaps, and performance issues. Get AI-powered fix prompts.</p>
+                <div className="flex gap-2 mt-3">
                   {['Security', 'SEO', 'Performance'].map(tag => (
-                    <span key={tag} className="text-[10px] text-gray-500 bg-gray-900 border border-gray-800 rounded-md px-2 py-0.5">{tag}</span>
+                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800 rounded px-1.5 py-0.5">{tag}</span>
                   ))}
                 </div>
               </div>
@@ -210,52 +242,52 @@ export default function DashboardPage() {
           {/* Tool 2: Competitor Benchmarking */}
           <Link
             href="/compare"
-            className="group relative text-left rounded-2xl p-5 border border-gray-800 bg-black/20 hover:border-violet-700/50 hover:bg-violet-500/[0.04] transition-all duration-200"
+            className="group relative text-left rounded-2xl p-5 border border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-violet-500/50 hover:bg-[#12141a]/95 hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300"
           >
             <div className="flex items-start gap-4">
-              <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 bg-gray-900 text-gray-400 group-hover:text-violet-400 group-hover:bg-violet-500/10 transition-colors">
+              <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 bg-gray-900 text-gray-400 group-hover:text-violet-400 group-hover:bg-violet-500/10 group-hover:scale-105 transition-all duration-300">
                 <Swords className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white">Competitor Benchmarking</h3>
+                  <h3 className="text-sm font-bold text-white group-hover:text-violet-400 transition-colors">Competitor Benchmarking</h3>
                   <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-violet-500/15 text-violet-400 border border-violet-500/20">New</span>
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">Compare your site's security, SEO, and performance scores against any competitor side by side.</p>
-                <div className="flex gap-3 mt-3">
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">Compare your site's security, SEO, and performance scores against any competitor side by side.</p>
+                <div className="flex gap-2 mt-3">
                   {['Compare', 'Insights', 'Benchmarks'].map(tag => (
-                    <span key={tag} className="text-[10px] text-gray-500 bg-gray-900 border border-gray-800 rounded-md px-2 py-0.5">{tag}</span>
+                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800 rounded px-1.5 py-0.5">{tag}</span>
                   ))}
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 text-gray-700 group-hover:text-violet-400 transition-colors mt-1 flex-shrink-0" />
+              <ArrowRight className="h-4 w-4 text-gray-700 group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all duration-300 mt-1 flex-shrink-0" />
             </div>
           </Link>
 
           {/* Tool 3: Page-by-Page Insights */}
           <button
             onClick={() => setActiveTool(activeTool === 'insights' ? null : 'insights')}
-            className={`group relative text-left rounded-2xl p-5 border transition-all duration-200 cursor-pointer ${
+            className={`group relative text-left rounded-2xl p-5 border transition-all duration-300 cursor-pointer ${
               activeTool === 'insights'
-                ? 'border-amber-500/60 bg-amber-500/8 shadow-lg shadow-amber-500/10'
-                : 'border-gray-800 bg-black/20 hover:border-gray-700 hover:bg-white/[0.03]'
+                ? 'border-amber-500/60 bg-amber-500/[0.04] shadow-lg shadow-amber-500/10 -translate-y-0.5'
+                : 'border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-amber-500/50 hover:bg-[#12141a]/95 hover:shadow-xl hover:shadow-amber-500/5'
             }`}
           >
             <div className="flex items-start gap-4">
-              <div className={`h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
-                activeTool === 'insights' ? 'bg-amber-500/20 text-amber-400' : 'bg-gray-900 text-gray-400 group-hover:text-amber-400 group-hover:bg-amber-500/10'
+              <div className={`h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
+                activeTool === 'insights' ? 'bg-amber-500/20 text-amber-400 scale-105' : 'bg-gray-900 text-gray-400 group-hover:text-amber-400 group-hover:bg-amber-500/10'
               }`}>
                 <Cpu className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white">Page Insights</h3>
+                  <h3 className="text-sm font-bold text-white group-hover:text-amber-400 transition-colors">Page Insights</h3>
                   <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">New</span>
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">Inspect page-specific diagnostic breakdowns. Get targeted AI advice and page-wide merged prompts.</p>
-                <div className="flex gap-3 mt-3">
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">Inspect page-specific diagnostic breakdowns. Get targeted AI advice and page-wide merged prompts.</p>
+                <div className="flex gap-2 mt-3">
                   {['Pages', 'AI Advice', 'Fixes'].map(tag => (
-                    <span key={tag} className="text-[10px] text-gray-500 bg-gray-900 border border-gray-800 rounded-md px-2 py-0.5">{tag}</span>
+                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800 rounded px-1.5 py-0.5">{tag}</span>
                   ))}
                 </div>
               </div>
@@ -487,16 +519,16 @@ export default function DashboardPage() {
             <h2 className="text-sm font-bold text-gray-300 flex items-center gap-2">
               <History className="h-4 w-4 text-gray-400" /> Complete Audit History
             </h2>
-            <span className="text-[10px] font-mono text-gray-500 uppercase">
+            <span className="text-[10px] font-mono text-gray-500 uppercase tracking-wider">
               {allScans.length} Total Audits Run
             </span>
           </div>
 
-          <div className="glass-card rounded-2xl border border-gray-800/80 overflow-hidden">
+          <div className="rounded-2xl border border-gray-800 bg-[#0c0c0b]/40 backdrop-blur-md overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-gray-800/60 bg-black/20 text-gray-400 font-mono text-[9px] uppercase tracking-wider">
+                  <tr className="border-b border-gray-800/80 bg-black/40 text-gray-400 font-mono text-[9px] uppercase tracking-widest">
                     <th className="p-4">Target Website</th>
                     <th className="p-4">Model</th>
                     <th className="p-4">Date & Time</th>
@@ -505,19 +537,19 @@ export default function DashboardPage() {
                     <th className="p-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-850">
+                <tbody className="divide-y divide-gray-900/50">
                   {displayedHistory.map((scan) => {
                     const dateStr = new Date(scan.created_at).toLocaleString();
                     const score = scan.overall_score !== null && scan.overall_score !== undefined ? Math.round(scan.overall_score) : null;
                     return (
-                      <tr key={scan.id} className="hover:bg-white/[0.01] transition-colors">
+                      <tr key={scan.id} className="hover:bg-white/[0.02] border-b border-gray-900/60 last:border-b-0 transition-colors duration-200">
                         <td className="p-4">
                           <div className="font-semibold text-white">{scan.siteLabel || (scan.siteUrl ? new URL(scan.siteUrl).hostname : 'unknown')}</div>
                           <div className="text-[10px] text-gray-500 font-mono mt-0.5">{scan.siteUrl}</div>
                         </td>
                         <td className="p-4 font-mono text-[10px]">
                           {scan.scan_model === 'thinkdeep' ? (
-                            <span className="text-[#2563eb]">🧠 ThinkDeep</span>
+                            <span className="text-[#2563eb] font-bold">🧠 ThinkDeep</span>
                           ) : (
                             <span className="text-gray-400">⚡ ThinkFast</span>
                           )}
@@ -527,8 +559,8 @@ export default function DashboardPage() {
                         <td className="p-4">
                           {scan.status === 'complete' && score !== null ? (
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono ${
-                              score >= 90 ? 'bg-emerald-500/10 text-emerald-400' :
-                              score >= 70 ? 'bg-amber-500/10 text-amber-400' : 'bg-rose-500/10 text-rose-400'
+                              score >= 90 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                              score >= 70 ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
                             }`}>
                               {score}/100
                             </span>
@@ -540,7 +572,7 @@ export default function DashboardPage() {
                           {scan.status === 'complete' ? (
                             <Link
                               href={`/scan/${scan.id}`}
-                              className="inline-flex items-center gap-1 text-primary hover:text-white font-semibold transition"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-primary hover:text-white border border-gray-800 hover:border-gray-700 font-bold transition duration-200 text-[10px] uppercase font-mono tracking-wider cursor-pointer"
                             >
                               View Report <ArrowRight className="h-3 w-3" />
                             </Link>
@@ -559,7 +591,7 @@ export default function DashboardPage() {
             <div className="flex justify-center mt-2">
               <button
                 onClick={() => setShowAllHistory(!showAllHistory)}
-                className="px-5 py-2 border border-gray-800 hover:border-gray-700 bg-black/40 text-gray-300 hover:text-white rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer"
+                className="px-5 py-2.5 border border-gray-800 hover:border-gray-700 bg-[#0e0f12]/60 hover:bg-[#12141a]/95 text-gray-300 hover:text-white rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-300 cursor-pointer"
               >
                 {showAllHistory ? 'Show Less Audits' : `View All Scan History (${allScans.length})`}
               </button>

@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Swords, ShieldCheck, TrendingUp, Globe, AlertTriangle,
   ChevronRight, BarChart3, Zap, Search, RefreshCw, ArrowLeft,
-  Lock, Sparkles
+  Lock, Sparkles, History
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -35,6 +35,14 @@ interface ScoreData {
 interface BenchmarkResult {
   yours: ScoreData;
   competitor: ScoreData;
+}
+
+interface CompareHistoryItem {
+  id: string;
+  yourUrl: string;
+  competitorUrl: string;
+  timestamp: string;
+  result: BenchmarkResult;
 }
 
 function ScoreBar({ score, color }: { score: number; color: string }) {
@@ -75,6 +83,59 @@ export default function ComparePage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<BenchmarkResult | null>(null);
   const [error, setError] = useState('');
+  const [history, setHistory] = useState<CompareHistoryItem[]>([]);
+
+  // Load history from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('vibe-audit-compare-history');
+      if (stored) {
+        setHistory(JSON.parse(stored));
+      }
+    } catch (e) {
+      console.error('Failed to load comparison history:', e);
+    }
+  }, []);
+
+  // Save item to history helper
+  const saveToHistory = (item: CompareHistoryItem) => {
+    try {
+      setHistory(prev => {
+        // Prevent duplicate comparisons of same URLs, placing latest at the top
+        const filtered = prev.filter(
+          h => !(
+            (h.yourUrl === item.yourUrl && h.competitorUrl === item.competitorUrl) ||
+            (h.yourUrl === item.competitorUrl && h.competitorUrl === item.yourUrl)
+          )
+        );
+        const updated = [item, ...filtered].slice(0, 10);
+        localStorage.setItem('vibe-audit-compare-history', JSON.stringify(updated));
+        return updated;
+      });
+    } catch (e) {
+      console.error('Failed to save comparison history:', e);
+    }
+  };
+
+  // Delete from history helper
+  const deleteFromHistory = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const updated = history.filter(h => h.id !== id);
+      setHistory(updated);
+      localStorage.setItem('vibe-audit-compare-history', JSON.stringify(updated));
+    } catch (e) {
+      console.error('Failed to delete comparison history:', e);
+    }
+  };
+
+  // Load history comparison into active state
+  const loadFromHistory = (item: CompareHistoryItem) => {
+    setYourUrl(item.yourUrl);
+    setCompetitorUrl(item.competitorUrl);
+    setResult(item.result);
+    setError('');
+  };
 
   const handleCompare = async () => {
     if (!yourUrl || !competitorUrl) return;
@@ -82,17 +143,36 @@ export default function ComparePage() {
     setError('');
     setResult(null);
 
+    // Basic normalize URL helpers
+    const prepareUrl = (url: string) => {
+      let clean = url.trim();
+      if (!/^https?:\/\//i.test(clean)) {
+        clean = `https://${clean}`;
+      }
+      return clean;
+    };
+
+    const cleanYourUrl = prepareUrl(yourUrl);
+    const cleanCompUrl = prepareUrl(competitorUrl);
+
     try {
       const res = await fetch('/api/benchmark', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ yourUrl, competitorUrl }),
+        body: JSON.stringify({ yourUrl: cleanYourUrl, competitorUrl: cleanCompUrl }),
       });
       const data = await res.json();
       if (data.error) {
         setError(data.error);
       } else {
         setResult(data);
+        saveToHistory({
+          id: Date.now().toString(),
+          yourUrl: cleanYourUrl,
+          competitorUrl: cleanCompUrl,
+          timestamp: new Date().toISOString(),
+          result: data
+        });
       }
     } catch {
       setError('Benchmark failed. Please try again.');
@@ -330,6 +410,108 @@ export default function ComparePage() {
           <p className="text-xs text-gray-600 text-center pb-4">
             Scans crawl up to 3 pages per site for speed. Run a full Secure Audit for deeper analysis.
           </p>
+        </div>
+      )}
+
+      {/* Comparison History */}
+      {history.length > 0 && (
+        <div className="flex flex-col gap-4 border-t border-gray-800/60 pt-8 mt-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-gray-300 flex items-center gap-2">
+              <History className="h-4 w-4 text-gray-400" /> Comparison History
+            </h2>
+            <span className="text-[10px] font-mono text-gray-500 uppercase tracking-wider">
+              {history.length} Recent Runs
+            </span>
+          </div>
+
+          <div className="grid gap-3">
+            {history.map((item) => {
+              const dateStr = new Date(item.timestamp).toLocaleDateString();
+              const yourScore = Math.round(item.result.yours.scores.overall);
+              const competitorScore = Math.round(item.result.competitor.scores.overall);
+              
+              // Helper to parse clean hostnames
+              const getHost = (url: string) => {
+                try {
+                  return new URL(url).hostname;
+                } catch {
+                  return url;
+                }
+              };
+
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => loadFromHistory(item)}
+                  className="group relative rounded-xl border border-gray-800/80 bg-[#0e0f12]/60 hover:bg-[#12141a]/95 hover:border-gray-700/80 transition-all duration-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer shadow-sm hover:shadow-md"
+                >
+                  <div className="flex-1 min-w-0 flex items-center gap-3">
+                    <div className="h-8 w-8 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
+                      <Swords className="h-4 w-4 text-violet-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-bold text-white truncate max-w-[200px]" title={item.yourUrl}>
+                          {getHost(item.yourUrl)}
+                        </span>
+                        <span className="text-[10px] text-gray-600 font-mono">vs</span>
+                        <span className="text-xs font-bold text-gray-400 truncate max-w-[200px]" title={item.competitorUrl}>
+                          {getHost(item.competitorUrl)}
+                        </span>
+                      </div>
+                      <span className="text-[9px] text-gray-500 font-mono block mt-0.5">
+                        Compared on {dateStr}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-6">
+                    <div className="flex items-center gap-4">
+                      {/* Your Score */}
+                      <div className="flex flex-col items-center min-w-[32px]">
+                        <span className="text-[8px] font-mono text-gray-500 uppercase font-bold">You</span>
+                        <span className={`text-xs font-mono font-black ${scoreTextColor(yourScore)}`}>
+                          {yourScore}
+                        </span>
+                      </div>
+                      <span className="text-gray-800 text-xs font-mono">|</span>
+                      {/* Competitor Score */}
+                      <div className="flex flex-col items-center min-w-[32px]">
+                        <span className="text-[8px] font-mono text-gray-500 uppercase font-bold">Them</span>
+                        <span className={`text-xs font-mono font-black ${scoreTextColor(competitorScore)}`}>
+                          {competitorScore}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setYourUrl(item.yourUrl);
+                          setCompetitorUrl(item.competitorUrl);
+                          handleCompare();
+                        }}
+                        className="p-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-gray-400 hover:text-white border border-gray-800 hover:border-gray-700 transition cursor-pointer"
+                        title="Re-run benchmark"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={(e) => deleteFromHistory(item.id, e)}
+                        className="p-1.5 rounded-lg bg-gray-900 hover:bg-rose-950/40 text-gray-500 hover:text-rose-400 border border-gray-800 hover:border-rose-900/40 transition cursor-pointer"
+                        title="Remove from history"
+                      >
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                      </button>
+                      <ChevronRight className="h-4 w-4 text-gray-500 group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all duration-300" />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
