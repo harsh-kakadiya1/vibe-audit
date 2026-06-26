@@ -218,26 +218,26 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="h-9 w-9 border border-gray-800 rounded-xl flex items-center justify-center hover:bg-gray-900 text-gray-400 hover:text-white transition"
+            className="h-9 w-9 border border-[#474747] hover:border-white rounded-full flex items-center justify-center bg-transparent text-gray-400 hover:text-white transition-all duration-200"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-extrabold tracking-tight text-white truncate max-w-[300px]">
+              <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl truncate max-w-[300px]" style={{ letterSpacing: '-0.02em' }}>
                 {viewMode === 'pages' ? 'Page Insights' : 'Audit Report'}: {scan?.sites?.label}
               </h1>
               {scan?.scan_model && (
                 <span className={`text-[9px] font-mono tracking-wider px-2 py-0.5 rounded-full border ${
                   scan.scan_model === 'thinkdeep'
                     ? 'bg-[#2563eb]/10 text-[#2563eb] border-[#2563eb]/20'
-                    : 'bg-gray-800 text-gray-400 border-gray-700'
+                    : 'bg-gray-800 text-[#7d8187] border-gray-700'
                 }`}>
                   {scan.scan_model === 'thinkdeep' ? '🧠 ThinkDeep 1.0' : '⚡ ThinkFast 1.0'}
                 </span>
               )}
             </div>
-            <p className="text-xs text-gray-500 font-mono mt-0.5 truncate max-w-[300px]">
+            <p className="text-xs text-[#7d8187] font-mono mt-0.5 truncate max-w-[300px]">
               {scan?.sites?.url}
             </p>
           </div>
@@ -246,7 +246,7 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
         {isGated && (
           <Link
             href="/settings"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-xl text-xs font-bold hover:bg-yellow-500/20 transition"
+            className="flex items-center gap-1.5 px-4 py-1.5 bg-transparent border border-yellow-500/30 hover:border-yellow-400 text-yellow-400 rounded-full text-xs font-medium transition duration-200"
           >
             <Sparkles className="h-3.5 w-3.5" /> Upgrade to Pro
           </Link>
@@ -265,30 +265,30 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
       </div>
 
       {/* View Mode Tab Switcher */}
-      <div className="flex border-b border-gray-800 gap-6">
+      <div className="flex border-b border-[#1f2228] gap-6">
         <button
           onClick={() => setViewMode('standard')}
-          className={`pb-3 text-sm font-semibold relative transition ${
-            viewMode === 'standard' ? 'text-primary' : 'text-gray-400 hover:text-white'
+          className={`pb-3 text-xs font-mono tracking-[1.5px] uppercase relative transition cursor-pointer ${
+            viewMode === 'standard' ? 'text-white font-bold' : 'text-[#7d8187] hover:text-white'
           }`}
         >
           Audit Report
           {viewMode === 'standard' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full animate-in fade-in duration-200" />
+            <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-white rounded-full animate-in fade-in duration-200" />
           )}
         </button>
         <button
           onClick={() => setViewMode('pages')}
-          className={`pb-3 text-sm font-semibold relative transition flex items-center gap-1.5 ${
-            viewMode === 'pages' ? 'text-primary' : 'text-gray-400 hover:text-white'
+          className={`pb-3 text-xs font-mono tracking-[1.5px] uppercase relative transition flex items-center gap-1.5 cursor-pointer ${
+            viewMode === 'pages' ? 'text-white font-bold' : 'text-[#7d8187] hover:text-white'
           }`}
         >
           Page Insights
-          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-500/10 border border-amber-500/20 text-amber-400 animate-pulse">
+          <span className="px-1.5 py-0.2 rounded-full text-[8px] font-bold uppercase tracking-tight bg-amber-500/15 border border-amber-500/25 text-amber-400 animate-pulse">
             Page-by-Page
           </span>
           {viewMode === 'pages' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full animate-in fade-in duration-200" />
+            <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-white rounded-full animate-in fade-in duration-200" />
           )}
         </button>
       </div>
@@ -320,42 +320,42 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
         (plan === 'pro' || plan === 'team' || scan?.page_analysis_unlocked) ? (
           <PageInsights issues={issues} scan={scan!} />
         ) : (
-          <div className="max-w-2xl mx-auto w-full glass-panel rounded-3xl border border-gray-800 p-8 flex flex-col items-center text-center gap-6 my-8 animate-in fade-in duration-300">
+          <div className="max-w-2xl mx-auto w-full border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-8 flex flex-col items-center text-center gap-6 my-8 animate-in fade-in duration-300">
             <div className="h-16 w-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <Lock className="h-8 w-8 animate-pulse" />
             </div>
             
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-extrabold text-white tracking-tight">Unlock Page-by-Page Diagnostics</h2>
-              <p className="text-sm text-gray-400 max-w-md mx-auto">
+              <h2 className="font-sans font-normal text-white text-luminous tracking-tight text-2xl" style={{ letterSpacing: '-0.02em' }}>Unlock Page-by-Page Diagnostics</h2>
+              <p className="text-sm text-gray-400 max-w-md mx-auto font-sans">
                 Access deep page-specific grades, granular security analyses, and page-wide merged AI prompts to fix all issues in one go.
               </p>
             </div>
-
+ 
             <div className="grid sm:grid-cols-3 gap-4 w-full max-w-lg mt-2">
               {[
                 { title: 'Page Health Grades', desc: 'Separate scores and ratings for each subpage.' },
                 { title: 'AI Fix Recommendations', desc: 'Targeted tips custom-tailored to each page context.' },
                 { title: 'Merged Prompts', desc: 'Copy a single code-fix prompt for the whole page.' },
               ].map((feat, idx) => (
-                <div key={idx} className="bg-black/20 border border-gray-850 p-4 rounded-xl flex flex-col gap-1.5 text-left" style={{ borderColor: '#1f1f1e' }}>
+                <div key={idx} className="bg-transparent border border-[#1f2228] p-4 rounded-2xl flex flex-col gap-1.5 text-left">
                   <h4 className="text-xs font-bold text-white">{feat.title}</h4>
                   <p className="text-[10px] text-gray-500 leading-normal">{feat.desc}</p>
                 </div>
               ))}
             </div>
-
-            <div className="flex flex-col items-center gap-3 w-full max-w-sm mt-4 border-t border-gray-800/80 pt-6">
+ 
+            <div className="flex flex-col items-center gap-3 w-full max-w-sm mt-4 border-t border-[#1f2228] pt-6">
               <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2">
                 <span>Your Token Balance:</span>
-                <span className="font-mono font-bold text-white bg-gray-900 border border-gray-850 rounded px-2 py-0.5">{credits} {credits === 1 ? 'Token' : 'Tokens'}</span>
+                <span className="font-mono text-[11px] text-white bg-black border border-[#1f2228] rounded px-2.5 py-0.5">{credits} {credits === 1 ? 'Token' : 'Tokens'}</span>
               </div>
-
+ 
               {credits >= 1 ? (
                 <button
                   onClick={handleUnlockPageAnalysis}
                   disabled={isUnlocking}
-                  className="w-full bg-amber-500 hover:bg-amber-600 text-black py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="w-full bg-[#ff6308] hover:bg-[#ff6308]/90 text-white py-3 rounded-full text-xs font-medium flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50 cursor-pointer shadow-md"
                 >
                   {isUnlocking ? (
                     <RefreshCw className="h-4 w-4 animate-spin" />
@@ -372,13 +372,13 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
                   </div>
                   <Link
                     href="/settings"
-                    className="w-full bg-gray-905 hover:bg-gray-800 text-white py-3 border border-gray-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition active:scale-95"
+                    className="w-full bg-white hover:bg-white/90 text-black py-3 rounded-full text-xs font-medium flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer shadow-md"
                   >
                     Get More Tokens in Settings
                   </Link>
                 </div>
               )}
-
+ 
               <Link
                 href="/settings"
                 className="text-[11px] text-primary hover:text-white font-medium mt-1 flex items-center gap-0.5 transition"

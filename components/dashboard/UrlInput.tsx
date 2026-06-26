@@ -47,7 +47,7 @@ export default function UrlInput({ onSubmit, loading, placeholder, buttonText, l
           boxShadow: isFocused ? '0 0 0 2px #71717a' : 'none',
           borderColor: error ? 'rgba(239, 68, 68, 0.5)' : (isFocused ? '#2563eb' : '#1f2228'),
         }}
-        className="relative flex items-center w-full px-5 py-3.5 rounded-[24px] bg-[#0c0c0b] border transition-all duration-200"
+        className="relative flex items-center w-full px-5 py-3.5 rounded-none bg-[#0c0c0b] border transition-all duration-200"
       >
         <input
           type="text"

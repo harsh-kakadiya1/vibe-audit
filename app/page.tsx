@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import UrlInput from '../components/dashboard/UrlInput';
 import Logo from '../components/brand/Logo';
 import InteractiveScannerDemo from '../components/dashboard/InteractiveScannerDemo';
 import { useNotification } from '../components/layout/NotificationContext';
@@ -12,17 +11,15 @@ export default function LandingPage() {
   const router = useRouter();
   const { showAlert } = useNotification();
   const [loading, setLoading] = useState(false);
-  const [selectedFramework, setSelectedFramework] = useState('Next.js');
-  const [selectedModel, setSelectedModel] = useState<'thinkfast' | 'thinkdeep'>('thinkfast');
   const [promptTab, setPromptTab] = useState<'single' | 'merged'>('single');
 
-  const handleStartScan = async (url: string) => {
+  const handleStartScan = async (url: string, model: 'thinkfast' | 'thinkdeep' = 'thinkfast') => {
     setLoading(true);
     try {
       const res = await fetch('/api/scan/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, scanModel: selectedModel }),
+        body: JSON.stringify({ url, scanModel: model }),
       });
       const data = await res.json();
       if (data.scanId) {
@@ -52,15 +49,15 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#0c0c0b] text-white flex flex-col relative font-sans font-normal antialiased">
 
       {/* ─── Navigation ─────────────────────────────── */}
-      <header className="sticky top-0 z-50 w-full border-b border-[#1f2228] bg-[#0c0c0b]/90 backdrop-blur-md">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+      <header className="absolute top-0 left-0 right-0 z-50 w-full bg-transparent border-b border-[#1f2228]/10">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between relative">
           <Logo size={26} />
 
-          <nav className="hidden md:flex items-center gap-8">
-            {['Scan', 'Features', 'Pricing', 'Docs'].map((item) => (
+          <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+            {['Services', 'About', 'Testimonials', 'Contact'].map((item) => (
               <Link
                 key={item}
-                href={item === 'Docs' ? '/docs' : `#${item.toLowerCase()}`}
+                href={`#${item.toLowerCase()}`}
                 className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] hover:text-white transition-colors uppercase"
               >
                 {item}
@@ -68,18 +65,12 @@ export default function LandingPage() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-3">
             <Link
               href="/login"
-              className="font-mono text-[11px] tracking-[1.4px] text-[#7d8187] hover:text-white transition-colors uppercase hidden sm:block"
+              className="rounded-full bg-white hover:bg-neutral-200 text-black font-sans font-semibold text-[12px] px-5 py-1.5 transition-colors whitespace-nowrap"
             >
-              Sign In
-            </Link>
-            <Link
-              href="/signup"
-              className="rounded-full border border-[#474747] hover:border-white bg-transparent text-white font-sans text-[12px] tracking-[-0.02em] px-4 py-1.5 transition-colors whitespace-nowrap"
-            >
-              Try Free ↗
+              Login
             </Link>
           </div>
         </div>
@@ -88,149 +79,97 @@ export default function LandingPage() {
       {/* ─── Hero ───────────────────────────────────── */}
       <section
         id="scan"
-        className="relative flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-8 pt-24 pb-32 overflow-hidden"
+        className="relative min-h-screen lg:h-screen flex flex-col justify-between items-center px-4 sm:px-8 pt-24 pb-8 lg:pt-20 lg:pb-4 lg:overflow-hidden overflow-y-auto"
+        style={{
+          backgroundImage: "url('/orange_waves_bg.png')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
       >
-        {/* Animated matrix grid background */}
-        <div className="absolute inset-0 bg-grid grid-fade animate-grid-pulse pointer-events-none z-0" />
+        <div className="max-w-[1200px] mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 w-full flex-1">
+          {/* Left Column: Title and Content */}
+          <div className="lg:col-span-5 flex flex-col items-start text-left lg:-translate-y-4">
+            {/* Eyebrow badge */}
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#1f2228]/80 bg-black/45 px-3 py-1">
+              <span className="text-[#ff6308] font-bold text-xs">✓</span>
+              <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
+                1,482 sites audited today
+              </span>
+            </div>
 
-        {/* Radial glow behind headline */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 flex items-start justify-center z-0"
-        >
-          <div
-            style={{
-              width: '1000px',
-              height: '600px',
-              background:
-                'radial-gradient(ellipse at 50% 10%, rgba(37,99,235,0.06) 0%, rgba(255,255,255,0.02) 40%, transparent 70%)',
-              filter: 'blur(80px)',
-              marginTop: '-100px',
-            }}
-          />
-        </div>
+            {/* Heading */}
+            <div className="select-none mb-1">
+              <h1
+                className="font-sans font-light text-white text-luminous tracking-[-0.03em] leading-tight"
+                style={{
+                  fontSize: 'clamp(32px, 3.8vw, 48px)',
+                  fontWeight: 200,
+                }}
+              >
+                VibeAudit
+              </h1>
+            </div>
 
-        {/* Badge */}
-        <div className="relative z-10 mb-8 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" />
-          <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">
-            1,482 sites audited today
-          </span>
-        </div>
+            {/* Sub-heading */}
+            <div className="select-none mb-4">
+              <h2
+                className="font-sans font-normal text-gray-300 leading-[1.1]"
+                style={{
+                  fontSize: 'clamp(20px, 2.4vw, 30px)',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                Vibe audit your compliance. <br/>
+                <span className="text-[#ff6308]">Keep vibe coding.</span>
+              </h2>
+            </div>
 
-        {/* Headline with glowing version badge */}
-        <div className="relative z-10 select-none">
-          <h1
-            className="font-sans font-normal text-white text-luminous inline-flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4"
-            style={{
-              fontSize: 'clamp(52px, 8.5vw, 92px)',
-              lineHeight: 1.05,
-              letterSpacing: '-0.03em',
-            }}
-          >
-            <span>VibeAudit</span>
-            <span className="text-[10px] font-mono tracking-[2px] uppercase text-[#2563eb] border border-[#2563eb]/30 bg-[#2563eb]/5 px-2.5 py-0.5 rounded-full mt-2 sm:mt-0">
-              Agent v1.0
-            </span>
-          </h1>
-        </div>
+            {/* Description */}
+            <p className="font-sans text-[13.5px] leading-relaxed text-[#7d8187] max-w-[420px] mb-5">
+              We audit your vibe-coded sites, detect leaks, and supply LLM fix prompts. Let freelancers vibe code features, while VibeAudit handles security.
+            </p>
 
-        {/* Sub-headline */}
-        <p className="relative z-10 mt-6 max-w-[650px] font-sans text-[16px] sm:text-[18px] leading-relaxed tracking-[-0.02em] text-[#7d8187]">
-          We audit your vibe-coded customer sites, detect leaks or crawler errors, and supply drop-in LLM fix prompts. Let freelancers vibe code the features, while VibeAudit vibe codes the security.
-        </p>
+            {/* CTA Buttons */}
+            <div className="flex items-center gap-3">
+              <Link
+                href="/signup"
+                className="rounded-full bg-white hover:bg-neutral-200 text-black font-sans font-semibold text-[12.5px] px-5 py-2 transition-colors whitespace-nowrap"
+              >
+                Get started
+              </Link>
+              <a
+                href="#features"
+                className="rounded-full border border-[#474747] hover:border-white text-white font-sans text-[12.5px] px-5 py-2 transition-colors whitespace-nowrap"
+              >
+                Book a demo
+              </a>
+            </div>
 
-        {/* Audit Scope Selectors */}
-        <div className="relative z-10 mt-8 flex flex-wrap justify-center items-center gap-2.5 max-w-[600px]">
-          <span className="font-mono text-[9px] tracking-[1.5px] text-[#474747] uppercase mr-1">Target Engine:</span>
-          {['Next.js', 'Vite/React', 'Astro', 'Python API'].map((fw) => (
-            <button
-              key={fw}
-              onClick={() => setSelectedFramework(fw)}
-              className={`rounded-full px-3 py-1 font-mono text-[10px] tracking-[1px] border transition-all cursor-pointer ${selectedFramework === fw
-                  ? 'border-white text-white bg-[#141619]'
-                  : 'border-[#1f2228] text-[#7d8187] hover:text-white bg-transparent'
-                }`}
-            >
-              {fw}
-            </button>
-          ))}
-        </div>
-
-        {/* URL Input */}
-        <div className="relative z-10 w-full mt-8">
-          <UrlInput
-            onSubmit={handleStartScan}
-            loading={loading}
-            placeholder={`Enter ${selectedFramework} website URL to audit...`}
-          />
-        </div>
-
-        {/* Model Selector */}
-        <div className="relative z-10 mt-6 flex justify-center items-center gap-1.5 bg-[#0f1113]/80 border border-[#1f2228] p-1 rounded-full max-w-[340px] mx-auto">
-          <button
-            type="button"
-            onClick={() => setSelectedModel('thinkfast')}
-            className={`rounded-full px-4 py-1.5 font-mono text-[10px] tracking-[1px] uppercase transition-all cursor-pointer ${selectedModel === 'thinkfast'
-                ? 'bg-[#1f2228] text-white border border-[#474747]'
-                : 'text-[#7d8187] hover:text-white border border-transparent'
-              }`}
-          >
-            ⚡ ThinkFast
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedModel('thinkdeep')}
-            className={`rounded-full px-4 py-1.5 font-mono text-[10px] tracking-[1px] uppercase transition-all cursor-pointer ${selectedModel === 'thinkdeep'
-                ? 'bg-[#1f2228] text-white border border-[#474747]'
-                : 'text-[#7d8187] hover:text-white border border-transparent'
-              }`}
-          >
-            🧠 ThinkDeep
-          </button>
-        </div>
-        <div className="relative z-10 mt-2 text-center select-none font-mono text-[9px] tracking-[0.5px] text-[#474747] uppercase">
-          {selectedModel === 'thinkfast'
-            ? '⚡ Skip crawler logs & GEO checks (Fast result, ~5s)'
-            : '🧠 Run deep indexing & GEO threat diagnostics (Complete result, ~20s)'}
-        </div>
-
-        {/* Recent scan pill */}
-        <div className="relative z-10 mt-5 flex flex-wrap justify-center items-center gap-2 font-mono text-[11px] tracking-[1px] text-[#474747] uppercase">
-          <span>Recent:</span>
-          <span className="text-[#7d8187]">chatgpt-writer.vercel.app</span>
-          <span className="rounded-sm bg-[#141619] border border-[#1f2228] px-1.5 py-0.5 text-white text-[10px]">
-            Score 48
-          </span>
-          <span className="text-[#474747]">•</span>
-          <span className="text-[#7d8187]">vibecheck-api.railway.app</span>
-          <span className="rounded-sm bg-[#141619] border border-[#1f2228] px-1.5 py-0.5 text-white text-[10px]">
-            Score 92
-          </span>
-        </div>
-
-        {/* Beautiful Simulation Console Workspace */}
-        <div className="relative z-10 w-full mt-10">
-          <InteractiveScannerDemo />
-        </div>
-
-        {/* Announcement strip */}
-        <div className="relative z-10 mt-6 w-full max-w-[850px] border border-[#1f2228] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 sm:px-7 py-4 sm:py-5 bg-[#0c0c0b]">
-          <div className="flex flex-col gap-0.5 text-left">
-            <span className="font-sans text-[14px] text-white tracking-[-0.02em] flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
-              Announcing VibeAudit ThinkFast 1.0
-            </span>
-            <span className="font-sans text-[13px] text-[#7d8187] tracking-[-0.01em]">
-              Our fastest and most capable auditing agent yet, designed specifically for rapid AI development cycles.
-            </span>
+            {/* Announcement strip relocated to left side below CTAs */}
+            <div className="mt-8 border border-[#1f2228]/80 flex flex-col items-start gap-2.5 p-4 bg-[#0c0c0b]/85 backdrop-blur-md rounded-none w-full max-w-[440px]">
+              <div className="flex flex-col gap-0.5 text-left">
+                <span className="font-sans text-[13px] text-white tracking-[-0.02em] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
+                  Announcing VibeAudit ThinkFast 1.0
+                </span>
+                <span className="font-sans text-[11.5px] text-[#7d8187] leading-relaxed">
+                  Our fastest and most capable auditing agent yet, designed specifically for rapid AI development cycles.
+                </span>
+              </div>
+              <Link
+                href="/models"
+                className="rounded-full border border-[#474747] hover:border-white text-white font-sans text-[11px] px-3.5 py-1 transition-colors whitespace-nowrap text-center"
+              >
+                Read release notes ↗
+              </Link>
+            </div>
           </div>
-          <Link
-            href="/models"
-            className="shrink-0 rounded-full border border-[#474747] hover:border-white text-white font-sans text-[12px] tracking-[-0.02em] px-4 py-1.5 transition-colors whitespace-nowrap self-stretch sm:self-auto text-center"
-          >
-            Read release notes ↗
-          </Link>
+
+          {/* Right Column: Console Container */}
+          <div className="lg:col-span-7 w-full flex flex-col justify-center">
+            <InteractiveScannerDemo onSubmitScan={handleStartScan} scanLoading={loading} />
+          </div>
         </div>
       </section>
 

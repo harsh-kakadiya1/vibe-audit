@@ -46,37 +46,37 @@ export default function IssueCard({ issue, isSelected, onSelect }: IssueCardProp
   return (
     <button
       onClick={onSelect}
-      className={`w-full text-left p-4 rounded-xl border transition-all text-xs outline-none flex items-start justify-between gap-3 ${
+      className={`w-full text-left p-4 rounded-2xl border transition-all text-xs outline-none flex items-start justify-between gap-3 ${
         isSelected
-          ? 'glass-panel border-primary shadow-lg shadow-primary/5'
-          : 'bg-card/40 border-gray-800/80 hover:border-gray-700/80 hover:bg-card/60'
+          ? 'bg-[#0c0c0b] border-[#2563eb] shadow-md shadow-[#2563eb]/5'
+          : 'bg-transparent border-[#1f2228] hover:border-[#474747] hover:bg-white/[0.01]'
       } ${issue.is_gated ? 'opacity-70 hover:opacity-90' : ''}`}
     >
       <div className="flex gap-3 flex-1 min-w-0">
         <div className="mt-0.5 shrink-0">{getCategoryIcon(issue.category)}</div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase border ${getSeverityStyles(issue.severity)}`}>
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+            <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase border ${getSeverityStyles(issue.severity)}`}>
               {issue.severity}
             </span>
-            <span className="text-gray-500 font-mono text-[10px]">
+            <span className="text-gray-500 font-mono text-[9px] tracking-[1px] uppercase">
               {issue.category.toUpperCase()}
             </span>
             {issue.is_resolved && (
-              <span className="flex items-center gap-0.5 text-emerald-400 text-[10px] font-semibold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+              <span className="flex items-center gap-0.5 text-emerald-400 text-[9px] font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                 <ShieldCheck className="h-3 w-3" /> Fixed
               </span>
             )}
             {issue.is_gated && (
-              <span className="flex items-center gap-0.5 text-amber-400 text-[10px] font-semibold bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+              <span className="flex items-center gap-0.5 text-amber-400 text-[9px] font-bold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
                 <Lock className="h-3 w-3" /> Locked
               </span>
             )}
           </div>
-          <h4 className={`text-sm font-semibold truncate ${issue.is_resolved ? 'text-gray-500 line-through' : 'text-gray-200'} ${issue.is_gated ? 'blur-[5px] select-none' : ''}`}>
+          <h4 className={`text-sm font-normal font-sans tracking-[-0.01em] truncate ${issue.is_resolved ? 'text-gray-500 line-through' : 'text-gray-200'} ${issue.is_gated ? 'blur-[5px] select-none' : ''}`}>
             {issue.title}
           </h4>
-          <p className={`text-gray-400 truncate mt-1 text-xs ${issue.is_gated ? 'blur-[7px] select-none' : ''}`}>{issue.description}</p>
+          <p className={`text-gray-400 truncate mt-1 text-xs font-sans ${issue.is_gated ? 'blur-[7px] select-none' : ''}`}>{issue.description}</p>
           {issue.affected_file && (
             <div className={`flex items-center gap-1 mt-2 text-[10px] text-gray-500 font-mono truncate ${issue.is_gated ? 'blur-[5px] select-none' : ''}`}>
               <Code className="h-3 w-3 shrink-0" />

@@ -39,11 +39,11 @@ export default function ScanProgress({ status, url, pagesScrawled, issuesFound }
   }, [status, logIndex]);
 
   return (
-    <div className="glass-panel rounded-3xl p-8 max-w-2xl w-full mx-auto shadow-2xl relative overflow-hidden">
+    <div className="border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-8 max-w-2xl w-full mx-auto shadow-2xl relative overflow-hidden">
       {/* Background Glows */}
-      <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-primary/10 blur-3xl"></div>
-      <div className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full bg-indigo-500/10 blur-3xl"></div>
-
+      <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-primary/5 blur-3xl"></div>
+      <div className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full bg-indigo-500/5 blur-3xl"></div>
+ 
       <div className="flex flex-col items-center text-center relative z-10">
         {/* Animated Scanner Ring */}
         <div className="relative mb-8">
@@ -52,30 +52,30 @@ export default function ScanProgress({ status, url, pagesScrawled, issuesFound }
             <ShieldAlert className="h-10 w-10 text-primary animate-pulse" />
           </div>
         </div>
-
-        <h3 className="text-xl font-bold tracking-tight mb-2">Analyzing Site Security & Performance</h3>
-        <p className="text-sm text-gray-400 mb-6 font-mono break-all max-w-md bg-gray-900/50 py-1.5 px-3 rounded-lg border border-gray-800">
+ 
+        <h3 className="font-sans font-normal text-white text-luminous tracking-tight text-xl mb-2" style={{ letterSpacing: '-0.02em' }}>Analyzing Site Security & Performance</h3>
+        <p className="text-sm text-gray-400 mb-6 font-mono break-all max-w-md bg-black/20 py-1.5 px-4 rounded-full border border-[#1f2228]">
           {url}
         </p>
-
+ 
         {/* Info stats */}
-        <div className="grid grid-cols-2 gap-4 w-full max-w-sm mb-8">
-          <div className="bg-gray-900/30 border border-gray-800/80 rounded-xl p-3">
-            <span className="text-xs text-gray-500 block">Pages Crawled</span>
-            <span className="text-lg font-bold font-mono text-gray-300">{pagesScrawled}</span>
+        <div className="grid grid-cols-2 gap-4 w-full max-w-sm mb-8 font-sans">
+          <div className="bg-black/20 border border-[#1f2228] rounded-2xl p-3">
+            <span className="text-[10px] font-mono tracking-[1px] uppercase text-gray-500 block">Pages Crawled</span>
+            <span className="text-lg font-bold font-mono text-gray-300 mt-1 block">{pagesScrawled}</span>
           </div>
-          <div className="bg-gray-900/30 border border-gray-800/80 rounded-xl p-3">
-            <span className="text-xs text-gray-500 block">Issues Flagged</span>
-            <span className="text-lg font-bold font-mono text-rose-400">{issuesFound}</span>
+          <div className="bg-black/20 border border-[#1f2228] rounded-2xl p-3">
+            <span className="text-[10px] font-mono tracking-[1px] uppercase text-gray-500 block">Issues Flagged</span>
+            <span className="text-lg font-bold font-mono text-rose-400 mt-1 block">{issuesFound}</span>
           </div>
         </div>
-
+ 
         {/* Live Terminal Log */}
-        <div className="w-full text-left bg-black/40 border border-gray-800 rounded-xl p-4 font-mono text-xs text-gray-400 h-40 overflow-y-auto flex flex-col gap-2">
+        <div className="w-full text-left bg-black/80 border border-[#1f2228] rounded-2xl p-4 font-mono text-xs text-[#7d8187] h-40 overflow-y-auto flex flex-col gap-2">
           {logs.map((log, idx) => (
             <div key={idx} className="flex items-start gap-2">
               <span className="text-primary font-bold">{`>`}</span>
-              <span className={idx === logs.length - 1 ? 'text-white' : 'text-gray-400'}>
+              <span className={idx === logs.length - 1 ? 'text-white' : 'text-[#7d8187]'}>
                 {log}
               </span>
               {idx === logs.length - 1 && (
@@ -84,8 +84,8 @@ export default function ScanProgress({ status, url, pagesScrawled, issuesFound }
             </div>
           ))}
         </div>
-
-        <div className="mt-6 flex items-center gap-2 text-xs text-gray-500">
+ 
+        <div className="mt-6 flex items-center gap-2 text-xs text-gray-500 font-sans">
           <AlertCircle className="h-4 w-4" />
           <span>Scans usually take between 30–60 seconds to process.</span>
         </div>

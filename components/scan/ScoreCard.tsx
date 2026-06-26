@@ -22,26 +22,26 @@ export default function ScoreCard({ title, score, loading, isSkipped }: ScoreCar
 
   if (isSkipped) {
     return (
-      <div className="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center opacity-60">
-        <span className="text-sm font-medium text-gray-500 mb-4">{title}</span>
+      <div className="border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-6 flex flex-col items-center justify-center text-center opacity-60 shadow-lg">
+        <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase mb-4">{title}</span>
         <div className="relative flex items-center justify-center">
           <svg className="w-28 h-28 transform -rotate-90">
             <circle
               cx="56"
               cy="56"
               r="48"
-              className="stroke-gray-800"
-              strokeWidth="8"
+              className="stroke-gray-900"
+              strokeWidth="6"
               strokeDasharray="4 4"
               fill="transparent"
             />
           </svg>
           <div className="absolute text-center">
-            <span className="text-xl font-bold tracking-tight text-gray-500">N/A</span>
-            <span className="text-[9px] text-gray-600 block uppercase font-mono mt-0.5">Skipped</span>
+            <span className="font-sans text-xl font-normal text-white text-luminous tracking-tight">N/A</span>
+            <span className="text-[9px] text-[#7d8187] block uppercase font-mono mt-0.5">Skipped</span>
           </div>
         </div>
-        <span className="mt-4 px-3 py-1 rounded-full text-xs font-semibold border border-gray-800 bg-gray-900/40 text-gray-500">
+        <span className="mt-4 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border border-[#1f2228] bg-black/20 text-[#7d8187]">
           Not Scanned
         </span>
       </div>
@@ -51,12 +51,12 @@ export default function ScoreCard({ title, score, loading, isSkipped }: ScoreCar
   const displayScore = score !== undefined && score !== null ? Math.round(score) : null;
 
   return (
-    <div className="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center">
-      <span className="text-sm font-medium text-gray-400 mb-4">{title}</span>
+    <div className="border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-lg">
+      <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase mb-4">{title}</span>
 
       {loading || displayScore === null ? (
         <div className="h-24 w-24 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-r-2 border-primary"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-r-2 border-[#ff6308]"></div>
         </div>
       ) : (
         <div className="relative flex items-center justify-center">
@@ -66,8 +66,8 @@ export default function ScoreCard({ title, score, loading, isSkipped }: ScoreCar
               cx="56"
               cy="56"
               r="48"
-              className="stroke-gray-800"
-              strokeWidth="8"
+              className="stroke-gray-900"
+              strokeWidth="6"
               fill="transparent"
             />
             <circle
@@ -75,7 +75,7 @@ export default function ScoreCard({ title, score, loading, isSkipped }: ScoreCar
               cy="56"
               r="48"
               className={`transition-all duration-1000 ease-out ${getScoreRingColor(displayScore)}`}
-              strokeWidth="8"
+              strokeWidth="6"
               fill="transparent"
               strokeDasharray={2 * Math.PI * 48}
               strokeDashoffset={2 * Math.PI * 48 * (1 - displayScore / 100)}
@@ -83,14 +83,14 @@ export default function ScoreCard({ title, score, loading, isSkipped }: ScoreCar
             />
           </svg>
           <div className="absolute text-center">
-            <span className="text-3xl font-extrabold tracking-tight">{displayScore}</span>
-            <span className="text-xs text-gray-500 block">/100</span>
+            <span className="font-sans text-3xl font-normal text-white text-luminous tracking-tight">{displayScore}</span>
+            <span className="text-[10px] text-gray-500 block font-mono mt-0.5">/100</span>
           </div>
         </div>
       )}
 
       {!loading && displayScore !== null && (
-        <span className={`mt-4 px-3 py-1 rounded-full text-xs font-semibold border ${getScoreColor(displayScore)}`}>
+        <span className={`mt-4 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${getScoreColor(displayScore)}`}>
           {displayScore >= 90 ? 'Excellent' : displayScore >= 70 ? 'Fair' : 'Needs Work'}
         </span>
       )}

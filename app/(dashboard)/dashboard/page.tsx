@@ -173,32 +173,32 @@ export default function DashboardPage() {
     <div className="flex-1 flex flex-col gap-8 w-full max-w-6xl mx-auto px-4 md:px-0">
 
       {/* Hero Welcome & Quick Stats */}
-      <div className="relative rounded-3xl overflow-hidden border border-gray-800/80 bg-gradient-to-br from-black via-[#0a0a09] to-black p-6 md:p-8 shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mt-2">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
+      <div className="relative rounded-none overflow-hidden border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 md:p-8 shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mt-2">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
         
         <div>
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[9px] font-mono tracking-widest text-primary uppercase font-bold">VibeAudit Command Center</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" />
+            <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">VibeAudit Command Center</span>
           </div>
-          <h1 className="text-xl md:text-2xl font-black tracking-tight text-white mt-1.5">
+          <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl md:text-2xl mt-1.5" style={{ letterSpacing: '-0.02em' }}>
             Continuous Web Audits & AI Fixes
           </h1>
-          <p className="text-gray-400 text-xs mt-0.5 max-w-xl font-sans">
+          <p className="text-gray-400 text-xs mt-1 max-w-xl font-sans">
             Crawl security, SEO, latency, GDPR, accessibility, and Generative Engine Optimization (GEO) scores on any codebase.
           </p>
         </div>
 
         {/* Stats Grid */}
-        <div className="flex items-center gap-6 w-full md:w-auto mt-2 md:mt-0 border-t md:border-t-0 md:border-l border-gray-800/50 pt-4 md:pt-0 md:pl-8 shrink-0">
+        <div className="flex items-center gap-6 w-full md:w-auto mt-2 md:mt-0 border-t md:border-t-0 md:border-l border-[#1f2228] pt-4 md:pt-0 md:pl-8 shrink-0">
           <div className="flex gap-8">
             <div className="flex flex-col">
-              <span className="text-[9px] font-mono text-gray-500 uppercase font-bold tracking-wider">Monitored</span>
-              <span className="text-xl font-black text-white mt-0.5">{sites.length} Sites</span>
+              <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">Monitored</span>
+              <span className="font-sans text-xl font-normal text-white text-luminous mt-0.5" style={{ letterSpacing: '-0.02em' }}>{sites.length} Sites</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[9px] font-mono text-gray-500 uppercase font-bold tracking-wider">Total Audits</span>
-              <span className="text-xl font-black text-white mt-0.5">{allScans.length} Run</span>
+              <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">Total Audits</span>
+              <span className="font-sans text-xl font-normal text-white text-luminous mt-0.5" style={{ letterSpacing: '-0.02em' }}>{allScans.length} Run</span>
             </div>
           </div>
         </div>
@@ -206,16 +206,16 @@ export default function DashboardPage() {
 
       {/* Tools Section */}
       <div>
-        <h2 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">Available Tools</h2>
+        <h2 className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] uppercase mb-4">Available Tools</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
           {/* Tool 1: Secure Auditor */}
           <button
             onClick={() => setActiveTool(activeTool === 'auditor' ? null : 'auditor')}
-            className={`group relative text-left rounded-3xl p-6 border transition-all duration-300 cursor-pointer overflow-hidden ${
+            className={`group relative text-left rounded-none p-6 border transition-all duration-300 cursor-pointer overflow-hidden ${
               activeTool === 'auditor'
-                ? 'border-primary/70 bg-gradient-to-br from-black via-[#06080e] to-black shadow-lg shadow-primary/10 -translate-y-0.5'
-                : 'border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-gradient-to-br hover:from-black hover:via-[#06080e]/40 hover:to-black hover:shadow-xl'
+                ? 'border-primary/70 bg-gradient-to-br from-black via-[#06080e] to-black shadow-lg shadow-primary/10'
+                : 'border-gray-800 bg-[#0e0f12]/60 hover:border-primary/50 hover:bg-gradient-to-br hover:from-black hover:via-[#06080e]/40 hover:to-black hover:shadow-xl'
             }`}
           >
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
@@ -243,7 +243,7 @@ export default function DashboardPage() {
           {/* Tool 2: Competitor Benchmarking */}
           <Link
             href="/compare"
-            className="group relative text-left rounded-3xl p-6 border border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-violet-500/50 hover:bg-gradient-to-br hover:from-black hover:via-[#0b060e]/40 hover:to-black hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300 overflow-hidden"
+            className="group relative text-left rounded-none p-6 border border-gray-800 bg-[#0e0f12]/60 hover:border-violet-500/50 hover:bg-gradient-to-br hover:from-black hover:via-[#0b060e]/40 hover:to-black hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300 overflow-hidden"
           >
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-violet-500/10 via-transparent to-transparent pointer-events-none" />
             <div className="relative z-10 flex items-start gap-4">
@@ -269,10 +269,10 @@ export default function DashboardPage() {
           {/* Tool 3: Page-by-Page Insights */}
           <button
             onClick={() => setActiveTool(activeTool === 'insights' ? null : 'insights')}
-            className={`group relative text-left rounded-3xl p-6 border transition-all duration-300 cursor-pointer overflow-hidden ${
+            className={`group relative text-left rounded-none p-6 border transition-all duration-300 cursor-pointer overflow-hidden ${
               activeTool === 'insights'
-                ? 'border-amber-500/70 bg-gradient-to-br from-black via-[#0f0b06] to-black shadow-lg shadow-amber-500/10 -translate-y-0.5'
-                : 'border-gray-800 bg-[#0e0f12]/60 hover:-translate-y-0.5 hover:border-amber-500/50 hover:bg-gradient-to-br hover:from-black hover:via-[#0f0b06]/40 hover:to-black hover:shadow-xl'
+                ? 'border-amber-500/70 bg-gradient-to-br from-black via-[#0f0b06] to-black shadow-lg shadow-amber-500/10'
+                : 'border-gray-800 bg-[#0e0f12]/60 hover:border-amber-500/50 hover:bg-gradient-to-br hover:from-black hover:via-[#0f0b06]/40 hover:to-black hover:shadow-xl'
             }`}
           >
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none" />
@@ -306,22 +306,22 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-6 w-6 text-primary" />
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-white">Secure Auditor</h1>
+              <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl" style={{ letterSpacing: '-0.02em' }}>Secure Auditor</h1>
               <p className="text-gray-400 text-xs">Audit any project endpoint for exposed credentials, SEO gaps, or latency.</p>
             </div>
           </div>
 
           {/* URL Input Area */}
-          <div className="relative rounded-3xl overflow-hidden border border-gray-800/80 bg-gradient-to-br from-black via-[#0a0a09] to-black p-6 md:p-8 shadow-2xl flex flex-col gap-5">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
+          <div className="relative rounded-none overflow-hidden border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 md:p-8 shadow-2xl flex flex-col gap-5">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
             
             <div className="relative z-10 flex flex-col gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                  <span className="text-[9px] font-mono tracking-widest text-primary uppercase font-bold">New Scan Target</span>
+                  <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">New Scan Target</span>
                 </div>
-                <h3 className="text-lg font-black tracking-tight text-white mb-1">
+                <h3 className="font-sans font-normal text-white text-luminous tracking-tight text-lg mb-1" style={{ letterSpacing: '-0.02em' }}>
                   Audit New Codebase
                 </h3>
                 <p className="text-gray-400 text-xs font-sans">
@@ -374,20 +374,18 @@ export default function DashboardPage() {
                 </div>
               )}
             </div>
-          </div>
-
-          {/* Sites Listing */}
+              {/* Sites Listing */}
           <div className="flex flex-col gap-4">
-            <h2 className="text-sm font-bold text-gray-300 flex items-center gap-2">
-              <Layers className="h-4 w-4 text-gray-400" /> Monitored Codebases
+            <h2 className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] uppercase flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[#7d8187]" /> Monitored Codebases
             </h2>
-
+ 
             {loading ? (
               <div className="flex justify-center items-center py-16">
                 <RefreshCw className="h-7 w-7 text-primary animate-spin" />
               </div>
             ) : sites.length === 0 ? (
-              <div className="text-center py-16 border border-dashed border-gray-800 rounded-2xl bg-card/10 flex flex-col items-center justify-center">
+              <div className="text-center py-16 border border-dashed border-gray-800 rounded-none bg-card/10 flex flex-col items-center justify-center">
                 <span className="text-sm font-semibold text-gray-400">No websites monitored yet</span>
                 <p className="text-xs text-gray-500 mt-1 max-w-xs">Submit a URL in the box above to generate your first audit report.</p>
               </div>
@@ -407,7 +405,7 @@ export default function DashboardPage() {
                   <div className="flex justify-center mt-6">
                     <button
                       onClick={() => setShowAllSites(!showAllSites)}
-                      className="px-5 py-2 border border-gray-800 hover:border-gray-700 bg-black/40 text-gray-300 hover:text-white rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer"
+                      className="px-5 py-2 border border-[#474747] hover:border-white bg-transparent text-white font-sans text-[12px] tracking-[-0.02em] rounded-full transition-colors duration-200 cursor-pointer uppercase font-mono"
                     >
                       {showAllSites ? 'Show Less' : `View All Monitored Codebases (${sites.length})`}
                     </button>
@@ -415,7 +413,7 @@ export default function DashboardPage() {
                 )}
               </>
             )}
-          </div>
+          </div>          </div>
         </div>
       )}
 
@@ -425,21 +423,21 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <Cpu className="h-6 w-6 text-amber-500" />
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-white">Page-by-Page Insights</h1>
+              <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl" style={{ letterSpacing: '-0.02em' }}>Page-by-Page Insights</h1>
               <p className="text-gray-400 text-xs">Run granular diagnostics and generate targeted AI code-fix advice for every subpage.</p>
             </div>
           </div>
 
-          <div className="relative rounded-3xl overflow-hidden border border-gray-800/80 bg-gradient-to-br from-black via-[#0a0a09] to-black p-6 md:p-8 shadow-2xl flex flex-col gap-5">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none" />
+          <div className="relative rounded-none overflow-hidden border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 md:p-8 shadow-2xl flex flex-col gap-5">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-amber-500/5 via-transparent to-transparent pointer-events-none" />
             
             <div className="relative z-10 flex flex-col gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-                  <span className="text-[9px] font-mono tracking-widest text-amber-500 uppercase font-bold">Page-by-Page Diagnostic</span>
+                  <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">Page-by-Page Diagnostic</span>
                 </div>
-                <h3 className="text-lg font-black tracking-tight text-white mb-1">
+                <h3 className="font-sans font-normal text-white text-luminous tracking-tight text-lg mb-1" style={{ letterSpacing: '-0.02em' }}>
                   Analyze New Subpages
                 </h3>
                 <p className="text-gray-400 text-xs font-sans">
@@ -499,16 +497,16 @@ export default function DashboardPage() {
       {/* Default state: show existing monitored sites if no tool selected */}
       {!activeTool && (
         <div className="flex flex-col gap-4">
-          <h2 className="text-sm font-bold text-gray-300 flex items-center gap-2">
-            <Layers className="h-4 w-4 text-gray-400" /> Monitored Codebases
+          <h2 className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] uppercase flex items-center gap-2">
+            <Layers className="h-4 w-4 text-[#7d8187]" /> Monitored Codebases
           </h2>
-
+ 
           {loading ? (
             <div className="flex justify-center items-center py-16">
               <RefreshCw className="h-7 w-7 text-primary animate-spin" />
             </div>
           ) : sites.length === 0 ? (
-            <div className="text-center py-16 border border-dashed border-gray-800 rounded-2xl bg-card/10 flex flex-col items-center justify-center">
+            <div className="text-center py-16 border border-dashed border-gray-800 rounded-none bg-card/10 flex flex-col items-center justify-center">
               <span className="text-sm font-semibold text-gray-400">No websites monitored yet</span>
               <p className="text-xs text-gray-500 mt-1 max-w-xs">Select the Secure Auditor tool above to run your first audit.</p>
             </div>
@@ -528,7 +526,7 @@ export default function DashboardPage() {
                 <div className="flex justify-center mt-6">
                   <button
                     onClick={() => setShowAllSites(!showAllSites)}
-                    className="px-5 py-2 border border-gray-800 hover:border-gray-700 bg-black/40 text-gray-300 hover:text-white rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-200 cursor-pointer"
+                    className="px-5 py-2 border border-[#474747] hover:border-white bg-transparent text-white font-sans text-[12px] tracking-[-0.02em] rounded-full transition-colors duration-200 cursor-pointer uppercase font-mono"
                   >
                     {showAllSites ? 'Show Less' : `View All Monitored Codebases (${sites.length})`}
                   </button>
@@ -538,24 +536,24 @@ export default function DashboardPage() {
           )}
         </div>
       )}
-
+ 
       {/* Audit History Section */}
       {sites.length > 0 && (
-        <div className="flex flex-col gap-4 border-t border-gray-800/60 pt-8 mt-4">
+        <div className="flex flex-col gap-4 border-t border-[#1f2228] pt-8 mt-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-gray-300 flex items-center gap-2">
-              <History className="h-4 w-4 text-gray-400" /> Complete Audit History
+            <h2 className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] uppercase flex items-center gap-2">
+              <History className="h-4 w-4 text-[#7d8187]" /> Complete Audit History
             </h2>
-            <span className="text-[10px] font-mono text-gray-500 uppercase tracking-wider">
+            <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">
               {allScans.length} Total Audits Run
             </span>
           </div>
-
-          <div className="rounded-2xl border border-gray-800 bg-[#0c0c0b]/40 backdrop-blur-md overflow-hidden">
+ 
+          <div className="rounded-none border border-[#1f2228] bg-black/45 backdrop-blur-md overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-gray-800/80 bg-black/40 text-gray-400 font-mono text-[9px] uppercase tracking-widest">
+                  <tr className="border-b border-[#1f2228] bg-black/40 text-[#7d8187] font-mono text-[10px] tracking-[1.5px] uppercase">
                     <th className="p-4">Target Website</th>
                     <th className="p-4">Model</th>
                     <th className="p-4">Date & Time</th>
@@ -569,16 +567,16 @@ export default function DashboardPage() {
                     const dateStr = new Date(scan.created_at).toLocaleString();
                     const score = scan.overall_score !== null && scan.overall_score !== undefined ? Math.round(scan.overall_score) : null;
                     return (
-                      <tr key={scan.id} className="hover:bg-white/[0.02] border-b border-gray-900/60 last:border-b-0 transition-colors duration-200">
+                      <tr key={scan.id} className="hover:bg-white/[0.01] border-b border-[#1f2228] last:border-b-0 transition-colors duration-200">
                         <td className="p-4">
                           <div className="font-semibold text-white">{scan.siteLabel || (scan.siteUrl ? new URL(scan.siteUrl).hostname : 'unknown')}</div>
-                          <div className="text-[10px] text-gray-500 font-mono mt-0.5">{scan.siteUrl}</div>
+                          <div className="text-[10px] text-[#7d8187] font-mono mt-0.5">{scan.siteUrl}</div>
                         </td>
                         <td className="p-4 font-mono text-[10px]">
                           {scan.scan_model === 'thinkdeep' ? (
                             <span className="text-[#2563eb] font-bold">🧠 ThinkDeep</span>
                           ) : (
-                            <span className="text-gray-400">⚡ ThinkFast</span>
+                            <span className="text-[#7d8187]">⚡ ThinkFast</span>
                           )}
                         </td>
                         <td className="p-4 text-gray-400">{dateStr}</td>
@@ -599,7 +597,7 @@ export default function DashboardPage() {
                           {scan.status === 'complete' ? (
                             <Link
                               href={`/scan/${scan.id}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-primary hover:text-white border border-gray-800 hover:border-gray-700 font-bold transition duration-200 text-[10px] uppercase font-mono tracking-wider cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white hover:bg-white/90 text-black font-sans font-medium text-[11px] transition duration-200 cursor-pointer shadow-md"
                             >
                               View Report <ArrowRight className="h-3 w-3" />
                             </Link>
@@ -618,7 +616,7 @@ export default function DashboardPage() {
             <div className="flex justify-center mt-2">
               <button
                 onClick={() => setShowAllHistory(!showAllHistory)}
-                className="px-5 py-2.5 border border-gray-800 hover:border-gray-700 bg-[#0e0f12]/60 hover:bg-[#12141a]/95 text-gray-300 hover:text-white rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-300 cursor-pointer"
+                className="px-5 py-2.5 border border-[#474747] hover:border-white bg-transparent text-white font-sans text-[12px] tracking-[-0.02em] rounded-full transition-colors duration-200 cursor-pointer uppercase font-mono"
               >
                 {showAllHistory ? 'Show Less Audits' : `View All Scan History (${allScans.length})`}
               </button>

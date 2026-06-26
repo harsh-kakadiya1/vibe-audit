@@ -21,6 +21,13 @@ export const createClient = () => {
         localStorage.setItem('vibe-audit-mock-user', email);
         return { data: { user: { id: getMockUuidForEmail(email), email } }, error: null };
       },
+      signInWithOAuth: async ({ provider, options }: { provider: string; options?: any }) => {
+        const redirectTo = options?.redirectTo || `${window.location.origin}/auth/callback`;
+        const redirectUrl = new URL(`${window.location.origin}/auth/mock-google-signin`);
+        redirectUrl.searchParams.set('redirectTo', redirectTo);
+        window.location.href = redirectUrl.toString();
+        return { data: { provider, url: redirectUrl.toString() }, error: null };
+      },
       getUser: async () => {
         const email = localStorage.getItem('vibe-audit-mock-user');
         if (email) {

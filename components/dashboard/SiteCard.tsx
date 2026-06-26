@@ -50,22 +50,22 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
     : 'from-primary/5';
 
   return (
-    <div className="group relative rounded-3xl p-6 border border-gray-800/85 bg-gradient-to-br from-black via-[#0a0a09] to-black transition-all duration-300 flex flex-col gap-5 overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-primary/5 hover:-translate-y-1">
+    <div className="group relative rounded-none p-6 border border-[#1f2228] bg-black/45 backdrop-blur-md transition-all duration-300 flex flex-col gap-5 overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-primary/5">
       {/* Dynamic Radial Glow */}
       <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] ${glowColor} via-transparent to-transparent pointer-events-none`} />
 
       {/* Top indicator line matching overall score */}
       {lastScan && lastScan.status === 'complete' && lastScan.overall_score !== undefined && lastScan.overall_score !== null && (
         <div className={`absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r opacity-80 group-hover:opacity-100 transition-opacity duration-300 relative z-10 ${
-          lastScan.overall_score >= 90 ? 'from-emerald-500/20 via-emerald-400 to-emerald-500/20' :
-          lastScan.overall_score >= 70 ? 'from-amber-500/20 via-amber-400 to-amber-500/20' :
-          'from-rose-500/20 via-rose-500 to-rose-500/20'
+          lastScan.overall_score >= 90 ? 'from-emerald-500/10 via-emerald-400/80 to-emerald-500/10' :
+          lastScan.overall_score >= 70 ? 'from-amber-500/10 via-amber-400/80 to-amber-500/10' :
+          'from-rose-500/10 via-rose-500/80 to-rose-500/10'
         }`} />
       )}
 
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-10 w-10 rounded-xl bg-gray-900/80 border border-gray-800 flex items-center justify-center shrink-0 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-300 overflow-hidden">
+          <div className="h-10 w-10 rounded-none bg-gray-900/80 border border-gray-800 flex items-center justify-center shrink-0 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-300 overflow-hidden">
             {!imgError && domain ? (
               <img
                 src={faviconUrl}
@@ -81,7 +81,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
             <h4 className="text-sm font-bold text-white truncate group-hover:text-primary transition-colors duration-200" title={site.label || site.url}>
               {site.label || new URL(site.url).hostname}
             </h4>
-            <span className="text-[10px] text-gray-500 font-mono block truncate mt-0.5">
+            <span className="text-[10px] text-[#7d8187] font-mono block truncate mt-0.5">
               {site.url}
             </span>
           </div>
@@ -89,16 +89,16 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
 
         {/* Premium Overall Score Badge */}
         {lastScan && lastScan.status === 'complete' ? (
-          <div className={`h-11 w-11 rounded-xl border flex flex-col items-center justify-center font-mono shrink-0 select-none transition-all duration-300 ${getScoreColor(lastScan.overall_score)}`}>
-            <span className="text-[7px] text-gray-400 font-extrabold uppercase tracking-widest">Grade</span>
+          <div className={`h-11 w-11 rounded-none border flex flex-col items-center justify-center font-mono shrink-0 select-none transition-all duration-300 ${getScoreColor(lastScan.overall_score)}`}>
+            <span className="text-[7px] text-[#7d8187] font-extrabold uppercase tracking-widest">Grade</span>
             <span className="text-sm font-black mt-0.5 leading-none">{Math.round(lastScan.overall_score ?? 0)}</span>
           </div>
         ) : lastScan ? (
-          <div className="px-2.5 py-1.5 rounded-lg border border-gray-800 bg-gray-900/40 text-gray-400 text-[9px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
+          <div className="px-2.5 py-1.5 rounded-none border border-gray-800 bg-gray-900/40 text-gray-400 text-[9px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
             {getStatusText(lastScan.status)}
           </div>
         ) : (
-          <div className="px-2.5 py-1.5 rounded-lg border border-gray-850 text-gray-500 text-[9px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
+          <div className="px-2.5 py-1.5 rounded-none border border-gray-850 text-gray-500 text-[9px] font-bold font-mono uppercase tracking-wider shrink-0 select-none">
             No Audits
           </div>
         )}
@@ -106,7 +106,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
 
       {/* Category Scores breakdown */}
       {lastScan && lastScan.status === 'complete' && (
-        <div className="relative z-10 grid grid-cols-6 gap-1 border border-gray-800/40 py-3.5 my-0.5 bg-black/35 backdrop-blur-md rounded-xl px-2">
+        <div className="relative z-10 grid grid-cols-6 gap-1 border border-[#1f2228] py-3.5 my-0.5 bg-black/35 backdrop-blur-md rounded-none px-2">
           {[
             { label: 'SEC', score: lastScan.security_score },
             { label: 'SEO', score: lastScan.seo_score },
@@ -149,7 +149,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
         <button
           onClick={() => onRescan(site.url, site.id)}
           disabled={isRescanning || lastScan?.status === 'running'}
-          className="flex-1 bg-[#16181d] hover:bg-[#1f2229] text-gray-300 border border-gray-800 rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+          className="flex-1 bg-transparent hover:bg-[#1f2229]/40 text-gray-300 hover:text-white border border-[#474747] hover:border-white rounded-full px-4 py-2 text-[12px] font-sans transition-all duration-200 active:scale-95 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isRescanning ? 'animate-spin' : ''}`} /> Re-scan
         </button>
@@ -157,13 +157,13 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
         {lastScan ? (
           <Link
             href={`/scan/${lastScan.id}`}
-            className="flex-1 bg-primary hover:bg-primary/90 text-white rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer shadow-md hover:shadow-primary/20"
+            className="flex-1 bg-white hover:bg-white/90 text-black rounded-full px-4 py-2 text-[12px] font-sans font-medium transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
           >
-            View Results <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform duration-300" />
+            View Results <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform duration-300" />
           </Link>
         ) : (
-          <div className="flex-1 text-center py-2.5 text-[10px] text-gray-500 font-mono border border-dashed border-gray-800 rounded-xl flex items-center justify-center gap-1">
-            <AlertCircle className="h-3 w-3" /> Awaiting Crawl
+          <div className="flex-1 text-center py-2 text-[11px] text-[#7d8187] font-mono border border-dashed border-[#1f2228] rounded-full flex items-center justify-center gap-1">
+            <AlertCircle className="h-3.5 w-3.5" /> Awaiting Crawl
           </div>
         )}
       </div>

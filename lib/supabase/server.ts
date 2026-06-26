@@ -29,7 +29,7 @@ export async function createClient() {
     }
   );
 
-  // If running in offline/mock mode, override auth.getUser to check the mock session cookie
+  // If running in offline/mock mode, override auth.getUser and exchangeCodeForSession to use the mock session cookie
   if (supabaseUrl === 'https://dummy.supabase.co') {
     client.auth.getUser = (async () => {
       const mockSession = cookieStore.get('vibe-audit-mock-session');
@@ -37,6 +37,12 @@ export async function createClient() {
         return { data: { user: { id: getMockUuidForEmail(mockSession.value), email: mockSession.value } }, error: null };
       }
       return { data: { user: null }, error: null };
+    }) as any;
+
+    client.auth.exchangeCodeForSession = (async (code: string) => {
+      const email = 'google-developer@example.com';
+      cookieStore.set('vibe-audit-mock-session', email, { path: '/', maxAge: 86400 });
+      return { data: { session: { user: { id: getMockUuidForEmail(email), email } } }, error: null };
     }) as any;
   }
 

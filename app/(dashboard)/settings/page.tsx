@@ -77,42 +77,51 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto w-full flex flex-col gap-8">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-white mb-2">Account Settings</h1>
-        <p className="text-gray-400 text-sm">Manage your VibeAudit subscription, usage, and security profile.</p>
+    <div className="max-w-4xl mx-auto w-full flex flex-col gap-8 px-4 md:px-0">
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+          <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">System Preferences</span>
+        </div>
+        <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl md:text-2xl mt-1.5" style={{ letterSpacing: '-0.02em' }}>
+          Account Settings
+        </h1>
+        <p className="text-gray-400 text-xs font-sans mt-0.5">
+          Manage your VibeAudit subscription, usage, and security profile.
+        </p>
       </div>
 
       <div className="grid md:grid-cols-3 gap-8">
         {/* Left Side: Profile info */}
         <div className="md:col-span-1 flex flex-col gap-6">
-          <div className="glass-panel rounded-2xl p-6 border border-gray-800 flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+          <div className="relative rounded-3xl overflow-hidden border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 shadow-2xl flex flex-col gap-4">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
                 <User className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs text-gray-500 font-medium block">Logged in as</span>
-                <span className="text-sm font-bold text-white truncate block">{user?.email}</span>
+                <span className="font-mono text-[9px] uppercase tracking-wider text-[#7d8187] block">Logged in as</span>
+                <span className="text-xs font-sans font-normal text-white truncate block mt-0.5">{user?.email}</span>
               </div>
             </div>
 
-            <div className="border-t border-gray-800 pt-4 flex flex-col gap-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-gray-500">Plan level</span>
-                <span className="font-bold text-primary uppercase">{profile?.plan || 'Free'}</span>
+            <div className="relative z-10 border-t border-[#1f2228] pt-4 flex flex-col gap-2">
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-500 font-sans">Plan level</span>
+                <span className="font-mono text-[10px] tracking-wider text-primary uppercase bg-primary/10 border border-primary/20 rounded-full px-2 py-0.5 font-bold">{profile?.plan || 'Free'}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Scans used today</span>
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-500 font-sans">Scans used today</span>
                 <span className="font-mono text-gray-300 font-bold">{profile?.scans_used_today || 0} / {profile?.plan === 'free' ? 1 : '∞'}</span>
               </div>
             </div>
 
             <button
               onClick={handleSignOut}
-              className="w-full bg-red-950/20 hover:bg-red-950/40 text-red-400 border border-red-950/30 rounded-xl py-2 px-4 text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 mt-2"
+              className="relative z-10 w-full bg-rose-950/20 hover:bg-rose-950/40 text-rose-450 border border-rose-950/30 rounded-full py-2.5 px-4 text-xs font-sans flex items-center justify-center gap-2 transition active:scale-95 mt-2 cursor-pointer"
             >
-              <LogOut className="h-4 w-4" /> Sign Out
+              <LogOut className="h-3.5 w-3.5" /> Sign Out
             </button>
           </div>
         </div>
@@ -120,26 +129,27 @@ export default function SettingsPage() {
         {/* Right Side: Subscription management */}
         <div className="md:col-span-2 flex flex-col gap-6">
           {profile?.plan && profile.plan !== 'free' ? (
-            <div className="glass-panel rounded-2xl p-6 border border-gray-800 flex flex-col gap-4">
-              <div className="flex items-start justify-between">
+            <div className="relative rounded-3xl overflow-hidden border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 shadow-2xl flex flex-col gap-4">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
+              <div className="relative z-10 flex items-start justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <CreditCard className="h-5 w-5 text-primary" /> Active Pro Subscription
+                  <h3 className="text-sm font-sans font-normal text-white flex items-center gap-2">
+                    <CreditCard className="h-4.5 w-4.5 text-primary" /> Active Pro Subscription
                   </h3>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-400 mt-1 font-sans">
                     Your account is currently upgraded. Thank you for supporting VibeAudit!
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+                <span className="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
                   Active
                 </span>
               </div>
 
-              <div className="border-t border-gray-800 pt-4 mt-2">
+              <div className="relative z-10 border-t border-[#1f2228] pt-4 mt-2">
                 <button
                   onClick={() => handleBillingAction('portal')}
                   disabled={actionLoading === 'portal'}
-                  className="bg-primary hover:bg-primary-hover text-white rounded-xl px-5 py-3 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50"
+                  className="bg-white text-black hover:bg-white/90 rounded-full px-6 py-2.5 text-xs font-normal flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                 >
                   {actionLoading === 'portal' ? (
                     <RefreshCw className="h-4 w-4 animate-spin" />
@@ -151,39 +161,40 @@ export default function SettingsPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-6">
-              <div className="glass-panel rounded-2xl p-6 border border-gray-800">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-2">
-                  <Sparkles className="h-5 w-5 text-yellow-400 animate-pulse" /> Upgrade your plan
+              <div className="relative rounded-3xl overflow-hidden border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 shadow-2xl">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-yellow-500/5 via-transparent to-transparent pointer-events-none" />
+                <h3 className="relative z-10 text-sm font-sans font-normal text-white flex items-center gap-2 mb-1">
+                  <Sparkles className="h-4.5 w-4.5 text-yellow-400 animate-pulse" /> Upgrade your plan
                 </h3>
-                <p className="text-xs text-gray-400 mb-6">
+                <p className="relative z-10 text-xs text-gray-400 mb-6 font-sans">
                   Get unlimited audits, unlock full AI-prompt resolutions, and analyze up to 50 pages of your codebase.
                 </p>
 
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="relative z-10 grid sm:grid-cols-2 gap-4">
                   {/* Pro card */}
-                  <div className="bg-card/30 border border-gray-800 rounded-2xl p-5 flex flex-col gap-4 relative overflow-hidden">
+                  <div className="bg-[#0c0c0b]/80 border border-[#1f2228] rounded-2xl p-5 flex flex-col gap-4 relative overflow-hidden">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h4 className="font-bold text-white">Pro Plan</h4>
-                        <span className="text-xs text-gray-500">For solo developers</span>
+                        <h4 className="text-sm font-sans text-white">Pro Plan</h4>
+                        <span className="font-mono text-[9px] uppercase tracking-wider text-gray-500">For solo developers</span>
                       </div>
-                      <span className="text-lg font-black text-white">$19<span className="text-xs text-gray-500 font-normal">/mo</span></span>
+                      <span className="font-sans text-lg font-normal text-white">$19<span className="font-mono text-[10px] text-gray-500 font-normal">/mo</span></span>
                     </div>
 
-                    <ul className="text-[11px] text-gray-400 flex flex-col gap-2">
-                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Unlimited scans</li>
-                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> View all issues (no gating)</li>
-                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> File-specific, line-aware prompts</li>
-                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Crawl up to 20 pages</li>
+                    <ul className="text-[11px] text-gray-400 flex flex-col gap-2 font-sans">
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary shrink-0" /> Unlimited scans</li>
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary shrink-0" /> View all issues (no gating)</li>
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary shrink-0" /> File-specific, line-aware prompts</li>
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary shrink-0" /> Crawl up to 20 pages</li>
                     </ul>
 
                     <button
                       onClick={() => handleBillingAction('checkout', process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID)}
                       disabled={!!actionLoading}
-                      className="w-full bg-primary hover:bg-primary-hover text-white rounded-xl py-2.5 text-xs font-semibold transition active:scale-95 disabled:opacity-50 mt-auto"
+                      className="w-full bg-white text-black hover:bg-white/90 rounded-full py-2.5 text-xs font-normal transition active:scale-95 disabled:opacity-50 mt-auto cursor-pointer flex items-center justify-center"
                     >
                       {actionLoading === process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID ? (
-                        <RefreshCw className="h-3.5 w-3.5 animate-spin mx-auto" />
+                        <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         'Upgrade to Pro'
                       )}
@@ -191,29 +202,29 @@ export default function SettingsPage() {
                   </div>
 
                   {/* Team card */}
-                  <div className="bg-card/30 border border-gray-800 rounded-2xl p-5 flex flex-col gap-4 relative overflow-hidden">
+                  <div className="bg-[#0c0c0b]/80 border border-[#1f2228] rounded-2xl p-5 flex flex-col gap-4 relative overflow-hidden">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h4 className="font-bold text-white">Team Plan</h4>
-                        <span className="text-xs text-gray-500">For agencies & startups</span>
+                        <h4 className="text-sm font-sans text-white">Team Plan</h4>
+                        <span className="font-mono text-[9px] uppercase tracking-wider text-gray-500">For agencies & startups</span>
                       </div>
-                      <span className="text-lg font-black text-white">$49<span className="text-xs text-gray-500 font-normal">/mo</span></span>
+                      <span className="font-sans text-lg font-normal text-white">$49<span className="font-mono text-[10px] text-gray-500 font-normal">/mo</span></span>
                     </div>
 
-                    <ul className="text-[11px] text-gray-400 flex flex-col gap-2">
-                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Unlimited scans</li>
-                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> View all issues (no gating)</li>
-                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Custom AI tool fix formatting</li>
-                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Crawl up to 50 pages</li>
+                    <ul className="text-[11px] text-gray-400 flex flex-col gap-2 font-sans font-normal">
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary shrink-0" /> Unlimited scans</li>
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary shrink-0" /> View all issues (no gating)</li>
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary shrink-0" /> Custom AI fix formatting</li>
+                      <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary shrink-0" /> Crawl up to 50 pages</li>
                     </ul>
 
                     <button
                       onClick={() => handleBillingAction('checkout', process.env.NEXT_PUBLIC_STRIPE_TEAM_PRICE_ID)}
                       disabled={!!actionLoading}
-                      className="w-full bg-gray-905 hover:bg-gray-800 text-gray-300 border border-gray-800 rounded-xl py-2.5 text-xs font-semibold transition active:scale-95 disabled:opacity-50 mt-auto"
+                      className="w-full bg-transparent text-white border border-[#1f2228] hover:border-[#474747] rounded-full py-2.5 text-xs font-normal transition active:scale-95 disabled:opacity-50 mt-auto cursor-pointer flex items-center justify-center"
                     >
                       {actionLoading === process.env.NEXT_PUBLIC_STRIPE_TEAM_PRICE_ID ? (
-                        <RefreshCw className="h-3.5 w-3.5 animate-spin mx-auto" />
+                        <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         'Upgrade to Team'
                       )}

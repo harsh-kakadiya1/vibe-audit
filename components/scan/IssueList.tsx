@@ -64,12 +64,12 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
   return (
     <div className="flex flex-col h-full">
       {/* Filters Header */}
-      <div className="bg-card/30 border border-gray-800 rounded-2xl p-4 mb-4 flex flex-col gap-3">
+      <div className="bg-black/45 backdrop-blur-md border border-[#1f2228] rounded-3xl p-4 mb-4 flex flex-col gap-3 shadow-lg">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-gray-400 flex items-center gap-1.5">
+          <span className="text-[10px] font-mono tracking-[1.4px] text-[#7d8187] uppercase flex items-center gap-1.5">
             <Filter className="h-3.5 w-3.5" /> Filters
           </span>
-          <span className="text-[10px] font-mono bg-gray-900 px-2 py-0.5 rounded text-gray-400 border border-gray-800">
+          <span className="text-[10px] font-mono bg-black px-2 py-0.5 rounded text-[#7d8187] border border-[#1f2228]">
             {filteredIssues.length} found
           </span>
         </div>
@@ -77,11 +77,11 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
         <div className="grid grid-cols-3 gap-2">
           {/* Category */}
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] text-gray-500 font-medium">Category</label>
+            <label className="text-[9px] font-mono tracking-[1px] text-gray-500 uppercase font-semibold">Category</label>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="bg-background border border-gray-800 rounded-lg text-xs p-1.5 text-gray-300 outline-none focus:border-primary"
+              className="bg-[#0c0c0b] border border-[#1f2228] rounded-full text-xs p-1.5 px-3 text-gray-300 outline-none focus:border-white transition-all cursor-pointer font-sans"
             >
               <option value="all" className="bg-[#0c0c0b] text-white">All</option>
               <option value="security" className="bg-[#0c0c0b] text-white">Security</option>
@@ -95,11 +95,11 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
 
           {/* Severity */}
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] text-gray-500 font-medium">Severity</label>
+            <label className="text-[9px] font-mono tracking-[1px] text-gray-500 uppercase font-semibold">Severity</label>
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="bg-background border border-gray-800 rounded-lg text-xs p-1.5 text-gray-300 outline-none focus:border-primary"
+              className="bg-[#0c0c0b] border border-[#1f2228] rounded-full text-xs p-1.5 px-3 text-gray-300 outline-none focus:border-white transition-all cursor-pointer font-sans"
             >
               <option value="all" className="bg-[#0c0c0b] text-white">All</option>
               <option value="critical" className="bg-[#0c0c0b] text-white">Critical</option>
@@ -111,11 +111,11 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
 
           {/* Status */}
           <div className="flex flex-col gap-1">
-            <label className="text-[10px] text-gray-500 font-medium">Status</label>
+            <label className="text-[9px] font-mono tracking-[1px] text-gray-500 uppercase font-semibold">Status</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-background border border-gray-800 rounded-lg text-xs p-1.5 text-gray-300 outline-none focus:border-primary"
+              className="bg-[#0c0c0b] border border-[#1f2228] rounded-full text-xs p-1.5 px-3 text-gray-300 outline-none focus:border-white transition-all cursor-pointer font-sans"
             >
               <option value="all" className="bg-[#0c0c0b] text-white">All</option>
               <option value="open" className="bg-[#0c0c0b] text-white">Open</option>
@@ -141,7 +141,11 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
                 }
                 handleCopyPrompts(openIssuesFiltered, false);
               }}
-              className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 rounded-xl py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+              className={`w-full text-xs font-medium py-2.5 px-4 flex items-center justify-center gap-1.5 transition rounded-full cursor-pointer active:scale-95 ${
+                plan === 'free'
+                  ? 'bg-transparent hover:bg-gray-900/50 text-gray-400 border border-[#474747] hover:border-white'
+                  : 'bg-white hover:bg-white/90 text-black shadow-md'
+              }`}
             >
               {plan === 'free' ? (
                 <>
@@ -149,11 +153,11 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
                 </>
               ) : copiedCombined ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied {categoryFilter.toUpperCase()} prompt!
+                  <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied {categoryFilter.toUpperCase()} prompt!
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5" /> Copy merged {categoryFilter.toUpperCase()} prompt ({openIssuesFiltered.length})
+                  <Sparkles className="h-3.5 w-3.5 text-primary" /> Copy merged {categoryFilter.toUpperCase()} prompt ({openIssuesFiltered.length})
                 </>
               )}
             </button>
@@ -174,7 +178,11 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
                 }
                 handleCopyPrompts(openIssuesTotal, true);
               }}
-              className="w-full bg-gray-900 hover:bg-gray-800 text-gray-300 border border-gray-800 rounded-xl py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+              className={`w-full text-xs font-medium py-2.5 px-4 flex items-center justify-center gap-1.5 transition rounded-full cursor-pointer active:scale-95 ${
+                plan === 'free'
+                  ? 'bg-transparent hover:bg-gray-900/50 text-gray-400 border border-[#474747] hover:border-white'
+                  : 'bg-white hover:bg-white/90 text-black shadow-md'
+              }`}
             >
               {plan === 'free' ? (
                 <>
@@ -182,11 +190,11 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
                 </>
               ) : copiedAll ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied all open issues prompt!
+                  <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied all open issues prompt!
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-amber-400" /> Copy merged ALL categories prompt ({openIssuesTotal.length})
+                  <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Copy merged ALL categories prompt ({openIssuesTotal.length})
                 </>
               )}
             </button>

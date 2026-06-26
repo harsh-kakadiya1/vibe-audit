@@ -207,7 +207,7 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
     <div className="grid lg:grid-cols-12 gap-8 flex-1 min-h-[500px]">
       {/* Left Column: Pages List */}
       <div className="lg:col-span-4 flex flex-col gap-3">
-        <h3 className="text-sm font-semibold tracking-wide text-gray-400 uppercase px-1 font-mono">
+        <h3 className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase px-1">
           Audited Pages ({pagesList.length})
         </h3>
         <div className="flex flex-col gap-2 overflow-y-auto max-h-[600px] pr-1">
@@ -217,26 +217,26 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
               <button
                 key={page.url}
                 onClick={() => setSelectedPageUrl(page.url)}
-                className={`w-full text-left p-4 rounded-xl border transition-all text-xs outline-none flex items-center justify-between gap-3 ${
+                className={`w-full text-left p-4 rounded-2xl border transition-all text-xs outline-none flex items-center justify-between gap-3 ${
                   isActive
-                    ? 'glass-panel border-primary shadow-lg shadow-primary/5 bg-primary/5'
-                    : 'bg-card/40 border-gray-800/80 hover:border-gray-700/80 hover:bg-card/60'
+                    ? 'bg-[#0c0c0b] border-[#2563eb] shadow-md shadow-[#2563eb]/5 bg-[#2563eb]/5'
+                    : 'bg-transparent border-[#1f2228] hover:border-[#474747] hover:bg-white/[0.01]'
                 }`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <Globe className="h-3.5 w-3.5 text-gray-500 shrink-0" />
-                    <span className="font-mono text-[11px] text-gray-400 font-semibold truncate block">
+                    <span className="font-mono text-[11px] text-[#7d8187] font-semibold truncate block">
                       {page.path}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-2">
-                    <span className="text-[10px] text-gray-500">
+                    <span className="text-[10px] text-gray-500 font-sans">
                       {page.issues.length} {page.issues.length === 1 ? 'issue' : 'issues'} found
                     </span>
                   </div>
                 </div>
-
+ 
                 {/* Page Grade Badge */}
                 <div className={`h-8 w-8 rounded-lg border flex flex-col items-center justify-center font-mono shrink-0 select-none ${getScoreColor(page.score)}`}>
                   <span className="text-[10px] font-extrabold">{page.score}</span>
@@ -249,27 +249,27 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
 
       {/* Right Column: Page Detail & AI Insights */}
       {activePage && (
-        <div className="lg:col-span-8 flex flex-col gap-6 bg-card/25 border border-gray-800/60 rounded-2xl p-6 glass-panel">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-gray-800/60 pb-5">
+        <div className="lg:col-span-8 flex flex-col gap-6 border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-6 shadow-lg">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#1f2228] pb-5">
             <div className="min-w-0 flex-1">
-              <span className="font-mono text-[10px] tracking-wider text-primary uppercase font-bold">[ Page Audit Details ]</span>
-              <h2 className="text-lg font-bold text-white mt-1 truncate" title={activePage.url}>
+              <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">[ Page Audit Details ]</span>
+              <h2 className="font-sans font-normal text-white text-luminous tracking-tight text-lg mt-1 truncate" style={{ letterSpacing: '-0.01em' }} title={activePage.url}>
                 {activePage.path}
               </h2>
-              <p className="text-[11px] text-gray-500 font-mono truncate mt-0.5">{activePage.url}</p>
+              <p className="text-[11px] text-[#7d8187] font-mono truncate mt-0.5">{activePage.url}</p>
             </div>
-
+ 
             {/* Score Ring */}
             <div className="flex items-center gap-4 shrink-0">
               <div className="relative flex items-center justify-center">
                 <svg className="w-16 h-16 transform -rotate-90">
-                  <circle cx="32" cy="32" r="26" className="stroke-gray-800" strokeWidth="4" fill="transparent" />
+                  <circle cx="32" cy="32" r="26" className="stroke-gray-900" strokeWidth="3" fill="transparent" />
                   <circle
                     cx="32"
                     cy="32"
                     r="26"
                     className={`transition-all duration-1000 ease-out ${getScoreRingColor(activePage.score)}`}
-                    strokeWidth="4"
+                    strokeWidth="3"
                     fill="transparent"
                     strokeDasharray={2 * Math.PI * 26}
                     strokeDashoffset={2 * Math.PI * 26 * (1 - activePage.score / 100)}
@@ -277,19 +277,19 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
                   />
                 </svg>
                 <div className="absolute text-center">
-                  <span className="text-sm font-extrabold">{activePage.score}</span>
+                  <span className="text-sm font-extrabold text-white">{activePage.score}</span>
                 </div>
               </div>
-              <div className="flex flex-col">
+              <div className="flex flex-col font-sans">
                 <span className="text-xs font-bold text-gray-300">Page Health</span>
-                <span className="text-[10px] text-gray-500 font-mono">Score out of 100</span>
+                <span className="text-[10px] text-[#7d8187] font-mono">Score out of 100</span>
               </div>
             </div>
           </div>
-
+ 
           {/* AI Insights & Recommendations Panel */}
           <div className="flex flex-col gap-3">
-            <h4 className="text-xs font-bold tracking-wide text-gray-400 uppercase font-mono flex items-center gap-1.5">
+            <h4 className="text-[10px] tracking-[1.4px] text-[#7d8187] uppercase font-mono flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-400 animate-pulse" /> Page Insights & Fix Advice
             </h4>
             <div className="flex flex-col gap-2.5">
@@ -304,30 +304,30 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
                       : 'bg-primary/5 border-primary/10 text-gray-300'
                   }`}
                 >
-                  <div className="flex-1">{insight.text}</div>
+                  <div className="flex-1 font-sans">{insight.text}</div>
                 </div>
               ))}
             </div>
           </div>
-
+ 
           {/* Copy page merged prompt */}
           {activePage.issues.length > 0 && (
-            <div className="bg-[#141619]/40 border border-gray-800/80 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex-1">
-                <h5 className="text-xs font-bold text-white flex items-center gap-1.5">
+            <div className="bg-black/20 border border-[#1f2228] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex-grow">
+                <h5 className="text-xs font-semibold text-white flex items-center gap-1.5 font-sans">
                   <Cpu className="h-3.5 w-3.5 text-primary" /> Merged AI Fix Prompt
                 </h5>
-                <p className="text-[11px] text-gray-400 mt-1">
+                <p className="text-[11px] text-gray-400 mt-1 font-sans">
                   Copy a single merged prompt containing all fixes for the issues on this page.
                 </p>
               </div>
               <button
                 onClick={() => handleCopyPagePrompt(activePage)}
-                className="shrink-0 flex items-center gap-1.5 px-3 py-2 bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary text-xs font-bold rounded-lg transition active:scale-95 cursor-pointer"
+                className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-white/90 text-black text-xs font-medium rounded-full transition active:scale-95 cursor-pointer shadow-md"
               >
                 {copiedAllPage ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied!
+                    <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied!
                   </>
                 ) : (
                   <>
@@ -337,10 +337,10 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
               </button>
             </div>
           )}
-
+ 
           {/* Detailed Issues list for this page */}
           <div className="flex flex-col gap-3">
-            <h4 className="text-xs font-bold tracking-wide text-gray-400 uppercase font-mono">
+            <h4 className="text-[10px] tracking-[1.4px] text-[#7d8187] uppercase font-mono">
               Issues on this page ({activePage.issues.length})
             </h4>
             <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1">
@@ -352,13 +352,13 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
                 activePage.issues.map((issue) => (
                   <div
                     key={issue.id}
-                    className="p-3 border border-gray-850 bg-[#121214]/30 rounded-xl flex items-start gap-3"
+                    className="p-3 border border-[#1f2228] bg-black/20 rounded-2xl flex items-start gap-3"
                   >
                     <div className="mt-0.5 shrink-0">{getCategoryIcon(issue.category)}</div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[8px] font-extrabold uppercase font-mono border ${
+                          className={`px-2 py-0.5 rounded-full text-[8px] font-extrabold uppercase font-mono border ${
                             issue.severity === 'critical'
                               ? 'text-rose-400 bg-rose-500/10 border-rose-500/20'
                               : issue.severity === 'high'
@@ -374,13 +374,13 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
                           {issue.category}
                         </span>
                         {issue.is_resolved && (
-                          <span className="text-[8px] font-bold text-emerald-400 bg-emerald-500/10 px-1 py-0.5 border border-emerald-500/20 rounded">
+                          <span className="text-[8px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/20 rounded-full">
                             Fixed
                           </span>
                         )}
                       </div>
-                      <h5 className="text-xs font-semibold text-gray-200">{issue.title}</h5>
-                      <p className="text-[11px] text-gray-400 mt-0.5 leading-relaxed">{issue.description}</p>
+                      <h5 className="text-xs font-normal font-sans text-gray-200">{issue.title}</h5>
+                      <p className="text-[11px] text-gray-400 mt-0.5 leading-relaxed font-sans">{issue.description}</p>
                     </div>
                   </div>
                 ))
