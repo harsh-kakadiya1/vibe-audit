@@ -11,7 +11,7 @@ export default function ApiInfoPage() {
         <div className="max-w-[650px] mb-16">
           <div className="flex flex-wrap gap-2.5 mb-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
               <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
                 VibeAudit Developer SDK
               </span>
@@ -54,7 +54,7 @@ export default function ApiInfoPage() {
             </pre>
 
             <h4 className="font-mono text-[9px] text-[#474747] uppercase tracking-wider mb-2">Response Payload</h4>
-            <pre className="font-mono text-xs text-[#2563eb] bg-black/60 p-4 border border-[#1f2228] overflow-x-auto">
+            <pre className="font-mono text-xs text-[#ff8a3c] bg-black/60 p-4 border border-[#1f2228] overflow-x-auto mb-6">
               {`{
   "scanId": "8bfa2e9a-76d1-4f81-a901-d8a4cf8a4128",
   "status": "queued",
@@ -66,7 +66,7 @@ export default function ApiInfoPage() {
           {/* Endpoint 2 */}
           <div className="border border-[#1f2228] p-6 bg-[#0f1113]/15">
             <div className="flex flex-wrap items-center gap-3 mb-4">
-              <span className="font-mono text-[10px] tracking-[1px] font-bold px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-[#2563eb]">GET</span>
+              <span className="font-mono text-[10px] tracking-[1px] font-bold px-2 py-0.5 rounded bg-[#ff6308]/10 border border-[#ff6308]/20 text-[#ff6308]">GET</span>
               <code className="font-mono text-xs text-white">/api/v1/audit/results/:scanId</code>
             </div>
             <p className="text-[#7d8187] text-sm mb-6 leading-relaxed">
@@ -74,7 +74,7 @@ export default function ApiInfoPage() {
             </p>
 
             <h4 className="font-mono text-[9px] text-[#474747] uppercase tracking-wider mb-2">Response Snapshot</h4>
-            <pre className="font-mono text-xs text-[#2563eb] bg-black/60 p-4 border border-[#1f2228] overflow-x-auto">
+            <pre className="font-mono text-xs text-[#ff8a3c] bg-black/60 p-4 border border-[#1f2228] overflow-x-auto">
               {`{
   "scanId": "8bfa2e9a-76d1-4f81-a901-d8a4cf8a4128",
   "overallScore": 88,

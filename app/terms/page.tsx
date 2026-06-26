@@ -9,7 +9,7 @@ export default function TermsPage() {
       <div className="max-w-[750px] mx-auto px-4 sm:px-8 py-20 sm:py-32">
         {/* Badge */}
         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
           <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
             Legal / Compliance
           </span>
@@ -29,7 +29,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h3 className="text-white text-base font-semibold mb-2">2. Usage Limits & Subscription Plans</h3>
+            <h3 className="text-white text-base font-semibold mb-2">2. Usage Limits &amp; Subscription Plans</h3>
             <p>
               Free accounts are limited to top-level site diagnostics and 3 issues per category. Pro and Team subscribers receive increased limits based on active plans. Abuse of scanning credits, API keys, or automation systems will lead to account suspension.
             </p>
@@ -45,7 +45,7 @@ export default function TermsPage() {
           <section>
             <h3 className="text-white text-base font-semibold mb-2">4. Disclaimers</h3>
             <p>
-              The scanning services and security audits are provided on an "as-is" and "as-available" basis without warranties of any kind.
+              The scanning services and security audits are provided on an &quot;as-is&quot; and &quot;as-available&quot; basis without warranties of any kind.
             </p>
           </section>
         </div>

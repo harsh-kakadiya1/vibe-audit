@@ -243,17 +243,17 @@ export default function DashboardPage() {
           {/* Tool 2: Competitor Benchmarking */}
           <Link
             href="/compare"
-            className="group relative text-left rounded-none p-6 border border-gray-800 bg-[#0e0f12]/60 hover:border-violet-500/50 hover:bg-gradient-to-br hover:from-black hover:via-[#0b060e]/40 hover:to-black hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300 overflow-hidden"
+            className="group relative text-left rounded-none p-6 border border-gray-800 bg-[#0e0f12]/60 hover:border-[#ff6308]/50 hover:bg-gradient-to-br hover:from-black hover:via-[#0b060e]/40 hover:to-black hover:shadow-xl hover:shadow-[#ff6308]/5 transition-all duration-300 overflow-hidden"
           >
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-violet-500/10 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#ff6308]/10 via-transparent to-transparent pointer-events-none" />
             <div className="relative z-10 flex items-start gap-4">
-              <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 bg-gray-900 text-gray-400 group-hover:text-violet-400 group-hover:bg-violet-500/10 group-hover:scale-105 transition-all duration-300">
+              <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 bg-gray-900 text-gray-400 group-hover:text-[#ff6308] group-hover:bg-[#ff6308]/10 group-hover:scale-105 transition-all duration-300">
                 <Swords className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white group-hover:text-violet-400 transition-colors">Competitor Benchmarking</h3>
-                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-violet-500/15 text-violet-400 border border-violet-500/20">New</span>
+                  <h3 className="text-sm font-bold text-white group-hover:text-[#ff6308] transition-colors">Competitor Benchmarking</h3>
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#ff6308]/15 text-[#ff6308] border border-[#ff6308]/20">New</span>
                 </div>
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">Compare your site's security, SEO, and performance scores against any competitor side by side.</p>
                 <div className="flex gap-2 mt-3">
@@ -262,9 +262,11 @@ export default function DashboardPage() {
                   ))}
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 text-gray-700 group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all duration-300 mt-1 flex-shrink-0" />
+              <ArrowRight className="h-4 w-4 text-gray-700 group-hover:text-[#ff6308] group-hover:translate-x-0.5 transition-all duration-300 mt-1 flex-shrink-0" />
             </div>
           </Link>
+
+
 
           {/* Tool 3: Page-by-Page Insights */}
           <button
@@ -574,7 +576,7 @@ export default function DashboardPage() {
                         </td>
                         <td className="p-4 font-mono text-[10px]">
                           {scan.scan_model === 'thinkdeep' ? (
-                            <span className="text-[#2563eb] font-bold">🧠 ThinkDeep</span>
+                            <span className="text-[#ff6308] font-bold">🧠 ThinkDeep</span>
                           ) : (
                             <span className="text-[#7d8187]">⚡ ThinkFast</span>
                           )}

@@ -31,7 +31,7 @@ export default function NewsPage() {
         {/* Header */}
         <div className="max-w-[650px] mb-16">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
             <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
               VibeAudit News & Updates
             </span>
@@ -49,7 +49,7 @@ export default function NewsPage() {
           {NEWS_ITEMS.map((item, idx) => (
             <div key={idx} className="relative">
               {/* Dot */}
-              <span className="absolute -left-[31px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#2563eb] border-4 border-[#0c0c0b]" />
+              <span className="absolute -left-[31px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#ff6308] border-4 border-[#0c0c0b]" />
 
               <div className="flex items-center gap-3 font-mono text-[9px] tracking-[1px] uppercase text-[#474747] mb-2">
                 <span className="text-white bg-[#141619] border border-[#1f2228] px-2 py-0.5 rounded font-bold">{item.version}</span>

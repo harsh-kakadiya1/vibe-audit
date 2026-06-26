@@ -12,7 +12,7 @@ export default function DocsPage() {
         <aside className="md:w-64 shrink-0 flex flex-col gap-6 border-r border-[#1f2228]/60 pr-8">
           <div className="flex flex-col gap-1.5">
             <span className="font-mono text-[9px] tracking-[1.4px] text-[#474747] uppercase">Overview</span>
-            <Link href="#getting-started" className="text-white text-sm font-medium hover:text-[#2563eb] transition-colors">Getting Started</Link>
+            <Link href="#getting-started" className="text-white text-sm font-medium hover:text-[#ff6308] transition-colors">Getting Started</Link>
             <Link href="#crawler-behavior" className="text-[#7d8187] text-sm hover:text-white transition-colors">Crawler Behavior</Link>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -26,7 +26,7 @@ export default function DocsPage() {
         <article className="flex-1 max-w-[650px] leading-relaxed">
           {/* Badge */}
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
             <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
               VibeAudit Docs
             </span>

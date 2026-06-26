@@ -147,7 +147,7 @@ export default function LandingPage() {
             </div>
 
             {/* Announcement strip relocated to left side below CTAs */}
-            <div className="mt-8 border border-[#ff6308]/30 flex flex-col items-start gap-2.5 p-4 bg-gradient-to-r from-[#ff8038]/12 via-[#ff6308]/4 to-transparent backdrop-blur-md rounded-none w-full max-w-[440px] relative overflow-hidden shadow-lg shadow-[#ff6308]/5">
+            <div className="mt-8 border border-[#ff6308]/30 flex flex-col items-start gap-2.5 p-4 bg-black/10 backdrop-blur-md rounded-none w-full max-w-[440px] relative overflow-hidden shadow-lg shadow-[#ff6308]/5">
               <div className="flex flex-col gap-0.5 text-left">
                 <span className="font-sans text-[13px] text-white tracking-[-0.02em] flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />

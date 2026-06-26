@@ -191,7 +191,7 @@ export default function SettingsPage() {
                     <button
                       onClick={() => handleBillingAction('checkout', process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID)}
                       disabled={!!actionLoading}
-                      className="w-full bg-white text-black hover:bg-white/90 rounded-full py-2.5 text-xs font-normal transition active:scale-95 disabled:opacity-50 mt-auto cursor-pointer flex items-center justify-center"
+                      className="w-full bg-[#ff6308] hover:bg-[#ff6308]/90 text-white rounded-full py-2.5 text-xs font-semibold transition active:scale-95 disabled:opacity-50 mt-auto cursor-pointer flex items-center justify-center shadow-lg shadow-[#ff6308]/20"
                     >
                       {actionLoading === process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID ? (
                         <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -221,7 +221,7 @@ export default function SettingsPage() {
                     <button
                       onClick={() => handleBillingAction('checkout', process.env.NEXT_PUBLIC_STRIPE_TEAM_PRICE_ID)}
                       disabled={!!actionLoading}
-                      className="w-full bg-transparent text-white border border-[#1f2228] hover:border-[#474747] rounded-full py-2.5 text-xs font-normal transition active:scale-95 disabled:opacity-50 mt-auto cursor-pointer flex items-center justify-center"
+                      className="w-full bg-transparent text-white border border-[#1f2228] hover:border-[#ff6308] hover:bg-[#ff6308]/5 rounded-full py-2.5 text-xs font-normal transition active:scale-95 disabled:opacity-50 mt-auto cursor-pointer flex items-center justify-center"
                     >
                       {actionLoading === process.env.NEXT_PUBLIC_STRIPE_TEAM_PRICE_ID ? (
                         <RefreshCw className="h-3.5 w-3.5 animate-spin" />

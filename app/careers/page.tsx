@@ -10,7 +10,7 @@ export default function CareersPage() {
         {/* Header */}
         <div className="max-w-[650px] mb-16">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
             <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
               Join VibeAudit
             </span>

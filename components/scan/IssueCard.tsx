@@ -48,7 +48,7 @@ export default function IssueCard({ issue, isSelected, onSelect }: IssueCardProp
       onClick={onSelect}
       className={`w-full text-left p-4 rounded-2xl border transition-all text-xs outline-none flex items-start justify-between gap-3 ${
         isSelected
-          ? 'bg-[#0c0c0b] border-[#2563eb] shadow-md shadow-[#2563eb]/5'
+          ? 'bg-[#0c0c0b] border-[#ff6308]/60 shadow-md shadow-[#ff6308]/5'
           : 'bg-transparent border-[#1f2228] hover:border-[#474747] hover:bg-white/[0.01]'
       } ${issue.is_gated ? 'opacity-70 hover:opacity-90' : ''}`}
     >

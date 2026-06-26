@@ -54,14 +54,14 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#0c0c0b] px-4 sm:px-6 lg:px-8 py-12 relative overflow-hidden">
       {/* Glow effects */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/5 blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-indigo-500/5 blur-3xl"></div>
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-[#ff6308]/5 blur-3xl animate-pulse"></div>
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-[#ff6308]/5 blur-3xl"></div>
 
-      <div className="max-w-md w-full rounded-3xl p-8 shadow-2xl relative z-10 border border-[#1f2228] bg-black/45 backdrop-blur-md">
+      <div className="max-w-md w-full rounded-3xl p-8 shadow-2xl relative z-10 border border-[#1f2228] hover:border-[#ff6308]/30 bg-black/45 backdrop-blur-md transition-all duration-300">
         <div className="flex flex-col items-center mb-8">
           <Logo className="mb-4" size={48} iconOnly />
-          <h2 className="font-sans font-normal text-white text-luminous tracking-tight text-2xl" style={{ letterSpacing: '-0.02em' }}>Welcome back</h2>
-          <p className="text-gray-400 text-xs mt-1">Audit your codebases and secure your AI builds.</p>
+          <h2 className="font-sans font-normal text-white text-luminous tracking-tight text-xl md:text-2xl" style={{ letterSpacing: '-0.02em' }}>Welcome back</h2>
+          <p className="text-gray-400 text-xs mt-1 font-sans">Audit your codebases and secure your AI builds.</p>
         </div>
 
         {error && (
@@ -75,7 +75,7 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full border border-[#474747] hover:border-white bg-[#141619] hover:bg-transparent text-white rounded-full py-3 text-xs font-medium flex items-center justify-center gap-2.5 transition active:scale-95 disabled:opacity-50"
+            className="w-full border border-[#474747] hover:border-[#ff6308] hover:bg-[#ff6308]/5 text-white rounded-full py-3 text-xs font-medium flex items-center justify-center gap-2.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -95,7 +95,7 @@ export default function LoginPage() {
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase pl-1">Email address</label>
-              <div className="relative flex items-center bg-black/30 border border-[#1f2228] rounded-[24px] px-3.5 focus-within:border-white">
+              <div className="relative flex items-center bg-black/30 border border-[#1f2228] rounded-[24px] px-3.5 focus-within:border-[#ff6308]/60 transition-colors">
                 <Mail className="h-4 w-4 text-gray-500 mr-2.5" />
                 <input
                   type="email"
@@ -112,7 +112,7 @@ export default function LoginPage() {
               <div className="flex justify-between items-center px-1">
                 <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">Password</label>
               </div>
-              <div className="relative flex items-center bg-black/30 border border-[#1f2228] rounded-[24px] px-3.5 focus-within:border-white">
+              <div className="relative flex items-center bg-black/30 border border-[#1f2228] rounded-[24px] px-3.5 focus-within:border-[#ff6308]/60 transition-colors">
                 <Lock className="h-4 w-4 text-gray-500 mr-2.5" />
                 <input
                   type="password"
@@ -128,16 +128,16 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-white hover:bg-white/90 text-black rounded-full py-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-50 mt-2 cursor-pointer"
+              className="w-full bg-[#ff6308] hover:bg-[#ff6308]/90 text-white rounded-full py-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-50 mt-2 cursor-pointer shadow-lg shadow-[#ff6308]/20"
             >
               {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : 'Sign In'}
             </button>
           </form>
         </div>
 
-        <div className="text-center mt-6 text-xs text-gray-500">
+        <div className="text-center mt-6 text-xs text-gray-500 font-sans">
           Don't have an account?{' '}
-          <Link href="/signup" className="text-primary hover:underline font-semibold">
+          <Link href="/signup" className="text-[#ff6308] hover:underline font-semibold">
             Create an account
           </Link>
         </div>

@@ -36,13 +36,13 @@ export default async function DashboardLayout({
       {/* Premium Background Grid & Ambient Cyberpunk Glows - Wrapped to protect sticky positioning */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <div className="absolute inset-0 bg-grid opacity-60" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(37,99,235,0.07),transparent_50%)]" />
-        <div className="absolute top-[20%] left-[-15%] w-[600px] h-[600px] bg-gradient-to-tr from-primary/5 via-violet-500/3 to-transparent rounded-full filter blur-[120px] opacity-70 animate-grid-pulse" />
-        <div className="absolute bottom-[10%] right-[-15%] w-[700px] h-[700px] bg-gradient-to-bl from-horizon-amber/5 via-rose-500/2 to-transparent rounded-full filter blur-[145px] opacity-60" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,99,8,0.07),transparent_50%)]" />
+        <div className="absolute top-[20%] left-[-15%] w-[600px] h-[600px] bg-gradient-to-tr from-primary/5 via-[#ff6308]/2 to-transparent rounded-full filter blur-[120px] opacity-70 animate-grid-pulse" />
+        <div className="absolute bottom-[10%] right-[-15%] w-[700px] h-[700px] bg-gradient-to-bl from-[#ff6308]/5 via-[#ff8038]/2 to-transparent rounded-full filter blur-[145px] opacity-60" />
       </div>
 
       {/* Dashboard Top Navbar */}
-      <header className="border-b border-gray-850 bg-black/45 backdrop-blur-md sticky top-0 z-50">
+      <header className="border-b border-[#1f2228]/80 bg-black/45 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/dashboard">

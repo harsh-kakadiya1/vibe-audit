@@ -34,7 +34,7 @@ export default function ShopPage() {
         {/* Header */}
         <div className="max-w-[650px] mb-16">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
             <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
               VibeAudit Gear
             </span>
@@ -52,7 +52,7 @@ export default function ShopPage() {
           {MERCH.map((item) => (
             <div
               key={item.id}
-              className="border border-[#1f2228] bg-[#0c0c0b] p-6 hover:border-white transition-colors duration-300 flex flex-col justify-between group"
+              className="border border-[#1f2228] bg-[#0c0c0b] p-6 hover:border-[#ff6308]/50 transition-colors duration-300 flex flex-col justify-between group"
             >
               <div>
                 <div className="flex items-center justify-between font-mono text-[9px] text-[#474747] uppercase mb-4">

@@ -198,12 +198,12 @@ export default function ComparePage() {
           <ArrowLeft className="h-3 w-3" /> Back to Dashboard
         </Link>
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
-            <Swords className="h-5 w-5 text-violet-400" />
+          <div className="h-11 w-11 rounded-xl bg-[#ff6308]/10 border border-[#ff6308]/20 flex items-center justify-center shrink-0">
+            <Swords className="h-5 w-5 text-[#ff6308]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-500 animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
               <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">VibeAudit Benchmarks</span>
             </div>
             <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl md:text-2xl mt-1" style={{ letterSpacing: '-0.02em' }}>
@@ -218,7 +218,7 @@ export default function ComparePage() {
 
       {/* Input Panel */}
       <div className="relative rounded-3xl overflow-hidden border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 md:p-8 shadow-2xl flex flex-col gap-5">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-violet-500/5 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#ff6308]/5 via-transparent to-transparent pointer-events-none" />
         <div className="relative z-10 grid sm:grid-cols-2 gap-5">
           <div className="flex flex-col gap-2">
             <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase flex items-center gap-1.5">
@@ -234,7 +234,7 @@ export default function ComparePage() {
           </div>
           <div className="flex flex-col gap-2">
             <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase flex items-center gap-1.5">
-              <Swords className="h-3.5 w-3.5 text-violet-400" /> Competitor Website
+              <Swords className="h-3.5 w-3.5 text-[#ff6308]" /> Competitor Website
             </label>
             <input
               type="text"
@@ -288,11 +288,11 @@ export default function ComparePage() {
               { data: result.competitor, label: 'Competitor' },
             ].map(({ data, label }) => (
               <div key={label} className="relative rounded-3xl border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 overflow-hidden">
-                <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] ${label === 'Your Site' ? 'from-primary/5' : 'from-violet-500/5'} via-transparent to-transparent pointer-events-none`} />
+                <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] ${label === 'Your Site' ? 'from-primary/5' : 'from-[#ff6308]/5'} via-transparent to-transparent pointer-events-none`} />
                 
                 <div className="relative z-10 flex items-center justify-between mb-4">
                   <div>
-                    <p className={`font-mono text-[10px] tracking-[1.4px] uppercase ${label === 'Your Site' ? 'text-primary' : 'text-violet-400'}`}>{label}</p>
+                    <p className={`font-mono text-[10px] tracking-[1.4px] uppercase ${label === 'Your Site' ? 'text-primary' : 'text-[#ff6308]'}`}>{label}</p>
                     <p className="text-xs text-[#7d8187] truncate max-w-[220px] font-sans mt-0.5">{data.url}</p>
                   </div>
                   <span className="font-mono text-[10px] tracking-[1.2px] uppercase text-[#7d8187] bg-[#0c0c0b] border border-[#1f2228] rounded-full px-2.5 py-0.5">
@@ -351,7 +351,7 @@ export default function ComparePage() {
           <div className="glass-panel rounded-3xl border border-[#1f2228] bg-black/45 backdrop-blur-md overflow-hidden p-6 flex flex-col gap-4">
             <div>
               <h3 className="text-sm font-sans font-normal text-white flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-violet-400" /> Score Breakdown
+                <TrendingUp className="h-4 w-4 text-[#ff6308]" /> Score Breakdown
               </h3>
               <p className="text-xs text-[#7d8187] font-sans mt-0.5">Category-by-category performance difference.</p>
             </div>
@@ -361,7 +361,7 @@ export default function ComparePage() {
                   <tr className="border-b border-[#1f2228]">
                     <th className="pb-3 text-left font-mono text-[10px] text-gray-500 uppercase tracking-wider">Category</th>
                     <th className="pb-3 text-center font-mono text-[10px] text-primary uppercase tracking-wider">Your Site</th>
-                    <th className="pb-3 text-center font-mono text-[10px] text-violet-400 uppercase tracking-wider">Competitor</th>
+                    <th className="pb-3 text-center font-mono text-[10px] text-[#ff6308] uppercase tracking-wider">Competitor</th>
                     <th className="pb-3 text-center font-mono text-[10px] text-gray-500 uppercase tracking-wider">Difference</th>
                   </tr>
                 </thead>
@@ -464,8 +464,8 @@ export default function ComparePage() {
                   className="group relative rounded-2xl border border-[#1f2228] bg-[#0e0f12]/60 hover:bg-[#12141a]/95 hover:border-gray-700/80 transition-all duration-300 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
                 >
                   <div className="flex-1 min-w-0 flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
-                      <Swords className="h-4.5 w-4.5 text-violet-400" />
+                    <div className="h-9 w-9 rounded-xl bg-[#ff6308]/10 border border-[#ff6308]/20 flex items-center justify-center shrink-0">
+                      <Swords className="h-4.5 w-4.5 text-[#ff6308]" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -522,7 +522,7 @@ export default function ComparePage() {
                       >
                         <AlertTriangle className="h-3.5 w-3.5" />
                       </button>
-                      <ChevronRight className="h-4 w-4 text-gray-550 group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all duration-300" />
+                      <ChevronRight className="h-4 w-4 text-gray-550 group-hover:text-[#ff6308] group-hover:translate-x-0.5 transition-all duration-300" />
                     </div>
                   </div>
                 </div>

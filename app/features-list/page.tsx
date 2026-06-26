@@ -43,7 +43,7 @@ export default function FeaturesListPage() {
         {/* Header */}
         <div className="max-w-[650px] mb-16">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
             <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
               VibeAudit Engines
             </span>
@@ -61,7 +61,7 @@ export default function FeaturesListPage() {
           {MODULES.map((mod, idx) => (
             <div
               key={idx}
-              className="border border-[#1f2228] bg-[#0c0c0b] p-6 hover:border-white transition-colors duration-300 flex flex-col sm:flex-row justify-between sm:items-center gap-4"
+              className="border border-[#1f2228] bg-[#0c0c0b] p-6 hover:border-[#ff6308]/40 transition-colors duration-300 flex flex-col sm:flex-row justify-between sm:items-center gap-4"
             >
               <div>
                 <div className="flex items-center gap-3 font-mono text-[9px] tracking-[1px] uppercase text-[#474747] mb-2">

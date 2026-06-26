@@ -10,13 +10,13 @@ export default function ModelsPage() {
         {/* Header */}
         <div className="max-w-[650px] mb-16">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
             <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
               VibeAudit Core Engines
             </span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-sans tracking-[-0.03em] font-normal text-white mb-6">
-            Audit Models & Engines
+            Audit Models &amp; Engines
           </h1>
           <p className="text-[#7d8187] text-base leading-relaxed tracking-[-0.01em]">
             Compare the diagnostic intelligence models available for auditing your deployments. Select the right speed, scope, and depth for your integration.
@@ -26,11 +26,11 @@ export default function ModelsPage() {
         {/* Models Grid */}
         <div className="grid md:grid-cols-2 gap-8 mb-16">
           {/* ThinkFast 1.0 */}
-          <div className="border border-[#1f2228] bg-[#0c0c0b] p-8 flex flex-col justify-between hover:border-white transition-all duration-300">
+          <div className="border border-[#1f2228] bg-[#0c0c0b] p-8 flex flex-col justify-between hover:border-[#ff6308]/40 transition-all duration-300">
             <div>
               <div className="flex items-center justify-between mb-6">
                 <span className="font-mono text-[10px] tracking-[1.5px] text-[#7d8187] uppercase">⚡ ThinkFast 1.0</span>
-                <span className="font-mono text-[9px] text-[#2563eb] border border-[#2563eb]/30 bg-[#2563eb]/10 px-2.5 py-0.5 rounded-full">ACTIVE</span>
+                <span className="font-mono text-[9px] text-[#ff6308] border border-[#ff6308]/30 bg-[#ff6308]/10 px-2.5 py-0.5 rounded-full">ACTIVE</span>
               </div>
               <h3 className="text-white text-xl font-sans font-semibold mb-4">Fast Scans</h3>
               <p className="text-[#7d8187] text-sm leading-relaxed mb-6">
@@ -41,13 +41,13 @@ export default function ModelsPage() {
                 <li className="flex justify-between"><span>Audit Duration:</span> <span className="text-white">~5 seconds</span></li>
                 <li className="flex justify-between"><span>Page Limit:</span> <span className="text-white">5 pages max</span></li>
                 <li className="flex justify-between"><span>GEO Diagnostics:</span> <span className="text-red-500/70">Excluded</span></li>
-                <li className="flex justify-between"><span>Prompting Style:</span> <span className="text-white">Short & Direct</span></li>
+                <li className="flex justify-between"><span>Prompting Style:</span> <span className="text-white">Short &amp; Direct</span></li>
               </ul>
             </div>
           </div>
 
           {/* ThinkDeep 1.0 */}
-          <div className="border border-[#1f2228] bg-[#0c0c0b] p-8 flex flex-col justify-between hover:border-[#2563eb] transition-all duration-300">
+          <div className="border border-[#ff6308]/30 bg-gradient-to-br from-[#ff6308]/5 to-[#0c0c0b] p-8 flex flex-col justify-between hover:border-[#ff6308]/60 hover:shadow-lg hover:shadow-[#ff6308]/10 transition-all duration-300">
             <div>
               <div className="flex items-center justify-between mb-6">
                 <span className="font-mono text-[10px] tracking-[1.5px] text-[#7d8187] uppercase">🧠 ThinkDeep 1.0</span>

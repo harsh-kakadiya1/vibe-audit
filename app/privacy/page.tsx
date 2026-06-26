@@ -9,7 +9,7 @@ export default function PrivacyPage() {
       <div className="max-w-[750px] mx-auto px-4 sm:px-8 py-20 sm:py-32">
         {/* Badge */}
         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
           <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
             Legal / Compliance
           </span>
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h3 className="text-white text-base font-semibold mb-2">2. Scan Audits & Data Retention</h3>
+            <h3 className="text-white text-base font-semibold mb-2">2. Scan Audits &amp; Data Retention</h3>
             <p>
               Scanned route manifests, compliance status responses, and exposed credential details are securely retained in our Neon PostgreSQL cluster to facilitate continuous tracking in your dashboard. We do not persist raw page HTML content after a scan completes.
             </p>

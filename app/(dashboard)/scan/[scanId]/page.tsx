@@ -230,7 +230,7 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
               {scan?.scan_model && (
                 <span className={`text-[9px] font-mono tracking-wider px-2 py-0.5 rounded-full border ${
                   scan.scan_model === 'thinkdeep'
-                    ? 'bg-[#2563eb]/10 text-[#2563eb] border-[#2563eb]/20'
+                    ? 'bg-[#ff6308]/10 text-[#ff6308] border-[#ff6308]/20'
                     : 'bg-gray-800 text-[#7d8187] border-gray-700'
                 }`}>
                   {scan.scan_model === 'thinkdeep' ? '🧠 ThinkDeep 1.0' : '⚡ ThinkFast 1.0'}

@@ -19,7 +19,7 @@ export default function SupportPage() {
       <div className="max-w-[700px] mx-auto px-4 sm:px-8 py-20 sm:py-32">
         {/* Badge */}
         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
           <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
             Customer Support Vector
           </span>
@@ -48,7 +48,7 @@ export default function SupportPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="developer@vibe.app"
-                className="w-full bg-[#0c0c0b] border border-[#1f2228] rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-[#2563eb] transition-all"
+                className="w-full bg-[#0c0c0b] border border-[#1f2228] rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-[#ff6308]/60 transition-all"
               />
             </div>
 
@@ -61,13 +61,13 @@ export default function SupportPage() {
                 value={msg}
                 onChange={(e) => setMsg(e.target.value)}
                 placeholder="Include URL of the scan or the checkout transaction ID..."
-                className="w-full bg-[#0c0c0b] border border-[#1f2228] rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-[#2563eb] transition-all resize-none"
+                className="w-full bg-[#0c0c0b] border border-[#1f2228] rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-[#ff6308]/60 transition-all resize-none"
               />
             </div>
 
             <button
               type="submit"
-              className="border border-[#474747] hover:border-white bg-transparent text-white font-mono text-[11px] tracking-[1.5px] uppercase py-3 rounded-full transition-all cursor-pointer"
+              className="border border-[#ff6308]/40 hover:border-[#ff6308] hover:bg-[#ff6308]/10 bg-transparent text-white font-mono text-[11px] tracking-[1.5px] uppercase py-3 rounded-full transition-all cursor-pointer"
             >
               Dispatch Ticket ↗
             </button>

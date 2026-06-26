@@ -219,7 +219,7 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
                 onClick={() => setSelectedPageUrl(page.url)}
                 className={`w-full text-left p-4 rounded-2xl border transition-all text-xs outline-none flex items-center justify-between gap-3 ${
                   isActive
-                    ? 'bg-[#0c0c0b] border-[#2563eb] shadow-md shadow-[#2563eb]/5 bg-[#2563eb]/5'
+                    ? 'bg-[#0c0c0b] border-[#ff6308]/60 shadow-md shadow-[#ff6308]/5 bg-[#ff6308]/5'
                     : 'bg-transparent border-[#1f2228] hover:border-[#474747] hover:bg-white/[0.01]'
                 }`}
               >

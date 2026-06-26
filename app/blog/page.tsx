@@ -59,7 +59,7 @@ export default function BlogPage() {
         {/* Header */}
         <div className="max-w-[650px] mb-16">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#1f2228] bg-[#141619] px-3.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
             <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
               VibeAudit Intel Log
             </span>
@@ -85,7 +85,7 @@ export default function BlogPage() {
                   <span>{post.tag}</span>
                   <span>{post.readTime}</span>
                 </div>
-                <h3 className="text-white text-lg font-sans tracking-[-0.01em] font-medium leading-snug group-hover:text-[#2563eb] transition-colors duration-200 mb-4">
+                <h3 className="text-white text-lg font-sans tracking-[-0.01em] font-medium leading-snug group-hover:text-[#ff6308] transition-colors duration-200 mb-4">
                   {post.title}
                 </h3>
                 <p className="text-[#7d8187] text-sm leading-relaxed mb-6">
