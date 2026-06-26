@@ -1,165 +1,197 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { createClient } from '../../../lib/supabase/client';
-import { Mail, Lock, RefreshCw } from 'lucide-react';
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
+import { Mail, Lock, RefreshCw, AlertCircle } from 'lucide-react';
 import Logo from '../../../components/brand/Logo';
 
-export default function SignupPage() {
-  const router = useRouter();
-  const supabase = createClient();
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 
+function SignupForm() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
+
+  const handleGoogleSignup = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      setGoogleLoading(true);
+      setError('');
+      try {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: tokenResponse.access_token }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to register with Google');
+        }
+
+        router.push('/dashboard');
+        router.refresh();
+      } catch (err: any) {
+        setError(err?.message || 'Google sign-up failed. Please try again.');
+        setGoogleLoading(false);
+      }
+    },
+    onError: () => {
+      setError('Google sign-up was cancelled or failed. Please try again.');
+      setGoogleLoading(false);
+    },
+    flow: 'implicit',
+  });
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    setSuccess(false);
 
-    const { data, error: signupErr } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
 
-    if (signupErr) {
-      setError(signupErr.message);
-      setLoading(false);
-      return;
-    }
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Registration failed.');
+      }
 
-    if (data.user) {
-      setSuccess(true);
-      setLoading(false);
-      // Wait a moment and redirect to login
-      setTimeout(() => {
-        router.push('/login');
-      }, 3000);
-    }
-  };
-
-  const handleGoogleSignup = async () => {
-    setLoading(true);
-    setError('');
-    const { error: googleErr } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    if (googleErr) {
-      setError(googleErr.message);
+      router.push('/dashboard');
+      router.refresh();
+    } catch (err: any) {
+      setError(err.message || 'Failed to create account.');
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0c0c0b] px-4 sm:px-6 lg:px-8 py-12 relative overflow-hidden">
-      {/* Glow effects */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-[#ff6308]/5 blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-[#ff6308]/5 blur-3xl"></div>
+    <div className="min-h-screen flex items-center justify-center bg-[#0c0c0b] px-4 py-12 relative overflow-hidden">
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-[#ff6308]/5 blur-3xl animate-pulse" />
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-[#ff6308]/5 blur-3xl" />
 
       <div className="max-w-md w-full rounded-3xl p-8 shadow-2xl relative z-10 border border-[#1f2228] hover:border-[#ff6308]/30 bg-black/45 backdrop-blur-md transition-all duration-300">
         <div className="flex flex-col items-center mb-8">
           <Logo className="mb-4" size={48} iconOnly />
-          <h2 className="font-sans font-normal text-white text-luminous tracking-tight text-xl md:text-2xl" style={{ letterSpacing: '-0.02em' }}>Create your account</h2>
-          <p className="text-gray-400 text-xs mt-1 font-sans">Start auditing your sites and securing your codebase.</p>
+          <h2 className="font-sans font-normal text-white text-luminous tracking-tight text-xl md:text-2xl" style={{ letterSpacing: '-0.02em' }}>
+            Create your account
+          </h2>
+          <p className="text-gray-400 text-xs mt-1 font-sans text-center">
+            Start auditing your sites and securing your codebase.
+          </p>
         </div>
 
         {error && (
-          <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs p-3 rounded-xl mb-4 font-medium">
+          <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs p-3 rounded-xl mb-4 flex items-start gap-2">
+            <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             {error}
           </div>
         )}
 
-        {success && (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs p-3 rounded-xl mb-4 font-medium">
-            Account created successfully! Check your email to verify your account. Redirecting you to login...
+        <div className="flex flex-col gap-4">
+          {/* Google Sign-up Button */}
+          <button
+            type="button"
+            onClick={() => { setGoogleLoading(true); handleGoogleSignup(); }}
+            disabled={loading || googleLoading}
+            className="w-full border border-[#474747] hover:border-[#ff6308] hover:bg-[#ff6308]/5 text-white rounded-full py-3.5 text-xs font-medium flex items-center justify-center gap-2.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+          >
+            {googleLoading ? (
+              <RefreshCw className="h-4 w-4 animate-spin" />
+            ) : (
+              <>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
+                </svg>
+                Sign Up with Google
+              </>
+            )}
+          </button>
+
+          <div className="relative flex py-1 items-center">
+            <div className="flex-grow border-t border-[#1f2228]" />
+            <span className="flex-shrink mx-4 text-gray-500 font-mono text-[9px] tracking-[1.5px] uppercase">or</span>
+            <div className="flex-grow border-t border-[#1f2228]" />
           </div>
-        )}
 
-        {!success && (
-          <div className="flex flex-col gap-4">
-            <button
-              type="button"
-              onClick={handleGoogleSignup}
-              disabled={loading}
-              className="w-full border border-[#474747] hover:border-[#ff6308] hover:bg-[#ff6308]/5 text-white rounded-full py-3 text-xs font-medium flex items-center justify-center gap-2.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
-            >
-              <svg className="h-4 w-4" viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
-              </svg>
-              Sign Up with Google
-            </button>
-
-            <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-[#1f2228]"></div>
-              <span className="flex-shrink mx-4 text-gray-500 font-mono text-[9px] tracking-[1.5px] uppercase">or</span>
-              <div className="flex-grow border-t border-[#1f2228]"></div>
+          <form onSubmit={handleSignup} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase pl-1">Email address</label>
+              <div className="relative flex items-center bg-black/30 border border-[#1f2228] rounded-[24px] px-3.5 focus-within:border-[#ff6308]/60 transition-colors">
+                <Mail className="h-4 w-4 text-gray-500 mr-2.5" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="developer@example.com"
+                  className="w-full bg-transparent border-0 outline-none text-xs text-white py-3.5 placeholder-gray-600 font-mono"
+                />
+              </div>
             </div>
 
-            <form onSubmit={handleSignup} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase pl-1">Email address</label>
-                <div className="relative flex items-center bg-black/30 border border-[#1f2228] rounded-[24px] px-3.5 focus-within:border-[#ff6308]/60 transition-colors">
-                  <Mail className="h-4 w-4 text-gray-500 mr-2.5" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="developer@example.com"
-                    className="w-full bg-transparent border-0 outline-none text-xs text-white py-3.5 placeholder-gray-600 font-mono"
-                  />
-                </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase pl-1">Password</label>
+              <div className="relative flex items-center bg-black/30 border border-[#1f2228] rounded-[24px] px-3.5 focus-within:border-[#ff6308]/60 transition-colors">
+                <Lock className="h-4 w-4 text-gray-500 mr-2.5" />
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full bg-transparent border-0 outline-none text-xs text-white py-3.5 placeholder-gray-600 font-mono"
+                />
               </div>
+            </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase pl-1">Password</label>
-                <div className="relative flex items-center bg-black/30 border border-[#1f2228] rounded-[24px] px-3.5 focus-within:border-[#ff6308]/60 transition-colors">
-                  <Lock className="h-4 w-4 text-gray-500 mr-2.5" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full bg-transparent border-0 outline-none text-xs text-white py-3.5 placeholder-gray-600 font-mono"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#ff6308] hover:bg-[#ff6308]/90 text-white rounded-full py-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-50 mt-2 cursor-pointer shadow-lg shadow-[#ff6308]/20"
-              >
-                {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : 'Get Started'}
-              </button>
-            </form>
-          </div>
-        )}
+            <button
+              type="submit"
+              disabled={loading || googleLoading}
+              className="w-full bg-[#ff6308] hover:bg-[#ff6308]/90 text-white rounded-full py-3.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-50 mt-2 cursor-pointer shadow-lg shadow-[#ff6308]/20"
+            >
+              {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : 'Get Started'}
+            </button>
+          </form>
+        </div>
 
         <div className="text-center mt-6 text-xs text-gray-500 font-sans">
           Already have an account?{' '}
-          <Link href="/login" className="text-[#ff6308] hover:underline font-semibold">
+          <a href="/login" className="text-[#ff6308] hover:underline font-semibold">
             Sign In
-          </Link>
+          </a>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  if (!GOOGLE_CLIENT_ID) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#0c0c0b]">
+        <div className="text-rose-400 text-sm font-mono p-6 border border-rose-500/20 rounded-xl max-w-md text-center">
+          <AlertCircle className="h-6 w-6 mx-auto mb-2 animate-pulse" />
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID is not set in your .env file.
+          <br /><br />
+          Add it to enable Google OAuth.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+      <SignupForm />
+    </GoogleOAuthProvider>
   );
 }

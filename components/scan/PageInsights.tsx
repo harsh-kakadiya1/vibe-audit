@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Issue, Scan } from '../../types';
-import { Globe, AlertTriangle, ShieldAlert, Cpu, Eye, Lock, Zap, Search, HelpCircle, CheckCircle2, Sparkles, Copy, Check } from 'lucide-react';
+import { Globe, AlertTriangle, ShieldAlert, Cpu, Eye, Lock, Zap, Search, HelpCircle, CheckCircle2, Sparkles, Copy, Check, TrendingUp } from 'lucide-react';
 
 interface PageInsightsProps {
   issues: Issue[];
@@ -115,6 +115,10 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
         return <Lock className="h-3.5 w-3.5 text-cyan-400" />;
       case 'accessibility':
         return <Eye className="h-3.5 w-3.5 text-purple-400" />;
+      case 'content':
+        return <Sparkles className="h-3.5 w-3.5 text-[#ff6308]" />;
+      case 'conversion':
+        return <TrendingUp className="h-3.5 w-3.5 text-amber-400" />;
       default:
         return <HelpCircle className="h-3.5 w-3.5 text-gray-400" />;
     }

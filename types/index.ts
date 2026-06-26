@@ -1,6 +1,6 @@
 export type PlanType = 'free' | 'pro' | 'team';
 export type ScanStatus = 'queued' | 'running' | 'complete' | 'failed';
-export type IssueCategory = 'security' | 'seo' | 'performance' | 'gdpr' | 'accessibility' | 'geo';
+export type IssueCategory = 'security' | 'seo' | 'performance' | 'gdpr' | 'accessibility' | 'geo' | 'content' | 'conversion' | 'code-smells' | 'mobile' | 'visual-regression' | 'dependency' | 'deployment' | 'ux-audit';
 export type IssueSeverity = 'critical' | 'high' | 'medium' | 'low';
 export type ToolHint = 'cursor' | 'bolt' | 'windsurf' | 'any';
 export type SiteFramework = 'nextjs' | 'vite' | 'remix' | 'unknown';
@@ -70,6 +70,8 @@ export interface CrawlPageData {
   status: number;
   headers: Record<string, string>;
   loadTimeMs: number;
+  text?: string;  // Plain text extraction of page content
+  scripts?: string[];  // JS code snippets for secret scanning
 }
 
 export interface CrawlData {
@@ -85,6 +87,8 @@ export interface CrawlData {
     transferSize: number; // bytes
   }[];
   framework: SiteFramework;
+  robotsTxt?: string;          // Content of /robots.txt
+  llmsTxtContent?: string;     // Content of /llms.txt
 }
 
 export interface IssueDraft {

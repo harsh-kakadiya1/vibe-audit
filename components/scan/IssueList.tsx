@@ -90,6 +90,14 @@ export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan
               <option value="performance" className="bg-[#0c0c0b] text-white">Performance</option>
               <option value="gdpr" className="bg-[#0c0c0b] text-white">GDPR</option>
               <option value="accessibility" className="bg-[#0c0c0b] text-white">Accessibility</option>
+              <option value="content" className="bg-[#0c0c0b] text-white">Content Hallucinations</option>
+              <option value="conversion" className="bg-[#0c0c0b] text-white">Conversion</option>
+              <option value="code-smells" className="bg-[#0c0c0b] text-white">Code Smells</option>
+              <option value="mobile" className="bg-[#0c0c0b] text-white">Mobile</option>
+              <option value="visual-regression" className="bg-[#0c0c0b] text-white">Visual Regression</option>
+              <option value="dependency" className="bg-[#0c0c0b] text-white">Dependency</option>
+              <option value="deployment" className="bg-[#0c0c0b] text-white">Deployment</option>
+              <option value="ux-audit" className="bg-[#0c0c0b] text-white">UX Audit</option>
             </select>
           </div>
 

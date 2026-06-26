@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '../../../../../lib/supabase/server';
+import { getCurrentUser } from '../../../../../lib/auth';
 import { sql } from '../../../../../lib/db/neon';
 
 export async function GET(
@@ -8,12 +8,8 @@ export async function GET(
 ) {
   try {
     const { scanId } = await params;
-    const supabase = await createClient();
+    const user = await getCurrentUser();
 
-    // Get current user (if any)
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
 
     // Get scan
     const scans = await sql`

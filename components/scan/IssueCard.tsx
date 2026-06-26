@@ -1,6 +1,6 @@
 import React from 'react';
 import { Issue, IssueCategory, IssueSeverity } from '../../types';
-import { ShieldCheck, AlertTriangle, Code, Shield, Search, Zap, Lock, Eye, Cpu, HelpCircle } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, Code, Shield, Search, Zap, Lock, Eye, Cpu, HelpCircle, Sparkles, TrendingUp, Code2, Smartphone, Diff, Package, Rocket } from 'lucide-react';
 
 interface IssueCardProps {
   issue: Issue;
@@ -38,6 +38,22 @@ export default function IssueCard({ issue, isSelected, onSelect }: IssueCardProp
         return <Lock className="h-4 w-4 text-cyan-400" />;
       case 'accessibility':
         return <Eye className="h-4 w-4 text-purple-400" />;
+      case 'content':
+        return <Sparkles className="h-4 w-4 text-[#ff6308]" />;
+      case 'conversion':
+        return <TrendingUp className="h-4 w-4 text-amber-400" />;
+      case 'code-smells':
+        return <Code2 className="h-4 w-4 text-lime-400" />;
+      case 'mobile':
+        return <Smartphone className="h-4 w-4 text-cyan-400" />;
+      case 'visual-regression':
+        return <Diff className="h-4 w-4 text-indigo-400" />;
+      case 'dependency':
+        return <Package className="h-4 w-4 text-yellow-400" />;
+      case 'deployment':
+        return <Rocket className="h-4 w-4 text-rose-300" />;
+      case 'ux-audit':
+        return <Eye className="h-4 w-4 text-pink-400" />;
       default:
         return <HelpCircle className="h-4 w-4 text-gray-400" />;
     }

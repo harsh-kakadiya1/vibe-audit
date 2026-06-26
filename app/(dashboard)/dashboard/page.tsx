@@ -1,17 +1,16 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { createClient } from '../../../lib/supabase/client';
 import UrlInput from '../../../components/dashboard/UrlInput';
+import AuthScanInput, { AuthScanOptions } from '../../../components/dashboard/AuthScanInput';
 import SiteCard from '../../../components/dashboard/SiteCard';
 import { Site, Scan } from '../../../types';
-import { ShieldCheck, Plus, RefreshCw, Layers, BarChart3, ArrowRight, Swords, History, Cpu } from 'lucide-react';
+import { ShieldCheck, Plus, RefreshCw, Layers, BarChart3, ArrowRight, Swords, History, Cpu, BookOpen, Lock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useNotification } from '../../../components/layout/NotificationContext';
 
 export default function DashboardPage() {
-  const supabase = createClient();
   const router = useRouter();
   const { showAlert } = useNotification();
 
@@ -26,45 +25,61 @@ export default function DashboardPage() {
   const [showAllHistory, setShowAllHistory] = useState(false);
 
   async function loadSites() {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    try {
+      const res = await fetch('/api/sites');
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
+      
+      const sitesData = await res.json();
 
-    const res = await fetch('/api/sites');
-    const sitesData = await res.json();
+      if (Array.isArray(sitesData)) {
+        const formattedSites = sitesData.map((site: any) => {
+          const sortedScans = (site.scans || []).sort(
+            (a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          );
+          return { ...site, scans: sortedScans };
+        });
 
-    if (Array.isArray(sitesData)) {
-      const formattedSites = sitesData.map((site: any) => {
-        const sortedScans = (site.scans || []).sort(
-          (a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        );
-        return { ...site, scans: sortedScans };
-      });
+        // Sort sites by their latest scan timestamp so the most recently scanned site is first
+        const sortedSites = formattedSites.sort((a: any, b: any) => {
+          const aTime = a.scans && a.scans[0] ? new Date(a.scans[0].created_at).getTime() : 0;
+          const bTime = b.scans && b.scans[0] ? new Date(b.scans[0].created_at).getTime() : 0;
+          return bTime - aTime;
+        });
 
-      // Sort sites by their latest scan timestamp so the most recently scanned site is first
-      const sortedSites = formattedSites.sort((a: any, b: any) => {
-        const aTime = a.scans && a.scans[0] ? new Date(a.scans[0].created_at).getTime() : 0;
-        const bTime = b.scans && b.scans[0] ? new Date(b.scans[0].created_at).getTime() : 0;
-        return bTime - aTime;
-      });
-
-      setSites(sortedSites);
-    } else {
+        setSites(sortedSites);
+      } else {
+        setSites([]);
+      }
+    } catch (err) {
+      console.error('Error fetching sites:', err);
       setSites([]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   useEffect(() => {
     loadSites();
   }, []);
 
-  const handleStartScan = async (url: string) => {
+  const handleStartScan = async (url: string, auth?: AuthScanOptions) => {
+
     setAuditLoading(true);
     try {
       const res = await fetch('/api/scan/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, scanModel: selectedModel }),
+        body: JSON.stringify({
+          url,
+          scanModel: selectedModel,
+          // Auth credentials — in-memory only, not stored server-side
+          loginUrl: auth?.loginUrl || null,
+          loginEmail: auth?.loginEmail || null,
+          loginPassword: auth?.loginPassword || null,
+        }),
       });
 
       const data = await res.json();
@@ -178,14 +193,14 @@ export default function DashboardPage() {
         
         <div>
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e] animate-pulse" />
-            <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">VibeAudit Command Center</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
+            <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">Production Readiness Platform</span>
           </div>
           <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl md:text-2xl mt-1.5" style={{ letterSpacing: '-0.02em' }}>
-            Continuous Web Audits & AI Fixes
+            Audit. Fix. Ship Production-Ready.
           </h1>
           <p className="text-gray-400 text-xs mt-1 max-w-xl font-sans">
-            Crawl security, SEO, latency, GDPR, accessibility, and Generative Engine Optimization (GEO) scores on any codebase.
+            Security, SEO, Performance, Accessibility, UX, Conversion — plus authenticated dashboard crawling to audit every route your users actually see.
           </p>
         </div>
 
@@ -299,6 +314,32 @@ export default function DashboardPage() {
             </div>
           </button>
 
+          {/* Tool 4: Prompt Library */}
+          <Link
+            href="/prompts"
+            className="group relative text-left rounded-none p-6 border border-gray-800 bg-[#0e0f12]/60 hover:border-emerald-500/50 hover:bg-gradient-to-br hover:from-black hover:via-[#060f09]/40 hover:to-black hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300 overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-500/8 via-transparent to-transparent pointer-events-none" />
+            <div className="relative z-10 flex items-start gap-4">
+              <div className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 bg-gray-900 text-gray-400 group-hover:text-emerald-400 group-hover:bg-emerald-500/10 group-hover:scale-105 transition-all duration-300">
+                <BookOpen className="h-5 w-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">Prompt Library</h3>
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">14 Prompts</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">Production-fix prompts for Security, SEO, Performance, A11y &amp; Conversion. Copy into any AI tool.</p>
+                <div className="flex gap-2 mt-3">
+                  {['Security', 'SEO', 'Performance', 'A11y'].map(tag => (
+                    <span key={tag} className="text-[9px] font-mono text-gray-400 bg-gray-900/60 border border-gray-800/80 rounded px-1.5 py-0.5">{tag}</span>
+                  ))}
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-gray-700 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all duration-300 mt-1 flex-shrink-0" />
+            </div>
+          </Link>
+
         </div>
       </div>
 
@@ -309,7 +350,7 @@ export default function DashboardPage() {
             <ShieldCheck className="h-6 w-6 text-primary" />
             <div>
               <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl" style={{ letterSpacing: '-0.02em' }}>Secure Auditor</h1>
-              <p className="text-gray-400 text-xs">Audit any project endpoint for exposed credentials, SEO gaps, or latency.</p>
+              <p className="text-gray-400 text-xs">Audit any site for security, SEO, performance &mdash; plus dashboard &amp; protected routes with authenticated crawling.</p>
             </div>
           </div>
 
@@ -331,7 +372,7 @@ export default function DashboardPage() {
                 </p>
               </div>
               
-              <UrlInput onSubmit={handleStartScan} loading={auditLoading} />
+              <AuthScanInput onSubmit={handleStartScan} loading={auditLoading} />
               
               {/* Model Selector */}
               <div className="flex flex-wrap items-center gap-4 mt-2 border-t border-gray-800/40 pt-4">

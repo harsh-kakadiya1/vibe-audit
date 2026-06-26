@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '../../../../lib/supabase/server';
+import { getCurrentUser } from '../../../../lib/auth';
 import { runScanJobDirect } from '../../../../lib/scanner/workerService';
 import { getProfileById, findOrCreateSite, createScan, updateProfileScanLimits, updateProfileCredits } from '../../../../lib/db/service';
 
@@ -8,7 +8,7 @@ export const maxDuration = 300; // Extend max Vercel function duration to 5 min
 
 export async function POST(req: NextRequest) {
   try {
-    const { url, siteId, scanModel } = await req.json();
+    const { url, siteId, scanModel, loginUrl, loginEmail, loginPassword } = await req.json();
 
     if (!url) {
       return NextResponse.json({ error: 'URL is required' }, { status: 400 });
@@ -23,15 +23,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid URL format' }, { status: 400 });
     }
 
-    const supabase = await createClient();
-
     // Get current authenticated user (if any)
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getCurrentUser();
 
     let userId = user?.id || null;
     let plan = 'free';
+
 
     // For anonymous users, check cookie-based limit
     if (!userId) {
@@ -97,7 +94,11 @@ export async function POST(req: NextRequest) {
       scanId: newScanId, 
       url: targetUrl, 
       userId: userId || 'anonymous', 
-      scanModel: scanModel || 'thinkfast' 
+      scanModel: scanModel || 'thinkfast',
+      // Auth credentials — passed in-memory only, never persisted
+      loginUrl: loginUrl || null,
+      loginEmail: loginEmail || null,
+      loginPassword: loginPassword || null,
     };
 
     // Use next/server `after()` to run the scan AFTER the response is sent.

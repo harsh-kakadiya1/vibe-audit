@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '../../../../../lib/supabase/server';
+import { getCurrentUser } from '../../../../../lib/auth';
 import { getScanResults, getProfileById } from '../../../../../lib/db/service';
 
 export async function GET(
@@ -8,12 +8,8 @@ export async function GET(
 ) {
   try {
     const { scanId } = await params;
-    const supabase = await createClient();
+    const user = await getCurrentUser();
 
-    // Get current user
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
 
     // Fetch scan and issues using Neon service
     const results = await getScanResults(scanId);

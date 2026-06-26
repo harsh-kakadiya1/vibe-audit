@@ -62,10 +62,19 @@ export const sql = databaseUrl
         try {
           const { cookies } = require('next/headers');
           const cookieStore = await cookies();
-          const mockSession = cookieStore.get('vibe-audit-mock-session');
-          if (mockSession?.value) {
-            mockEmail = mockSession.value;
-            mockUserId = getMockUuidForEmail(mockEmail);
+          const session = cookieStore.get('vibe_audit_session');
+          if (session?.value) {
+            const parts = session.value.split('|');
+            if (parts.length === 4) {
+              mockEmail = parts[0];
+              mockUserId = parts[1];
+            }
+          } else {
+            const mockSession = cookieStore.get('vibe-audit-mock-session');
+            if (mockSession?.value) {
+              mockEmail = mockSession.value;
+              mockUserId = getMockUuidForEmail(mockEmail);
+            }
           }
         } catch {
           // Fallback if cookies are unavailable (e.g., during build-time page rendering)

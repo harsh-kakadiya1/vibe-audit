@@ -1,40 +1,46 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { createClient } from '../../../lib/supabase/client';
 import { Shield, Sparkles, CreditCard, User, LogOut, Check, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useNotification } from '../../../components/layout/NotificationContext';
 
 export default function SettingsPage() {
-  const supabase = createClient();
   const router = useRouter();
   const { showAlert } = useNotification();
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [profile, setProfile] = useState<any>(null);
-  const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
     async function loadData() {
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
-
-      if (user) {
+      try {
         const res = await fetch('/api/profile');
-        const data = await res.json();
-        setProfile(data);
+        if (res.ok) {
+          const data = await res.json();
+          setProfile(data);
+        } else {
+          router.push('/login');
+        }
+      } catch (err) {
+        console.error('Failed to load profile:', err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
     loadData();
   }, []);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    router.push('/login');
-    router.refresh();
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      router.push('/login');
+      router.refresh();
+    } catch (err) {
+      console.error('Logout failed:', err);
+    }
   };
+
 
   const handleBillingAction = async (action: 'portal' | 'checkout', priceId?: string) => {
     setActionLoading(priceId || action);
@@ -102,7 +108,7 @@ export default function SettingsPage() {
               </div>
               <div className="min-w-0">
                 <span className="font-mono text-[9px] uppercase tracking-wider text-[#7d8187] block">Logged in as</span>
-                <span className="text-xs font-sans font-normal text-white truncate block mt-0.5">{user?.email}</span>
+                <span className="text-xs font-sans font-normal text-white truncate block mt-0.5">{profile?.email}</span>
               </div>
             </div>
 

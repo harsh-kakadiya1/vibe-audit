@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '../../../lib/supabase/server';
+import { getCurrentUser } from '../../../lib/auth';
 import { createCheckoutSession, createPortalSession } from '../../../lib/stripe';
 import { getProfileById } from '../../../lib/db/service';
 
@@ -7,16 +7,12 @@ export async function POST(req: NextRequest) {
   try {
     const { priceId, action } = await req.json();
 
-    const supabase = await createClient();
-
-    // Get current user
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getCurrentUser();
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
 
     // Fetch profile using Neon SQL client
     const profile = await getProfileById(user.id);

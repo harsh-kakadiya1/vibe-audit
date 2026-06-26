@@ -92,9 +92,9 @@ export default function LandingPage() {
           <div className="lg:col-span-5 flex flex-col items-start text-left lg:-translate-y-4">
             {/* Eyebrow badge */}
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#1f2228]/80 bg-black/45 px-3 py-1">
-              <span className="text-[#ff6308] font-bold text-xs">✓</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
               <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
-                1,482 sites audited today
+                Production Readiness Audit · For AI-Built Websites
               </span>
             </div>
 
@@ -120,14 +120,14 @@ export default function LandingPage() {
                   letterSpacing: '-0.02em',
                 }}
               >
-                Vibe audit your compliance. <br/>
-                <span className="text-[#ff6308]">Keep vibe coding.</span>
+                Ship AI-generated websites <br/>
+                <span className="text-[#ff6308]">production-ready.</span>
               </h2>
             </div>
 
             {/* Description */}
             <p className="font-sans text-[13.5px] leading-relaxed text-[#7d8187] max-w-[420px] mb-5">
-              We audit your vibe-coded sites, detect leaks, and supply LLM fix prompts. Let freelancers vibe code features, while VibeAudit handles security.
+              Lovable, Bolt, v0, and Cursor build your site. VibeAudit makes it production-ready — auditing security, SEO, performance, accessibility, and dashboard pages behind login.
             </p>
 
             {/* CTA Buttons */}
@@ -146,22 +146,22 @@ export default function LandingPage() {
               </a>
             </div>
 
-            {/* Announcement strip relocated to left side below CTAs */}
+            {/* Announcement strip — authenticated crawling */}
             <div className="mt-8 border border-[#ff6308]/30 flex flex-col items-start gap-2.5 p-4 bg-black/10 backdrop-blur-md rounded-none w-full max-w-[440px] relative overflow-hidden shadow-lg shadow-[#ff6308]/5">
               <div className="flex flex-col gap-0.5 text-left">
                 <span className="font-sans text-[13px] text-white tracking-[-0.02em] flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
-                  Announcing VibeAudit ThinkFast 1.0
+                  New: Authenticated Dashboard Crawling
                 </span>
                 <span className="font-sans text-[11.5px] text-[#7d8187] leading-relaxed">
-                  Our fastest and most capable auditing agent yet, designed specifically for rapid AI development cycles.
+                  Audit pages behind login — dashboard, settings, billing, admin — not just your public pages.
                 </span>
               </div>
               <Link
-                href="/models"
-                className="rounded-full border border-[#474747] hover:border-white text-white font-sans text-[11px] px-3.5 py-1 transition-colors whitespace-nowrap text-center"
+                href="/signup"
+                className="rounded-full border border-[#ff6308]/50 hover:border-[#ff6308] hover:bg-[#ff6308]/10 text-white font-sans text-[11px] px-3.5 py-1 transition-colors whitespace-nowrap"
               >
-                Read release notes ↗
+                Try it free ↗
               </Link>
             </div>
           </div>
@@ -181,21 +181,44 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
 
           <div className="mb-16">
-            <span className="font-mono text-[11px] tracking-[1.6px] text-[#ff6308]/85 uppercase">[ Features ]</span>
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#ff6308]/85 uppercase">[ Audit Coverage ]</span>
             <h2
               className="mt-4 font-sans font-normal text-white"
               style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
             >
-              Everything vibe-coded apps miss
+              Every layer. Public pages<br/><span className="text-[#ff6308]">and your dashboard.</span>
             </h2>
+            <p className="mt-4 font-sans text-[14px] text-[#7d8187] max-w-[600px] leading-relaxed">
+              Normal scanners stop at your homepage. VibeAudit logs into your app and audits every protected route — the same pages your real users see.
+            </p>
+          </div>
+
+          {/* Authenticated crawling callout */}
+          <div className="mb-10 border border-[#ff6308]/20 bg-gradient-to-r from-[#ff6308]/8 to-transparent p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="font-mono text-[10px] tracking-[1.4px] text-[#ff6308] uppercase font-bold">★ Core Differentiator</span>
+              </div>
+              <h3 className="text-white font-sans text-lg tracking-[-0.02em] mb-1">Authenticated Dashboard Crawling</h3>
+              <p className="text-[#7d8187] text-sm leading-relaxed">
+                Provide your login credentials. VibeAudit's Playwright engine logs in, then crawls your <strong className="text-white">Dashboard → Projects → Settings → Billing → Admin</strong> — every route your users actually hit.
+              </p>
+            </div>
+            <div className="shrink-0 font-mono text-[10px] text-[#7d8187] bg-[#0c0c0b] border border-[#1f2228] p-3 rounded-xl text-left min-w-[170px]">
+              <div className="text-[#ff6308] mb-1">Public scan covers:</div>
+              <div>/ Home, /About, /Pricing</div>
+              <div className="text-[#ff6308] mt-2 mb-1">Auth scan also covers:</div>
+              <div>/dashboard, /settings</div>
+              <div>/billing, /admin, /api</div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#1f2228]/80 border border-[#1f2228]/80 bg-[#0e0f12]/15">
             {[
               {
-                tag: '01 — SECURITY',
+                tag: '01 — SECURITY++',
                 title: 'Vulnerabilities',
-                desc: 'Exposed API keys, unauthenticated routes, CORS overrides, rate limiting gaps, and missing cookie flags.',
+                desc: 'Exposed API keys, hardcoded secrets, unauth routes, JWT in localStorage, CORS overrides, rate-limiting gaps, and missing cookie flags.',
                 cta: 'Scan now',
                 svg: (
                   <svg viewBox="0 0 240 120" fill="none" className="w-full h-[100px] opacity-40">
@@ -206,9 +229,9 @@ export default function LandingPage() {
                 ),
               },
               {
-                tag: '02 — DISCOVERY',
-                title: 'SEO & Indexing',
-                desc: 'Title tag lengths, meta descriptions, alt text, sitemaps, robots.txt exclusions, and canonical URLs.',
+                tag: '02 — SEO & GEO',
+                title: 'AI Search Readiness',
+                desc: 'Social preview cards, JSON-LD schema, llms.txt, robots.txt, Open Graph tags, and structured data for ChatGPT/Gemini citations.',
                 cta: 'Run audit',
                 svg: (
                   <svg viewBox="0 0 240 120" fill="none" className="w-full h-[100px] opacity-40">
@@ -223,10 +246,10 @@ export default function LandingPage() {
                 ),
               },
               {
-                tag: '03 — PERFORMANCE',
-                title: 'Web Vitals',
-                desc: 'Render-blocking scripts, uncompressed images, oversized JS bundles, and live LCP measurements.',
-                cta: 'Learn more',
+                tag: '03 — PRODUCTION HEALTH',
+                title: 'Health Score',
+                desc: 'Project health score across Security, SEO, Performance, Accessibility, UX, Conversion — with a fix-priority roadmap to reach 100.',
+                cta: 'See sample',
                 svg: (
                   <svg viewBox="0 0 240 120" fill="none" className="w-full h-[100px] opacity-40">
                     <rect x="60" y="15" width="120" height="75" stroke="#ffffff" strokeWidth="1" />
