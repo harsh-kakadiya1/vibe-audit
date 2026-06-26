@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Swords, BookOpen, CheckCircle2, Settings,
-  User, ChevronLeft, ChevronRight, ShieldCheck, BarChart3,
-  Globe, Zap, LogOut, Menu, X, Search, Sparkles, Users, Lock, Eye, 
+  User, ChevronLeft, ChevronRight, BarChart3,
+  Zap, LogOut, Menu, X, Sparkles, Users, Lock, Eye, 
   Code2, Layers, Smartphone, Diff, Package, Rocket, ChevronDown, ChevronUp, TrendingUp
 } from 'lucide-react';
 import Logo from '../brand/Logo';
@@ -28,9 +28,6 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 const AUDIT_TOOLS = [
-  { id: 'security-plus', label: 'Security++', icon: ShieldCheck, href: '/audits/security-plus' },
-  { id: 'seo-plus', label: 'SEO++', icon: Search, href: '/audits/seo-plus' },
-  { id: 'geo', label: 'GEO (AI Search)', icon: Globe, href: '/audits/geo' },
   { id: 'health-score', label: 'Health Score', icon: TrendingUp, href: '/audits/health-score' },
   { id: 'hallucination', label: 'Hallucinations', icon: Sparkles, href: '/audits/hallucination' },
   { id: 'conversion', label: 'Conversion', icon: Users, href: '/audits/conversion' },
