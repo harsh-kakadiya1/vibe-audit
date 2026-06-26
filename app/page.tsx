@@ -174,11 +174,14 @@ export default function LandingPage() {
       </section>
 
       {/* ─── Features ───────────────────────────────── */}
-      <section id="features" className="border-t border-[#1f2228] py-24 sm:py-32">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
+      <section id="features" className="border-t border-[#1f2228] py-24 sm:py-32 relative overflow-hidden bg-[#0c0c0b]">
+        {/* Ambient background glow */}
+        <div className="absolute top-[10%] left-[-15%] w-[500px] h-[500px] bg-gradient-to-br from-[#ff6308]/5 to-transparent rounded-full filter blur-[120px] pointer-events-none" />
+
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
 
           <div className="mb-16">
-            <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Features ]</span>
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#ff6308]/85 uppercase">[ Features ]</span>
             <h2
               className="mt-4 font-sans font-normal text-white"
               style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
@@ -187,7 +190,7 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#1f2228] border border-[#1f2228]">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#1f2228]/80 border border-[#1f2228]/80 bg-[#0e0f12]/15">
             {[
               {
                 tag: '01 — SECURITY',
@@ -214,8 +217,8 @@ export default function LandingPage() {
                     <circle cx="34" cy="26" r="2" fill="#ffffff" />
                     <circle cx="44" cy="26" r="2" fill="#ffffff" />
                     <circle cx="54" cy="26" r="2" fill="#ffffff" />
-                    <path d="M 34 58 L 48 68 L 34 78" stroke="#474747" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
-                    <line x1="58" y1="78" x2="85" y2="78" stroke="#474747" strokeWidth="1.5" />
+                    <path d="M 34 58 L 48 68 L 34 78" stroke="#ff6308" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+                    <line x1="58" y1="78" x2="85" y2="78" stroke="#1f2228" strokeWidth="1.5" />
                   </svg>
                 ),
               },
@@ -227,16 +230,16 @@ export default function LandingPage() {
                 svg: (
                   <svg viewBox="0 0 240 120" fill="none" className="w-full h-[100px] opacity-40">
                     <rect x="60" y="15" width="120" height="75" stroke="#ffffff" strokeWidth="1" />
-                    <rect x="75" y="28" width="120" height="75" stroke="#474747" strokeWidth="0.8" />
+                    <rect x="75" y="28" width="120" height="75" stroke="#ff6308" strokeWidth="0.8" opacity="0.6" />
                     <rect x="90" y="41" width="120" height="75" stroke="#1f2228" strokeWidth="0.8" />
-                    <line x1="108" y1="65" x2="178" y2="65" stroke="#474747" strokeWidth="0.8" strokeDasharray="3 3" />
-                    <line x1="108" y1="75" x2="165" y2="75" stroke="#474747" strokeWidth="0.8" strokeDasharray="3 3" />
+                    <line x1="108" y1="65" x2="178" y2="65" stroke="#1f2228" strokeWidth="0.8" strokeDasharray="3 3" />
+                    <line x1="108" y1="75" x2="165" y2="75" stroke="#1f2228" strokeWidth="0.8" strokeDasharray="3 3" />
                   </svg>
                 ),
               },
             ].map(({ tag, title, desc, cta, svg }) => (
-              <div key={title} className="p-7 sm:p-9 flex flex-col gap-6">
-                <span className="font-mono text-[10px] tracking-[1.4px] text-[#474747] uppercase">{tag}</span>
+              <div key={title} className="p-7 sm:p-9 flex flex-col gap-6 bg-[#0e0f12]/30 hover:bg-[#121316]/70 border border-transparent hover:border-[#ff6308]/30 hover:shadow-2xl hover:shadow-[#ff6308]/5 transition-all duration-300 rounded-none">
+                <span className="font-mono text-[10px] tracking-[1.4px] text-[#ff6308]/85 uppercase font-medium">{tag}</span>
                 <div className="flex flex-col gap-3">
                   <h3
                     className="font-sans font-normal text-white"
@@ -246,12 +249,12 @@ export default function LandingPage() {
                   </h3>
                   <p className="font-sans text-[14px] leading-relaxed tracking-[-0.01em] text-[#7d8187]">{desc}</p>
                 </div>
-                <div className="border border-[#1f2228] bg-[#141619]/40 flex items-center justify-center p-4 h-[110px]">
+                <div className="border border-[#1f2228]/60 bg-black/30 flex items-center justify-center p-4 h-[110px]">
                   {svg}
                 </div>
                 <Link
                   href="#scan"
-                  className="self-start rounded-full border border-[#474747] hover:border-white text-white font-sans text-[12px] tracking-[-0.02em] px-4 py-1.5 transition-colors"
+                  className="self-start rounded-full border border-[#1f2228] hover:border-[#ff6308] hover:bg-[#ff6308]/5 text-white font-sans text-[12px] tracking-[-0.02em] px-4 py-1.5 transition-all"
                 >
                   {cta} ↗
                 </Link>
@@ -262,12 +265,15 @@ export default function LandingPage() {
       </section>
 
       {/* ─── Workflow / Copy-prompt ──────────────────── */}
-      <section className="border-t border-[#1f2228] py-24 sm:py-32">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 flex flex-col lg:flex-row items-start gap-16 lg:gap-24">
+      <section className="border-t border-[#1f2228] py-24 sm:py-32 relative overflow-hidden bg-[#0c0c0b]">
+        {/* Ambient background glow */}
+        <div className="absolute right-[-10%] top-[20%] w-[500px] h-[500px] bg-gradient-to-bl from-[#ff6308]/5 to-transparent rounded-full filter blur-[120px] pointer-events-none" />
+
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 flex flex-col lg:flex-row items-start gap-16 lg:gap-24 relative z-10">
 
           {/* Left */}
           <div className="flex-1 flex flex-col gap-6">
-            <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Workflow ]</span>
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#ff6308]/85 uppercase">[ Workflow ]</span>
             <h2
               className="font-sans font-normal text-white"
               style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
@@ -278,9 +284,9 @@ export default function LandingPage() {
               For every issue detected, VibeAudit generates a precise fix prompt specifying the exact changes needed. Paste directly into Cursor, Copilot, or Bolt to repair code instantly.
             </p>
             
-            <div className="border border-primary/20 bg-primary/5 rounded-xl p-4 my-2 max-w-[440px] relative overflow-hidden">
-              <div className="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-primary/10 filter blur-xl pointer-events-none" />
-              <span className="font-mono text-[9px] uppercase tracking-wider text-primary font-bold block mb-1">Exclusive Feature</span>
+            <div className="border border-[#ff6308]/30 bg-[#ff6308]/5 rounded-xl p-4 my-2 max-w-[440px] relative overflow-hidden">
+              <div className="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-[#ff6308]/10 filter blur-xl pointer-events-none" />
+              <span className="font-mono text-[9px] uppercase tracking-wider text-[#ff6308] font-bold block mb-1">Exclusive Feature</span>
               <h4 className="text-white text-xs font-bold mb-1">Merged Multi-Issue Prompting</h4>
               <p className="text-[#7d8187] text-[11px] leading-relaxed">
                 If your app has 40 security, performance, or SEO issues, do not copy-paste them one by one. VibeAudit merges all detected issue fixes into a single comprehensive prompt. Apply all fixes in one single pass. **No other tool gives you this.**
@@ -294,7 +300,7 @@ export default function LandingPage() {
                 'Validated against compile regressions',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3 font-sans text-[14px] tracking-[-0.01em] text-[#7d8187]">
-                  <span className="mt-0.5 shrink-0 text-white">+</span>
+                  <span className="mt-0.5 shrink-0 text-[#ff6308]">+</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -302,14 +308,14 @@ export default function LandingPage() {
           </div>
 
           {/* Right — fix prompt card */}
-          <div className="flex-1 w-full border border-[#1f2228] bg-[#0c0c0b] font-mono">
+          <div className="flex-1 w-full border border-[#1f2228]/85 bg-black/35 backdrop-blur-md font-mono shadow-2xl">
             {/* Tab selector */}
-            <div className="flex border-b border-[#1f2228] bg-black/40">
+            <div className="flex border-b border-[#1f2228]/60 bg-black/45">
               <button
                 onClick={() => setPromptTab('single')}
-                className={`flex-1 py-3 px-4 text-[10px] uppercase tracking-wider text-center border-r border-[#1f2228] transition-all cursor-pointer ${
+                className={`flex-1 py-3 px-4 text-[10px] uppercase tracking-wider text-center border-r border-[#1f2228]/60 transition-all cursor-pointer ${
                   promptTab === 'single'
-                    ? 'bg-black text-white font-bold'
+                    ? 'bg-[#0f1113]/55 text-white font-bold'
                     : 'text-[#474747] hover:text-[#7d8187]'
                 }`}
               >
@@ -319,19 +325,19 @@ export default function LandingPage() {
                 onClick={() => setPromptTab('merged')}
                 className={`flex-1 py-3 px-4 text-[10px] uppercase tracking-wider text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   promptTab === 'merged'
-                    ? 'bg-black text-white font-bold'
+                    ? 'bg-[#0f1113]/55 text-white font-bold'
                     : 'text-[#474747] hover:text-[#7d8187]'
                 }`}
               >
                 Merged All-in-One Prompt
-                <span className="bg-primary/20 text-primary border border-primary/30 px-1 py-0.2 rounded-full text-[8px] font-bold tracking-tight">Exclusive</span>
+                <span className="bg-[#ff6308]/20 text-[#ff6308] border border-[#ff6308]/30 px-1.5 py-0.2 rounded-full text-[8px] font-bold tracking-tight">Exclusive</span>
               </button>
             </div>
 
             {promptTab === 'single' ? (
               <>
                 {/* File path */}
-                <div className="border-b border-[#1f2228] px-5 py-2.5 text-[11px] text-[#474747]">
+                <div className="border-b border-[#1f2228]/60 px-5 py-2.5 text-[11px] text-[#474747]">
                   app/api/auth/route.ts · line 14–22
                 </div>
                 {/* Prompt body */}
@@ -339,7 +345,7 @@ export default function LandingPage() {
                   {`Fix the unauthenticated endpoint issue in app/api/auth/route.ts. The GET handler returns user profile data without session verification. Import createClient and fetch the session first. If no session found, return a 401: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }).`}
                 </div>
                 {/* Footer */}
-                <div className="border-t border-[#1f2228] flex items-center justify-between px-5 py-3">
+                <div className="border-t border-[#1f2228]/60 flex items-center justify-between px-5 py-3 bg-black/10">
                   <span className="text-[10px] tracking-[1.2px] text-[#474747] uppercase">Issue 1 of 7 · Security</span>
                   <button
                     onClick={() => {
@@ -351,7 +357,7 @@ export default function LandingPage() {
                         ctaText: "Done"
                       });
                     }}
-                    className="rounded-full border border-[#474747] hover:border-white text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors cursor-pointer"
+                    className="rounded-full border border-[#1f2228] hover:border-[#ff6308] hover:bg-[#ff6308]/5 text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors cursor-pointer"
                   >
                     Copy ↗
                   </button>
@@ -360,7 +366,7 @@ export default function LandingPage() {
             ) : (
               <>
                 {/* File path */}
-                <div className="border-b border-[#1f2228] px-5 py-2.5 text-[11px] text-primary">
+                <div className="border-b border-[#1f2228]/60 px-5 py-2.5 text-[11px] text-[#ff6308]">
                   7 issues merged across 3 files
                 </div>
                 {/* Prompt body */}
@@ -379,8 +385,8 @@ Add a static fallback Title tag in Metadata to ensure search indexing works.
 Apply all of these changes now.`}
                 </div>
                 {/* Footer */}
-                <div className="border-t border-[#1f2228] flex items-center justify-between px-5 py-3">
-                  <span className="text-[10px] tracking-[1.2px] text-primary uppercase">Merged Prompt · 1-Click Fix</span>
+                <div className="border-t border-[#1f2228]/60 flex items-center justify-between px-5 py-3 bg-black/10">
+                  <span className="text-[10px] tracking-[1.2px] text-[#ff6308] uppercase font-medium">Merged Prompt · 1-Click Fix</span>
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(`Here are the merged fixes. Apply them in one pass:\n\n1. In app/api/auth/route.ts (Security):\nVerify the user session using createClient before returning any profile data.\n\n2. In components/Footer.tsx (SEO):\nAdd missing Alt attribute tags to all social network Link SVGs.\n\n3. In app/layout.tsx (SEO):\nAdd a static fallback Title tag in Metadata to ensure search indexing works.\n\nApply all of these changes now.`);
@@ -391,7 +397,7 @@ Apply all of these changes now.`}
                         ctaText: "Done"
                       });
                     }}
-                    className="rounded-full bg-primary hover:bg-primary-hover text-white text-[11px] tracking-[-0.01em] px-3.5 py-1 transition-colors cursor-pointer"
+                    className="rounded-full bg-[#ff6308] hover:bg-[#ff6308]/90 text-white text-[11px] tracking-[-0.01em] px-3.5 py-1.5 transition-colors cursor-pointer shadow-md shadow-[#ff6308]/20"
                   >
                     Copy Merged Prompt ↗
                   </button>
@@ -402,11 +408,14 @@ Apply all of these changes now.`}
         </div>
       </section>
       {/* ─── Agency & Freelancer Section ──────────────── */}
-      <section className="border-t border-[#1f2228] py-24 sm:py-32 bg-[#0c0c0b]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
+      <section className="border-t border-[#1f2228] py-24 sm:py-32 bg-[#0c0c0b] relative overflow-hidden">
+        {/* Ambient background glow */}
+        <div className="absolute left-[-10%] top-[30%] w-[500px] h-[500px] bg-gradient-to-br from-[#ff6308]/5 to-transparent rounded-full filter blur-[120px] pointer-events-none" />
+
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             <div>
-              <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Focus Groups ]</span>
+              <span className="font-mono text-[11px] tracking-[1.6px] text-[#ff6308]/85 uppercase">[ Focus Groups ]</span>
               <h2
                 className="mt-4 font-sans font-normal text-white mb-6"
                 style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
@@ -420,23 +429,23 @@ Apply all of these changes now.`}
                 VibeAudit acts as your quality-gate. Run our scanner, retrieve the generated fix prompts, paste them right back into your AI builder, and deliver bulletproof, compliant websites to your clients.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 font-mono text-[10px] uppercase">
-                <div className="border border-[#1f2228] p-4 bg-black/20 flex-1">
+                <div className="border border-[#1f2228] hover:border-[#ff6308]/30 p-5 bg-black/25 backdrop-blur-sm transition-all duration-300 flex-1">
                   <div className="text-white font-bold mb-1">Freelancers</div>
                   <div className="text-[#7d8187] text-[9px] leading-relaxed">Protect your clients from leaks and SEO errors with instant audit summaries.</div>
                 </div>
-                <div className="border border-[#1f2228] p-4 bg-black/20 flex-1">
+                <div className="border border-[#1f2228] hover:border-[#ff6308]/30 p-5 bg-black/25 backdrop-blur-sm transition-all duration-300 flex-1">
                   <div className="text-white font-bold mb-1">Agencies</div>
                   <div className="text-[#7d8187] text-[9px] leading-relaxed">Scale production without compromising on accessibility (a11y) or security.</div>
                 </div>
               </div>
             </div>
             
-            <div className="border border-[#1f2228] p-8 bg-[#0c0c0b] flex flex-col gap-6 relative overflow-hidden">
+            <div className="border border-[#ff6308]/40 bg-gradient-to-b from-[#ff6308]/8 via-[#0e0f12]/60 to-black/80 backdrop-blur-md shadow-2xl shadow-[#ff6308]/5 p-8 flex flex-col gap-6 relative overflow-hidden">
               {/* Decorative faint glow */}
-              <div className="absolute -right-20 -bottom-20 w-60 h-60 rounded-full bg-blue-500/5 filter blur-3xl pointer-events-none" />
+              <div className="absolute -right-20 -bottom-20 w-60 h-60 rounded-full bg-[#ff6308]/5 filter blur-3xl pointer-events-none" />
               
-              <div className="flex items-center gap-2 font-mono text-[9px] text-[#474747] uppercase border-b border-[#1f2228] pb-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />
+              <div className="flex items-center gap-2 font-mono text-[9px] text-[#ff6308]/85 uppercase border-b border-[#1f2228] pb-4">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
                 <span>Client Site Growth Protection</span>
               </div>
 
@@ -454,7 +463,7 @@ Apply all of these changes now.`}
                     <h4 className="text-white text-xs font-semibold mb-1">2. Audit with VibeAudit</h4>
                     <p className="text-[#7d8187] text-[11px] leading-relaxed">Locate API key exposures, index permissions, and WCAG accessibility blocks.</p>
                   </div>
-                  <span className="text-[10px] font-mono text-[#2563eb]">SECURE</span>
+                  <span className="text-[10px] font-mono text-[#ff6308]">SECURE</span>
                 </div>
 
                 <div className="flex justify-between items-start gap-4 border-t border-[#1f2228] pt-4">
@@ -471,10 +480,13 @@ Apply all of these changes now.`}
       </section>
 
       {/* ─── Detailed Audit checklist ───────────────── */}
-      <section className="border-t border-[#1f2228] py-24 sm:py-32">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
+      <section className="border-t border-[#1f2228] py-24 sm:py-32 relative overflow-hidden bg-[#0c0c0b]">
+        {/* Ambient background glow */}
+        <div className="absolute left-[-15%] bottom-[-10%] w-[500px] h-[500px] bg-gradient-to-br from-[#ff6308]/5 to-transparent rounded-full filter blur-[120px] pointer-events-none" />
+
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
           <div className="mb-16">
-            <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Capabilities ]</span>
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#ff6308]/85 uppercase">[ Capabilities ]</span>
             <h2
               className="mt-4 font-sans font-normal text-white"
               style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
@@ -486,7 +498,7 @@ Apply all of these changes now.`}
             </p>
           </div>
 
-          <div className="flex flex-col border-t border-[#292524]">
+          <div className="flex flex-col border-t border-[#1f2228]/45">
             {[
               {
                 category: 'SECURITY & SECURE CODING',
@@ -521,7 +533,7 @@ Apply all of these changes now.`}
             ].map(({ category, details, desc }) => (
               <div
                 key={category}
-                className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 py-10 border-b border-[#292524]"
+                className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 py-10 border-b border-[#1f2228]/45 hover:bg-white/[0.01] px-4 -mx-4 transition-colors duration-200"
               >
                 <div className="md:col-span-4 flex flex-col gap-1.5">
                   <span className="font-sans text-[12px] font-medium tracking-[0.05em] text-[#e5e7eb] uppercase">
@@ -531,7 +543,7 @@ Apply all of these changes now.`}
                     {details}
                   </span>
                 </div>
-                <div className="md:col-span-8 font-sans text-[14px] leading-relaxed text-[#a8a29e]">
+                <div className="md:col-span-8 font-sans text-[14px] leading-relaxed text-[#7d8187]">
                   {desc}
                 </div>
               </div>
@@ -541,12 +553,14 @@ Apply all of these changes now.`}
       </section>
 
       {/* ─── Pricing ────────────────────────────────── */}
-      <section id="pricing" className="border-t border-[#1f2228] py-24 sm:py-32">
+      <section id="pricing" className="border-t border-[#1f2228] py-24 sm:py-32 relative overflow-hidden bg-[#0c0c0b]">
+        {/* Ambient background glow */}
+        <div className="absolute right-[-10%] bottom-[-10%] w-[500px] h-[500px] bg-gradient-to-tr from-[#ff6308]/5 to-transparent rounded-full filter blur-[120px] pointer-events-none" />
 
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
 
           <div className="mb-16">
-            <span className="font-mono text-[11px] tracking-[1.6px] text-[#474747] uppercase">[ Pricing ]</span>
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#ff6308]/85 uppercase">[ Pricing ]</span>
             <h2
               className="mt-4 font-sans font-normal text-white"
               style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
@@ -586,19 +600,23 @@ Apply all of these changes now.`}
             ].map(({ label, price, priceSub, sub, features, cta, highlight }) => (
               <div
                 key={label}
-                className={`relative flex flex-col gap-8 p-7 sm:p-9 ${highlight ? 'bg-[#141619]' : 'bg-transparent'}`}
+                className={`relative flex flex-col gap-8 p-7 sm:p-9 transition-all duration-300 ${
+                  highlight
+                    ? 'bg-gradient-to-b from-[#ff6308]/15 via-[#141619]/90 to-[#0e0f12] border border-[#ff6308]/60 shadow-2xl shadow-[#ff6308]/10 z-10'
+                    : 'bg-transparent hover:bg-[#121316]/25 border border-transparent hover:border-[#ff6308]/30 transition-all duration-300'
+                }`}
               >
                 {highlight && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 border border-[#1f2228] bg-[#141619] px-3 py-0.5 font-mono text-[9px] tracking-[1.4px] text-white uppercase whitespace-nowrap">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 border border-[#ff6308]/80 bg-[#141619] px-3 py-0.5 font-mono text-[9px] tracking-[1.4px] text-[#ff6308] uppercase whitespace-nowrap">
                     [ Most Popular ]
                   </div>
                 )}
 
                 <div className="flex flex-col gap-1.5">
-                  <span className="font-mono text-[10px] tracking-[1.4px] text-[#474747] uppercase">{label}</span>
+                  <span className={`font-mono text-[10px] tracking-[1.4px] uppercase ${highlight ? 'text-[#ff6308] font-bold' : 'text-[#7d8187]'}`}>{label}</span>
                   <div className="flex items-baseline gap-1">
                     <span className="font-sans text-[36px] tracking-[-0.04em] text-white">{price}</span>
-                    {priceSub && <span className="font-sans text-[14px] text-[#474747]">{priceSub}</span>}
+                    {priceSub && <span className="font-sans text-[14px] text-[#7d8187]">{priceSub}</span>}
                   </div>
                   <span className="font-sans text-[13px] text-[#7d8187] tracking-[-0.01em]">{sub}</span>
                 </div>
@@ -606,7 +624,7 @@ Apply all of these changes now.`}
                 <ul className="flex flex-col gap-2.5 border-t border-[#1f2228] pt-6">
                   {features.map((f) => (
                     <li key={f} className="flex items-center gap-2.5 font-sans text-[13px] text-[#7d8187]">
-                      <span className="text-white text-[10px]">+</span>
+                      <span className="text-[#ff6308] text-[12px] font-bold font-mono">+</span>
                       {f}
                     </li>
                   ))}
@@ -614,7 +632,11 @@ Apply all of these changes now.`}
 
                 <Link
                   href="/signup"
-                  className={`mt-auto rounded-full border text-white font-sans text-[12px] tracking-[-0.02em] py-2.5 text-center transition-colors ${highlight ? 'border-white hover:opacity-80' : 'border-[#474747] hover:border-white'}`}
+                  className={`mt-auto rounded-full border text-white font-sans text-[12px] tracking-[-0.02em] py-2.5 text-center transition-colors ${
+                    highlight
+                      ? 'bg-[#ff6308] hover:bg-[#ff6308]/90 border-transparent shadow-lg shadow-[#ff6308]/20 font-semibold'
+                      : 'border-[#1f2228] hover:border-[#ff6308] hover:bg-[#ff6308]/5'
+                  }`}
                 >
                   {cta} ↗
                 </Link>
