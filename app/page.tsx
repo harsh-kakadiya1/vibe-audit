@@ -147,7 +147,7 @@ export default function LandingPage() {
             </div>
 
             {/* Announcement strip relocated to left side below CTAs */}
-            <div className="mt-8 border border-[#1f2228]/80 flex flex-col items-start gap-2.5 p-4 bg-[#0c0c0b]/85 backdrop-blur-md rounded-none w-full max-w-[440px]">
+            <div className="mt-8 border border-[#ff6308]/30 flex flex-col items-start gap-2.5 p-4 bg-gradient-to-r from-[#ff8038]/12 via-[#ff6308]/4 to-transparent backdrop-blur-md rounded-none w-full max-w-[440px] relative overflow-hidden shadow-lg shadow-[#ff6308]/5">
               <div className="flex flex-col gap-0.5 text-left">
                 <span className="font-sans text-[13px] text-white tracking-[-0.02em] flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
@@ -284,8 +284,8 @@ export default function LandingPage() {
               For every issue detected, VibeAudit generates a precise fix prompt specifying the exact changes needed. Paste directly into Cursor, Copilot, or Bolt to repair code instantly.
             </p>
             
-            <div className="border border-[#ff6308]/30 bg-[#ff6308]/5 rounded-xl p-4 my-2 max-w-[440px] relative overflow-hidden">
-              <div className="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-[#ff6308]/10 filter blur-xl pointer-events-none" />
+            <div className="border border-[#ff6308]/40 bg-gradient-to-br from-[#ff8038]/18 via-[#ff6308]/6 to-transparent rounded-xl p-4 my-2 max-w-[440px] relative overflow-hidden shadow-lg shadow-[#ff6308]/5">
+              <div className="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-[#ff8038]/15 filter blur-xl pointer-events-none" />
               <span className="font-mono text-[9px] uppercase tracking-wider text-[#ff6308] font-bold block mb-1">Exclusive Feature</span>
               <h4 className="text-white text-xs font-bold mb-1">Merged Multi-Issue Prompting</h4>
               <p className="text-[#7d8187] text-[11px] leading-relaxed">
@@ -440,9 +440,9 @@ Apply all of these changes now.`}
               </div>
             </div>
             
-            <div className="border border-[#ff6308]/40 bg-gradient-to-b from-[#ff6308]/8 via-[#0e0f12]/60 to-black/80 backdrop-blur-md shadow-2xl shadow-[#ff6308]/5 p-8 flex flex-col gap-6 relative overflow-hidden">
+            <div className="border border-[#ff6308]/50 bg-gradient-to-br from-[#ff8038]/15 via-[#0e0f12]/80 to-black/90 backdrop-blur-md shadow-2xl shadow-[#ff6308]/10 p-8 flex flex-col gap-6 relative overflow-hidden">
               {/* Decorative faint glow */}
-              <div className="absolute -right-20 -bottom-20 w-60 h-60 rounded-full bg-[#ff6308]/5 filter blur-3xl pointer-events-none" />
+              <div className="absolute -right-20 -bottom-20 w-60 h-60 rounded-full bg-[#ff8038]/8 filter blur-3xl pointer-events-none" />
               
               <div className="flex items-center gap-2 font-mono text-[9px] text-[#ff6308]/85 uppercase border-b border-[#1f2228] pb-4">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308]" />
@@ -602,7 +602,7 @@ Apply all of these changes now.`}
                 key={label}
                 className={`relative flex flex-col gap-8 p-7 sm:p-9 transition-all duration-300 ${
                   highlight
-                    ? 'bg-gradient-to-b from-[#ff6308]/15 via-[#141619]/90 to-[#0e0f12] border border-[#ff6308]/60 shadow-2xl shadow-[#ff6308]/10 z-10'
+                    ? 'bg-gradient-to-br from-[#ff8038]/20 via-[#141619]/95 to-[#ff6308]/5 border border-[#ff6308]/70 shadow-2xl shadow-[#ff6308]/15 z-10'
                     : 'bg-transparent hover:bg-[#121316]/25 border border-transparent hover:border-[#ff6308]/30 transition-all duration-300'
                 }`}
               >
