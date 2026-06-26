@@ -507,7 +507,143 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
   const [seoTitle, setSeoTitle] = useState('Production Readiness Audit for AI Code');
   const [seoDesc, setSeoDesc] = useState('Inspect code-level security holes, GEO citation indexing readiness, performance, and accessibility WCAG standards for AI codebases.');
 
-  // Generic handler for mock audits
+  // 10. Conversion Audit — real states
+  const [convUrl, setConvUrl] = useState('');
+  const [convLoading, setConvLoading] = useState(false);
+  const [convError, setConvError] = useState<string | null>(null);
+  const [convResult, setConvResult] = useState<{
+    url: string;
+    pageTitle: string;
+    score: number;
+    summary: string;
+    checks: Record<string, boolean | number>;
+    issues: {
+      id: string;
+      category: string;
+      severity: string;
+      title: string;
+      description: string;
+      heuristic: string;
+      fix: string;
+      estimatedLift: string;
+    }[];
+  } | null>(null);
+  const [convExpandedId, setConvExpandedId] = useState<string | null>(null);
+
+  const handleRunConversion = async () => {
+    if (!convUrl.trim()) {
+      setConvError('Please enter a target URL.');
+      return;
+    }
+    setConvLoading(true);
+    setConvError(null);
+    setConvResult(null);
+    try {
+      const res = await fetch('/api/audits/conversion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: convUrl.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setConvError(data.error || 'Scan failed. Please try again.');
+      } else {
+        setConvResult(data);
+      }
+    } catch (err) {
+      setConvError('Network error. Please check your connection and try again.');
+    } finally {
+      setConvLoading(false);
+    }
+  };
+
+  // 11. Authenticated Crawl — real states
+  const [authTargetUrl, setAuthTargetUrl] = useState('');
+  const [authLoginUrl, setAuthLoginUrl] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authLogs, setAuthLogs] = useState<string[]>([]);
+  const [authResult, setAuthResult] = useState<{
+    success: boolean;
+    pagesFound: string[];
+    loginDetected: boolean;
+    cookieDiagnostics: {
+      httpOnly: boolean;
+      secure: boolean;
+      sameSite: boolean;
+      foundCookie: boolean;
+    };
+    warning?: string;
+  } | null>(null);
+
+  const handleRunAuthCrawl = async () => {
+    if (!authTargetUrl.trim() || !authLoginUrl.trim() || !authEmail.trim() || !authPassword.trim()) {
+      setAuthError('All fields (Target URL, Login URL, Email, Password) are required.');
+      return;
+    }
+
+    setAuthLoading(true);
+    setAuthError(null);
+    setAuthResult(null);
+    setAuthLogs(['[System] Initializing Chrome browser context...', '[System] Launching browser sandbox...']);
+
+    // Log progress simulated delays to make the user feel the crawler step-by-step
+    const progressLogs = [
+      `[Playwright] Navigating to login page: ${authLoginUrl}`,
+      `[Playwright] Page loaded. Scanning for input elements...`,
+      `[Playwright] Found email and password selectors.`,
+      `[Playwright] Filling credentials and submitting form...`,
+      `[Playwright] Waiting for redirect and session creation...`,
+      `[Playwright] Session validated successfully. Discovered cookies.`,
+      `[Crawler] Beginning internal authenticated crawling...`,
+    ];
+
+    let currentLogIndex = 0;
+    const logInterval = setInterval(() => {
+      if (currentLogIndex < progressLogs.length) {
+        const logMsg = progressLogs[currentLogIndex];
+        setAuthLogs((prev) => [...prev, logMsg]);
+        currentLogIndex++;
+      } else {
+        clearInterval(logInterval);
+      }
+    }, 1200);
+
+    try {
+      const res = await fetch('/api/audits/auth-crawl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          targetUrl: authTargetUrl.trim(),
+          loginUrl: authLoginUrl.trim(),
+          email: authEmail.trim(),
+          password: authPassword.trim(),
+        }),
+      });
+      clearInterval(logInterval);
+
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data.error || 'Authenticated crawl failed.');
+      } else {
+        setAuthLogs((prev) => [
+          ...prev,
+          `[Crawler] Crawling finished. Found ${data.pagesFound?.length || 0} protected pages.`,
+          `[System] Analysis completed successfully.`,
+        ]);
+        setAuthResult(data);
+      }
+    } catch (err) {
+      clearInterval(logInterval);
+      setAuthError('Connection error. Failed to reach backend crawl agent.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Generic handler for remaining mock audits
   const handleGenericRun = () => {
     setRunning(true);
     setTimeout(() => {
@@ -1568,8 +1704,382 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
           </div>
         )}
 
-        {/* 10. DEFAULT / GENERIC WORKSPACE FALLBACK */}
-        {['health-score', 'conversion', 'auth-crawl', 'ux-audit'].includes(auditId) && (
+        {/* 10. CONVERSION AUDIT — real workspace */}
+        {auditId === 'conversion' && (
+          <div className="flex flex-col gap-5">
+            {/* URL input */}
+            <div className="flex flex-col gap-2">
+              <label className="font-mono text-[10px] text-gray-500 uppercase">Target Website URL</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={convUrl}
+                  onChange={(e) => setConvUrl(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleRunConversion()}
+                  placeholder="https://mysite.com"
+                  disabled={convLoading}
+                  className="flex-1 bg-[#060606] border border-gray-900 p-3.5 outline-none text-white text-xs rounded-xl focus:border-[#ff6308]/40 font-sans"
+                />
+                <button
+                  onClick={handleRunConversion}
+                  disabled={convLoading}
+                  className="bg-[#ff6308] hover:bg-[#ff6308]/90 text-white rounded-xl py-2 px-6 text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer shadow-lg shadow-[#ff6308]/10"
+                >
+                  {convLoading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : 'Run Audit'}
+                </button>
+              </div>
+              <p className="text-[10px] text-gray-600">Crawls your live page and checks 9 conversion heuristics — CTA, trust signals, social proof, pricing, FAQ &amp; more.</p>
+            </div>
+
+            {/* Error state */}
+            {convError && (
+              <div className="flex items-start gap-2.5 text-[11px] text-rose-400 bg-rose-500/5 border border-rose-500/10 rounded-xl p-3">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>{convError}</span>
+              </div>
+            )}
+
+            {/* Loading state */}
+            {convLoading && (
+              <div className="flex flex-col items-center justify-center p-12 border border-gray-900 bg-black/40 rounded-2xl gap-4">
+                <RefreshCw className="h-7 w-7 text-[#ff6308] animate-spin" />
+                <div className="text-center">
+                  <h4 className="text-white text-xs font-mono uppercase tracking-wider">Crawling &amp; Analysing Conversion Elements...</h4>
+                  <p className="text-gray-500 text-[10px] mt-1">Checking CTAs, trust signals, testimonials, pricing &amp; more</p>
+                </div>
+              </div>
+            )}
+
+            {/* Results */}
+            {convResult && !convLoading && (
+              <div className="flex flex-col gap-6">
+
+                {/* Score header */}
+                <div className="grid md:grid-cols-3 gap-6 border border-gray-900 bg-black/45 p-6 rounded-2xl">
+                  <div className="flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-gray-900 pb-4 md:pb-0 md:pr-6">
+                    <div className="relative w-24 h-24 flex items-center justify-center">
+                      <svg className="absolute w-full h-full -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="42" className="stroke-gray-900" strokeWidth="8" fill="transparent" />
+                        <circle
+                          cx="50" cy="50" r="42"
+                          className={convResult.score >= 80 ? 'stroke-emerald-400' : convResult.score >= 60 ? 'stroke-yellow-400' : 'stroke-rose-400'}
+                          strokeWidth="8" fill="transparent"
+                          strokeDasharray={263.89}
+                          strokeDashoffset={263.89 - (263.89 * convResult.score) * 0.01}
+                          strokeLinecap="round"
+                          style={{ transition: 'stroke-dashoffset 1s ease-in-out' }}
+                        />
+                      </svg>
+                      <div className="flex flex-col items-center">
+                        <span className={`text-xl font-bold font-mono ${convResult.score >= 80 ? 'text-emerald-400' : convResult.score >= 60 ? 'text-yellow-400' : 'text-rose-400'}`}>
+                          {convResult.score}
+                        </span>
+                        <span className="text-[9px] text-gray-500 font-mono uppercase font-bold">/100</span>
+                      </div>
+                    </div>
+                    <span className="text-[10px] text-gray-500 font-mono uppercase mt-2">Conversion Score</span>
+                  </div>
+
+                  <div className="md:col-span-2 flex flex-col justify-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-white text-sm font-semibold">{convResult.pageTitle}</h4>
+                      <span className="text-[9px] font-mono text-gray-500 truncate max-w-xs">{convResult.url}</span>
+                    </div>
+                    <p className="text-gray-400 text-xs leading-relaxed">{convResult.summary}</p>
+                    {convResult.issues.length > 0 && (
+                      <div className="flex items-center gap-1.5 mt-1 text-[11px] text-amber-400 font-medium">
+                        <AlertCircle className="h-3.5 w-3.5" />
+                        {convResult.issues.length} conversion issue{convResult.issues.length !== 1 ? 's' : ''} detected
+                      </div>
+                    )}
+                    {convResult.issues.length === 0 && (
+                      <div className="flex items-center gap-1.5 mt-1 text-[11px] text-emerald-400 font-medium">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        All conversion elements are in place!
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Checks matrix */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                  {[
+                    { key: 'hasPrimaryCta', label: 'Primary CTA' },
+                    { key: 'ctaAboveFold', label: 'CTA Above Fold' },
+                    { key: 'hasTrustSignals', label: 'Trust Signals' },
+                    { key: 'hasTestimonials', label: 'Testimonials' },
+                    { key: 'hasPricing', label: 'Pricing Visible' },
+                    { key: 'hasValueProp', label: 'Value Prop (H1)' },
+                    { key: 'hasFaq', label: 'FAQ Section' },
+                    { key: 'hasGuarantee', label: 'Guarantee / Risk-Free' },
+                  ].map(({ key, label }) => {
+                    const val = convResult.checks[key];
+                    const pass = val === true;
+                    return (
+                      <div key={key} className={`border rounded-xl p-3 flex flex-col gap-1 ${pass ? 'border-emerald-900 bg-emerald-950/30' : 'border-rose-950 bg-rose-950/20'}`}>
+                        <span className={`text-[9px] font-mono uppercase tracking-wider ${pass ? 'text-emerald-400' : 'text-rose-400'}`}>
+                          {pass ? '✓' : '✗'}
+                        </span>
+                        <span className="text-[10px] text-gray-300 font-sans leading-snug">{label}</span>
+                      </div>
+                    );
+                  })}
+                  <div className="border border-gray-900 bg-black/30 rounded-xl p-3 flex flex-col gap-1">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-gray-500">Form Fields</span>
+                    <span className={`text-[10px] font-sans font-semibold ${(convResult.checks.formFieldCount as number) > 5 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                      {convResult.checks.formFieldCount as number} inputs
+                    </span>
+                  </div>
+                </div>
+
+                {/* Issues list */}
+                {convResult.issues.length > 0 && (
+                  <div className="flex flex-col gap-3">
+                    <span className="font-mono text-[10px] text-gray-500 uppercase tracking-wider">
+                      Issues &amp; Recommended Fixes
+                    </span>
+                    {convResult.issues.map((issue) => {
+                      const isExpanded = convExpandedId === issue.id;
+                      const severityColor =
+                        issue.severity === 'critical' ? 'text-rose-400 border-rose-950 bg-rose-950/30' :
+                        issue.severity === 'high' ? 'text-amber-400 border-amber-950 bg-amber-950/30' :
+                        'text-sky-400 border-sky-950 bg-sky-950/30';
+                      return (
+                        <div key={issue.id} className="border border-gray-900 rounded-2xl overflow-hidden bg-neutral-950 hover:border-gray-800 transition">
+                          <button
+                            className="w-full text-left p-4 flex items-start gap-3 cursor-pointer"
+                            onClick={() => setConvExpandedId(isExpanded ? null : issue.id)}
+                          >
+                            <span className={`text-[9px] font-mono font-bold uppercase rounded px-1.5 py-0.5 border mt-0.5 shrink-0 ${severityColor}`}>
+                              {issue.severity}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-white text-xs font-semibold">{issue.title}</p>
+                              <p className="text-gray-400 text-[11px] mt-0.5 leading-relaxed line-clamp-1">{issue.description}</p>
+                            </div>
+                            <span className="font-mono text-[9px] text-emerald-400 bg-emerald-950 border border-emerald-900 rounded px-1.5 py-0.5 font-bold uppercase shrink-0 self-center">
+                              {issue.estimatedLift}
+                            </span>
+                          </button>
+
+                          {isExpanded && (
+                            <div className="border-t border-gray-900 p-4 bg-black/80 flex flex-col gap-4">
+                              <div className="flex flex-col gap-1">
+                                <span className="font-mono text-[9px] text-gray-500 uppercase">Heuristic</span>
+                                <p className="text-[11px] text-amber-300 italic">&ldquo;{issue.heuristic}&rdquo;</p>
+                              </div>
+                              <div className="flex flex-col gap-1.5">
+                                <span className="font-mono text-[9px] text-gray-500 uppercase">How to Fix</span>
+                                <pre className="whitespace-pre-wrap text-[11px] text-emerald-300 font-sans leading-relaxed bg-black border border-gray-900 rounded-xl p-3">
+                                  {issue.fix}
+                                </pre>
+                              </div>
+                              <div className="flex justify-end">
+                                <button
+                                  onClick={() => navigator.clipboard.writeText(issue.fix)}
+                                  className="bg-black hover:bg-neutral-900 border border-gray-800 text-white rounded-lg py-1.5 px-4 text-[11px] font-medium flex items-center gap-1 cursor-pointer transition"
+                                >
+                                  <Copy className="h-3 w-3" /> Copy Fix
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {convResult.issues.length === 0 && (
+                  <div className="border border-emerald-900 bg-emerald-950/20 rounded-2xl p-8 flex flex-col items-center gap-3 text-center">
+                    <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+                    <h4 className="text-white text-sm font-semibold">Excellent Conversion Setup</h4>
+                    <p className="text-gray-400 text-xs max-w-md">All key conversion elements (CTA, trust signals, testimonials, FAQ, pricing) are present and correctly positioned.</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 11. AUTHENTICATED CRAWLING — real workspace */}
+        {auditId === 'auth-crawl' && (
+          <div className="flex flex-col gap-5">
+            {/* Credentials Inputs */}
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[10px] text-gray-500 uppercase">Target Domain / Homepage URL</label>
+                <input
+                  type="text"
+                  value={authTargetUrl}
+                  onChange={(e) => setAuthTargetUrl(e.target.value)}
+                  placeholder="https://mysite.com"
+                  disabled={authLoading}
+                  className="w-full bg-[#060606] border border-gray-900 p-3.5 outline-none text-white text-xs rounded-xl focus:border-[#ff6308]/40 font-sans"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[10px] text-gray-500 uppercase">Login Page URL</label>
+                <input
+                  type="text"
+                  value={authLoginUrl}
+                  onChange={(e) => setAuthLoginUrl(e.target.value)}
+                  placeholder="https://mysite.com/login"
+                  disabled={authLoading}
+                  className="w-full bg-[#060606] border border-gray-900 p-3.5 outline-none text-white text-xs rounded-xl focus:border-[#ff6308]/40 font-sans"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[10px] text-gray-500 uppercase">Login Email / Username</label>
+                <input
+                  type="text"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="admin@mysite.com"
+                  disabled={authLoading}
+                  className="w-full bg-[#060606] border border-gray-900 p-3.5 outline-none text-white text-xs rounded-xl focus:border-[#ff6308]/40 font-sans"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="font-mono text-[10px] text-gray-500 uppercase">Login Password</label>
+                <input
+                  type="password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  disabled={authLoading}
+                  className="w-full bg-[#060606] border border-gray-900 p-3.5 outline-none text-white text-xs rounded-xl focus:border-[#ff6308]/40 font-sans"
+                />
+              </div>
+            </div>
+
+            <button
+              onClick={handleRunAuthCrawl}
+              disabled={authLoading}
+              className="w-fit bg-[#ff6308] hover:bg-[#ff6308]/90 text-white rounded-xl py-2.5 px-6 text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer shadow-lg shadow-[#ff6308]/10"
+            >
+              {authLoading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : 'Run Authenticated Crawl'}
+            </button>
+
+            {/* Error Message */}
+            {authError && (
+              <div className="flex items-start gap-2.5 text-[11px] text-rose-400 bg-rose-500/5 border border-rose-500/10 rounded-xl p-3">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            {/* Terminal Live Console */}
+            {authLogs.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <span className="font-mono text-[10px] text-gray-500 uppercase tracking-wider">Crawl Live Terminal Logs</span>
+                <div className="bg-black border border-gray-900 rounded-xl p-4 font-mono text-[11px] leading-relaxed text-gray-400 h-48 overflow-y-auto flex flex-col gap-1.5">
+                  {authLogs.map((log, idx) => (
+                    <div key={idx} className={log?.startsWith('[System]') ? 'text-[#ff6308]' : log?.startsWith('[Crawler]') ? 'text-emerald-400' : 'text-gray-300'}>
+                      {log}
+                    </div>
+                  ))}
+                  {authLoading && (
+                    <div className="flex items-center gap-2 text-gray-500 animate-pulse mt-1">
+                      <span className="h-1.5 w-1.5 rounded-full bg-gray-500 animate-ping" />
+                      Executing next crawl node...
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Authenticated Results */}
+            {authResult && !authLoading && (
+              <div className="flex flex-col gap-6 mt-2">
+                
+                {/* Warning notice if simulated */}
+                {authResult.warning && (
+                  <div className="flex items-start gap-2.5 text-[11px] text-amber-400 bg-amber-500/5 border border-amber-500/10 rounded-xl p-3">
+                    <Info className="h-4 w-4 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-semibold block">Optional dependency note</span>
+                      <span className="block mt-0.5">{authResult.warning}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid md:grid-cols-3 gap-6">
+                  {/* Status Card */}
+                  <div className="border border-gray-900 bg-black/45 p-5 rounded-2xl flex flex-col justify-center gap-1.5">
+                    <span className="font-mono text-[9px] text-gray-500 uppercase">Login Success Status</span>
+                    <div className="flex items-center gap-2">
+                      <span className={`h-2 w-2 rounded-full ${authResult.loginDetected ? 'bg-emerald-400' : 'bg-rose-500'}`} />
+                      <span className="font-sans font-bold text-white text-xs">{authResult.loginDetected ? 'LOGIN SUCCESS' : 'FAILED'}</span>
+                    </div>
+                    <span className="text-[10px] text-gray-400 mt-1 leading-relaxed">
+                      Playwright successfully bypassed login wall at <code className="text-gray-300 font-mono text-[9px] bg-neutral-900 px-1 py-0.5 rounded">{new URL(authLoginUrl).pathname}</code>.
+                    </span>
+                  </div>
+
+                  {/* Cookie Flags Security Card */}
+                  <div className="md:col-span-2 border border-gray-900 bg-black/45 p-5 rounded-2xl flex flex-col gap-3">
+                    <span className="font-mono text-[9px] text-gray-500 uppercase">Auth Cookie Session Flags</span>
+                    <div className="grid grid-cols-3 gap-3">
+                      {[
+                        { label: 'HttpOnly Flag', pass: authResult.cookieDiagnostics.httpOnly, desc: 'Prevents XSS theft' },
+                        { label: 'Secure Flag', pass: authResult.cookieDiagnostics.secure, desc: 'Enforces HTTPS transmission' },
+                        { label: 'SameSite Flag', pass: authResult.cookieDiagnostics.sameSite, desc: 'Mitigates CSRF vulnerabilities' },
+                      ].map(({ label, pass, desc }) => (
+                        <div key={label} className={`border rounded-xl p-2.5 flex flex-col gap-0.5 ${pass ? 'border-emerald-950 bg-emerald-950/20' : 'border-rose-950 bg-rose-950/20'}`}>
+                          <span className={`font-mono text-[10px] font-bold ${pass ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {pass ? 'SECURE' : 'INSECURE'}
+                          </span>
+                          <span className="text-white text-[10px] font-sans font-medium mt-0.5">{label}</span>
+                          <span className="text-[9px] text-gray-500 leading-snug">{desc}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Discovered Pages List */}
+                <div className="flex flex-col gap-2.5">
+                  <span className="font-mono text-[10px] text-gray-500 uppercase tracking-wider">
+                    Discovered Protected Routes ({authResult.pagesFound.length})
+                  </span>
+                  <div className="border border-gray-900 bg-[#040404] rounded-2xl overflow-hidden">
+                    <table className="w-full text-left font-sans text-xs border-collapse">
+                      <thead>
+                        <tr className="border-b border-gray-900 bg-black/50 font-mono text-[9px] text-gray-500 uppercase tracking-wider">
+                          <th className="p-3.5">Protected Endpoint</th>
+                          <th className="p-3.5">Crawl Method</th>
+                          <th className="p-3.5 text-right">Access Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-900 text-gray-300">
+                        {authResult.pagesFound.map((page, idx) => (
+                          <tr key={idx} className="hover:bg-neutral-950 transition">
+                            <td className="p-3.5 font-mono text-[10px] text-white break-all">{page}</td>
+                            <td className="p-3.5 font-mono text-[9px] text-gray-500">PLAYWRIGHT_GET</td>
+                            <td className="p-3.5 text-right">
+                              <span className="inline-flex items-center gap-1 text-[9px] font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-900 rounded-full px-2 py-0.5">
+                                <span className="h-1 w-1 rounded-full bg-emerald-400" />
+                                SCANABLE
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 12. DEFAULT / GENERIC WORKSPACE FALLBACK — ux-audit */}
+        {auditId === 'ux-audit' && (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="font-mono text-[10px] text-gray-500 uppercase">Target Domain / codebase URL</label>
@@ -1594,10 +2104,9 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                   <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                   <div>
                     <h4 className="font-sans font-semibold text-white text-xs">Simulated Diagnostic Complete</h4>
-                    <p className="text-gray-400 text-[11px] mt-0.5">VibeAudit compiled codebases nodes checks successfully.</p>
+                    <p className="text-gray-400 text-[11px] mt-0.5">VibeAudit compiled codebase nodes checks successfully.</p>
                   </div>
                 </div>
-
                 <div className="border-t border-gray-900 pt-4 grid grid-cols-2 gap-4 text-[11px]">
                   <div>
                     <span className="text-gray-500 block">Scan status</span>

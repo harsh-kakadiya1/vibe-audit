@@ -144,13 +144,22 @@ export async function runAuthenticatedCrawl(config: AuthCrawlConfig): Promise<Au
       await page.keyboard.press('Enter');
     }
 
-    // ── Step 5: Wait for navigation after login ──────────────────────
-    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {
+    // ── Step 5: Wait for URL transition or network idle after login ──
+    console.log('[AuthCrawl] Waiting for URL transition...');
+    await page.waitForURL((url: URL) => {
+      const u = url.toString().toLowerCase();
+      const loginU = loginUrl.toLowerCase();
+      return u !== loginU && !u.includes('/login') && !u.includes('/signin');
+    }, { timeout: 8000 }).catch(() => {
+      console.warn('[AuthCrawl] Page did not redirect URL within 8s');
+    });
+
+    await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {
       console.warn('[AuthCrawl] Network did not become idle after login, continuing anyway');
     });
 
     const postLoginUrl = page.url();
-    const loginDetected = postLoginUrl !== loginUrl && !postLoginUrl.includes('/login') && !postLoginUrl.includes('/signin');
+    const loginDetected = postLoginUrl.toLowerCase() !== loginUrl.toLowerCase() && !postLoginUrl.includes('/login') && !postLoginUrl.includes('/signin');
 
     if (!loginDetected) {
       // Check for error messages on the page
