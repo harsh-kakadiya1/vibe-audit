@@ -14,7 +14,7 @@ The core value proposition: users paste their site URL, the platform scans it fo
 
 ## Tech stack
 
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 14 (App Router) a
 - **Language**: TypeScript throughout
 - **Styling**: Tailwind CSS
 - **Database**: Supabase (PostgreSQL + Auth)
