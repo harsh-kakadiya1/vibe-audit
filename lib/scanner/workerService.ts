@@ -1,4 +1,4 @@
-import { runFullScan } from './index';
+import { runFullScan, runCodebaseScan } from './index';
 import { generateFixPromptsBatch } from '../ai/generatePrompt';
 import { SiteFramework } from '../../types';
 import { updateScanStatus, insertIssues, completeScan, failScan } from '../db/service';
@@ -9,12 +9,14 @@ export async function runScanJobDirect(job: {
   url: string;
   userId: string;
   scanModel?: string;
-  // Auth credentials — in-memory only, never stored
   loginUrl?: string | null;
   loginEmail?: string | null;
   loginPassword?: string | null;
+  mode?: string;
+  zipData?: string | null;
+  zipFileName?: string | null;
 }) {
-  console.log(`Starting scan job ${job.scanId} for URL ${job.url}`);
+  console.log(`Starting scan job ${job.scanId} for URL ${job.url} (mode: ${job.mode || 'website'})`);
 
   // 1. Update scan status to 'running'
   try {
@@ -25,42 +27,60 @@ export async function runScanJobDirect(job: {
   }
 
   try {
-    // 2. If auth credentials provided, run authenticated crawl first
-    let authPages: string[] = [];
-    if (job.loginUrl && job.loginEmail && job.loginPassword) {
-      console.log(`[AuthCrawl] Auth credentials provided — running authenticated crawl for ${job.scanId}`);
-      const authResult = await runAuthenticatedCrawl({
-        targetUrl: job.url,
-        loginUrl: job.loginUrl,
-        loginEmail: job.loginEmail,
-        loginPassword: job.loginPassword,
-        maxPages: job.scanModel === 'thinkfast' ? 10 : 25,
+    let scanResult;
+
+    if (job.mode === 'github' || job.mode === 'zip') {
+      // Perform codebase AST/regex scanner directly
+      const timeoutMs = 90000;
+      const scanPromise = runCodebaseScan({
+        mode: job.mode,
+        url: job.url,
+        zipData: job.zipData,
+        zipFileName: job.zipFileName
       });
 
-      if (authResult.success) {
-        authPages = authResult.pagesFound;
-        console.log(`[AuthCrawl] Found ${authPages.length} authenticated pages`);
-      } else {
-        console.warn(`[AuthCrawl] Failed: ${authResult.errorMessage}`);
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error(`Codebase scan job timed out after ${timeoutMs / 1000} seconds`)), timeoutMs);
+      });
+
+      scanResult = await Promise.race([scanPromise, timeoutPromise]);
+    } else {
+      // 2. If auth credentials provided, run authenticated crawl first
+      let authPages: string[] = [];
+      if (job.loginUrl && job.loginEmail && job.loginPassword) {
+        console.log(`[AuthCrawl] Auth credentials provided — running authenticated crawl for ${job.scanId}`);
+        const authResult = await runAuthenticatedCrawl({
+          targetUrl: job.url,
+          loginUrl: job.loginUrl,
+          loginEmail: job.loginEmail,
+          loginPassword: job.loginPassword,
+          maxPages: job.scanModel === 'thinkfast' ? 10 : 25,
+        });
+
+        if (authResult.success) {
+          authPages = authResult.pagesFound;
+          console.log(`[AuthCrawl] Found ${authPages.length} authenticated pages`);
+        } else {
+          console.warn(`[AuthCrawl] Failed: ${authResult.errorMessage}`);
+        }
+      }
+
+      // 3. Perform the standard crawl and audits
+      const maxPages = job.scanModel === 'thinkfast' ? 5 : 20;
+      const timeoutMs = (job.loginUrl && job.loginEmail) ? 180000 : 90000;
+      const scanPromise = runFullScan(job.url, maxPages, job.scanModel);
+      
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error(`Scan job timed out after ${timeoutMs / 1000} seconds`)), timeoutMs);
+      });
+
+      scanResult = await Promise.race([scanPromise, timeoutPromise]);
+      if (authPages.length > 0) {
+        (scanResult as any).authenticatedPages = authPages;
       }
     }
 
-    // 3. Perform the standard crawl and audits
-    // Set a hard timeout of 90 seconds (180s for authenticated scans)
-    const maxPages = job.scanModel === 'thinkfast' ? 5 : 20;
-    const timeoutMs = (job.loginUrl && job.loginEmail) ? 180000 : 90000;
-    const scanPromise = runFullScan(job.url, maxPages, job.scanModel);
-    
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      setTimeout(() => reject(new Error(`Scan job timed out after ${timeoutMs / 1000} seconds`)), timeoutMs);
-    });
-
-    const scanResult = await Promise.race([scanPromise, timeoutPromise]);
-    // Tag any auth-discovered pages in the result metadata
-    if (authPages.length > 0) {
-      (scanResult as any).authenticatedPages = authPages;
-    }
-    console.log(`Scan completed for ${job.scanId}. Found ${scanResult.issues.length} issues.${authPages.length > 0 ? ` Auth pages: ${authPages.length}` : ''}`);
+    console.log(`Scan completed for ${job.scanId}. Found ${scanResult.issues.length} issues.`);
 
     // 3. Generate AI fix prompts for issues in parallel batches of 5
     const issuesWithPrompts = [];

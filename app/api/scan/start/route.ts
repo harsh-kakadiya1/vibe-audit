@@ -8,19 +8,34 @@ export const maxDuration = 300; // Extend max Vercel function duration to 5 min
 
 export async function POST(req: NextRequest) {
   try {
-    const { url, siteId, scanModel, loginUrl, loginEmail, loginPassword } = await req.json();
+    const { 
+      url, 
+      siteId, 
+      scanModel, 
+      loginUrl, 
+      loginEmail, 
+      loginPassword,
+      mode = 'website',
+      zipData,
+      zipFileName 
+    } = await req.json();
 
-    if (!url) {
-      return NextResponse.json({ error: 'URL is required' }, { status: 400 });
-    }
-
-    // Validate URL format
     let targetUrl: string;
-    try {
-      const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
-      targetUrl = parsed.toString();
-    } catch {
-      return NextResponse.json({ error: 'Invalid URL format' }, { status: 400 });
+
+    if (mode === 'zip') {
+      targetUrl = `zip:${zipFileName || 'project.zip'}`;
+    } else {
+      if (!url) {
+        return NextResponse.json({ error: 'URL is required' }, { status: 400 });
+      }
+
+      // Validate URL format
+      try {
+        const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
+        targetUrl = parsed.toString();
+      } catch {
+        return NextResponse.json({ error: 'Invalid URL format' }, { status: 400 });
+      }
     }
 
     // Get current authenticated user (if any)
@@ -99,6 +114,9 @@ export async function POST(req: NextRequest) {
       loginUrl: loginUrl || null,
       loginEmail: loginEmail || null,
       loginPassword: loginPassword || null,
+      mode: mode || 'website',
+      zipData: zipData || null,
+      zipFileName: zipFileName || null,
     };
 
     // Use next/server `after()` to run the scan AFTER the response is sent.
