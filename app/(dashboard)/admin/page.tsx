@@ -452,7 +452,7 @@ export default function AdminDashboardPage() {
                       <div className="flex justify-between items-center">
                         <span className="text-xs font-bold text-white">{site.label || site.url}</span>
                         <a
-                          href={`/scan/${site.scans[0]?.id}`}
+                          href={`/audits/secure-audit?scanId=${site.scans[0]?.id}`}
                           target="_blank"
                           rel="noreferrer"
                           className="text-[10px] text-primary hover:underline flex items-center gap-1 font-mono uppercase tracking-wider"

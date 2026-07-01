@@ -156,7 +156,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
 
         {lastScan ? (
           <Link
-            href={`/scan/${lastScan.id}`}
+            href={`/audits/secure-audit?scanId=${lastScan.id}`}
             className="flex-1 bg-white hover:bg-white/90 text-black rounded-full px-4 py-2 text-[12px] font-sans font-medium transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
           >
             View Results <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform duration-300" />

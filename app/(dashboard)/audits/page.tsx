@@ -22,9 +22,9 @@ interface AuditFeature {
 
 const AUDIT_FEATURES: AuditFeature[] = [
   {
-    id: 'security-plus',
+    id: 'secure-audit',
     icon: ShieldCheck,
-    name: 'Security++',
+    name: 'Secure Audit',
     description: 'API key leaks, JWT in localStorage, CORS wildcards, missing headers, open redirects, and code injection risks.',
     status: 'live',
     category: 'Security',
@@ -230,11 +230,11 @@ export default function AuditHubPage() {
               const Icon = feature.icon;
               const status = STATUS_CONFIG[feature.status];
               const isAvailable = feature.status !== 'coming_soon';
+              const href = feature.id === 'compare' ? '/compare' : `/audits/${feature.id}`;
 
-              return (
+              const cardContent = (
                 <div
-                  key={feature.id}
-                  className={`relative border border-[#1f2228] p-5 flex flex-col gap-3 transition-all duration-300 ${
+                  className={`relative border border-[#1f2228] p-5 flex flex-col gap-3 transition-all duration-300 h-full ${
                     isAvailable
                       ? 'bg-[#0c0c0b] hover:border-[#ff6308]/30 hover:bg-[#0f0f0e] cursor-pointer'
                       : 'bg-[#0a0a09] opacity-60'
@@ -271,6 +271,20 @@ export default function AuditHubPage() {
                       Run this audit <ArrowRight className="h-3 w-3" />
                     </div>
                   )}
+                </div>
+              );
+
+              if (isAvailable) {
+                return (
+                  <Link key={feature.id} href={href}>
+                    {cardContent}
+                  </Link>
+                );
+              }
+
+              return (
+                <div key={feature.id}>
+                  {cardContent}
                 </div>
               );
             })}

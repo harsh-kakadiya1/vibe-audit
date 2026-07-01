@@ -2,6 +2,7 @@ import React from 'react';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '../../lib/auth';
 import DashboardSidebar from '../../components/layout/DashboardSidebar';
+import DashboardHeader from '../../components/layout/DashboardHeader';
 
 export default async function DashboardLayout({
   children,
@@ -35,8 +36,9 @@ export default async function DashboardLayout({
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 overflow-y-auto relative z-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col">
+      <main className="flex-1 min-w-0 overflow-y-auto relative z-10 flex flex-col">
+        <DashboardHeader />
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex flex-col">
           {children}
         </div>
       </main>

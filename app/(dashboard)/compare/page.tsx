@@ -4,14 +4,14 @@ import React, { useState, useEffect } from 'react';
 import {
   Swords, ShieldCheck, TrendingUp, Globe, AlertTriangle,
   ChevronRight, BarChart3, Zap, Search, RefreshCw, ArrowLeft,
-  Lock, Sparkles, History
+  Lock, Sparkles, History, ArrowUp, Brain
 } from 'lucide-react';
 import Link from 'next/link';
+import ScanProgress from '../../../components/scan/ScanProgress';
 
 interface ScoreData {
   url: string;
   framework: string;
-  pagesCrawled: number;
   scores: {
     security: number;
     seo: number;
@@ -29,6 +29,7 @@ interface ScoreData {
   };
   criticalIssues: number;
   highIssues: number;
+  pagesCrawled: number;
   topIssues: { title: string; category: string; severity: string }[];
 }
 
@@ -84,6 +85,7 @@ export default function ComparePage() {
   const [result, setResult] = useState<BenchmarkResult | null>(null);
   const [error, setError] = useState('');
   const [history, setHistory] = useState<CompareHistoryItem[]>([]);
+  const [selectedModel, setSelectedModel] = useState<'thinkfast' | 'thinkdeep'>('thinkfast');
 
   // Load history from localStorage on mount
   useEffect(() => {
@@ -190,96 +192,218 @@ export default function ComparePage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col gap-8 w-full max-w-5xl mx-auto px-4 md:px-0">
+    <div className="flex-1 flex flex-col gap-6 w-full relative z-10 select-none">
 
-      {/* Header */}
-      <div className="flex flex-col gap-1">
-        <Link href="/dashboard" className="flex items-center gap-1.5 font-mono text-[10px] tracking-[1.4px] text-[#7d8187] hover:text-white uppercase transition mb-4 w-fit">
-          <ArrowLeft className="h-3 w-3" /> Back to Dashboard
-        </Link>
-        <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl bg-[#ff6308]/10 border border-[#ff6308]/20 flex items-center justify-center shrink-0">
-            <Swords className="h-5 w-5 text-[#ff6308]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
-              <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">VibeAudit Benchmarks</span>
+      {/* 1. Unified Input Card Section (shown when NOT loading and results NOT ready) */}
+      {!loading && !result && (
+        <>
+          <div className="relative rounded-2xl overflow-hidden border border-gray-900/60 bg-[#050506] p-6 md:p-8 shadow-2xl flex flex-col gap-6 w-full animate-in fade-in duration-200">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-900 pb-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                  <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">Audit Terminal</span>
+                </div>
+                <h3 className="font-sans font-normal text-white text-luminous tracking-tight text-lg leading-tight" style={{ letterSpacing: '-0.02em' }}>
+                  Run Competitor Benchmark
+                </h3>
+                <p className="text-gray-400 text-xs font-sans mt-0.5">
+                  Enter target details below to analyze website compliance, security keys, performance, or code smells against any competitor side by side.
+                </p>
+              </div>
+
+              {/* Model Selection */}
+              <div className="flex items-center gap-2 bg-black border border-gray-800 p-0.5 rounded-full">
+                <button
+                  type="button"
+                  onClick={() => setSelectedModel('thinkfast')}
+                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                    selectedModel === 'thinkfast'
+                      ? 'bg-gray-800 text-white border border-gray-700 font-bold'
+                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                  }`}
+                >
+                  <Zap className="h-3 w-3 inline mr-1 -mt-0.5" /> ThinkFast
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedModel('thinkdeep')}
+                  className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                    selectedModel === 'thinkdeep'
+                      ? 'bg-gray-800 text-white border border-gray-700 font-bold'
+                      : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                  }`}
+                >
+                  <Brain className="h-3 w-3 inline mr-1 -mt-0.5" /> ThinkDeep
+                </button>
+              </div>
             </div>
-            <h1 className="font-sans font-normal text-white text-luminous tracking-tight text-xl md:text-2xl mt-1" style={{ letterSpacing: '-0.02em' }}>
-              Competitor Benchmarking
-            </h1>
-            <p className="text-gray-400 text-xs font-sans mt-0.5">
-              Compare your site's security, SEO, and performance scores against any competitor side by side.
-            </p>
-          </div>
-        </div>
-      </div>
 
-      {/* Input Panel */}
-      <div className="relative rounded-3xl overflow-hidden border border-[#1f2228] bg-black/45 backdrop-blur-md p-6 md:p-8 shadow-2xl flex flex-col gap-5">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#ff6308]/5 via-transparent to-transparent pointer-events-none" />
-        <div className="relative z-10 grid sm:grid-cols-2 gap-5">
-          <div className="flex flex-col gap-2">
-            <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase flex items-center gap-1.5">
-              <Globe className="h-3.5 w-3.5 text-primary" /> Your Website
-            </label>
-            <input
-              type="text"
-              value={yourUrl}
-              onChange={e => setYourUrl(e.target.value)}
-              placeholder="https://yoursite.com"
-              className="bg-[#0c0c0b] border border-[#1f2228] rounded-[24px] px-5 py-3 text-sm text-white placeholder-gray-600 outline-none focus:border-[#71717a] focus:ring-1 focus:ring-[#71717a] transition-all"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase flex items-center gap-1.5">
-              <Swords className="h-3.5 w-3.5 text-[#ff6308]" /> Competitor Website
-            </label>
-            <input
-              type="text"
-              value={competitorUrl}
-              onChange={e => setCompetitorUrl(e.target.value)}
-              placeholder="https://competitor.com"
-              className="bg-[#0c0c0b] border border-[#1f2228] rounded-[24px] px-5 py-3 text-sm text-white placeholder-gray-600 outline-none focus:border-[#71717a] focus:ring-1 focus:ring-[#71717a] transition-all"
-            />
-          </div>
-        </div>
+            {/* Inputs */}
+            <div className="relative z-10 grid sm:grid-cols-2 gap-5">
+              <div className="flex flex-col gap-2">
+                <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase flex items-center gap-1.5">
+                  <Globe className="h-3.5 w-3.5 text-primary" /> Your Website
+                </label>
+                <div className="relative flex items-center w-full px-5 py-3 rounded-xl bg-[#0c0c0b] border border-gray-800 focus-within:border-primary/50 transition-all duration-200">
+                  <input
+                    type="text"
+                    value={yourUrl}
+                    onChange={e => setYourUrl(e.target.value)}
+                    placeholder="Enter website URL... (e.g. yoursite.com)"
+                    className="w-full bg-transparent border-0 outline-none text-white text-base placeholder-[#7d8187] font-sans"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase flex items-center gap-1.5">
+                  <Swords className="h-3.5 w-3.5 text-[#ff6308]" /> Competitor Website
+                </label>
+                <div className="relative flex items-center w-full px-5 py-3 rounded-xl bg-[#0c0c0b] border border-gray-800 focus-within:border-primary/50 transition-all duration-200">
+                  <input
+                    type="text"
+                    value={competitorUrl}
+                    onChange={e => setCompetitorUrl(e.target.value)}
+                    placeholder="Enter competitor URL... (e.g. competitor.com)"
+                    className="w-full bg-transparent border-0 outline-none text-white text-base placeholder-[#7d8187] font-sans"
+                  />
+                </div>
+              </div>
+            </div>
 
-        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-4 mt-2">
-          <button
-            onClick={handleCompare}
-            disabled={loading || !yourUrl || !competitorUrl}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white text-black font-normal text-sm px-8 py-3 rounded-full transition-all hover:bg-white/90 active:scale-95 disabled:bg-white/20 disabled:text-white/40 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {loading ? (
-              <>
-                <RefreshCw className="h-4 w-4 animate-spin" /> Scanning both sites…
-              </>
-            ) : (
-              <>
-                <BarChart3 className="h-4 w-4" /> Run Benchmark
-              </>
+            <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-4 mt-2">
+              <button
+                onClick={handleCompare}
+                disabled={loading || !yourUrl || !competitorUrl}
+                className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full border border-gray-800 hover:border-white text-white transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              >
+                <ArrowUp className="h-4 w-4" />
+              </button>
+            </div>
+
+            {error && (
+              <p className="text-xs text-rose-450 mt-1 flex items-center gap-1.5 font-mono">
+                <AlertTriangle className="h-3.5 w-3.5" /> {error}
+              </p>
             )}
-          </button>
+          </div>
 
-          {loading && (
-            <p className="text-[11px] text-gray-500 font-mono uppercase tracking-wider animate-pulse">
-              ⏱ Crawling and auditing both codebases in parallel (30-90s)...
-            </p>
+          {/* Comparison History */}
+          {history.length > 0 && (
+            <div className="flex flex-col gap-4 border-t border-[#1f2228] pt-8 mt-4 animate-in fade-in duration-300">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-sans font-normal text-gray-350 flex items-center gap-2">
+                  <History className="h-4 w-4 text-gray-500" /> Comparison History
+                </h2>
+                <span className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">
+                  {history.length} Recent Runs
+                </span>
+              </div>
+
+              <div className="grid gap-3">
+                {history.map((item) => {
+                  const dateStr = new Date(item.timestamp).toLocaleDateString();
+                  const yourScore = Math.round(item.result.yours.scores.overall);
+                  const competitorScore = Math.round(item.result.competitor.scores.overall);
+                  
+                  const getHost = (url: string) => {
+                    try {
+                      return new URL(url).hostname;
+                    } catch {
+                      return url;
+                    }
+                  };
+
+                  return (
+                    <div
+                      key={item.id}
+                      onClick={() => loadFromHistory(item)}
+                      className="group relative rounded-2xl border border-[#1f2228] bg-[#0e0f12]/60 hover:bg-[#12141a]/95 hover:border-gray-700/80 transition-all duration-300 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
+                    >
+                      <div className="flex-1 min-w-0 flex items-center gap-3">
+                        <div className="h-9 w-9 rounded-xl bg-[#ff6308]/10 border border-[#ff6308]/20 flex items-center justify-center shrink-0">
+                          <Swords className="h-4.5 w-4.5 text-[#ff6308]" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-bold text-white truncate max-w-[200px]" title={item.yourUrl}>
+                              {getHost(item.yourUrl)}
+                            </span>
+                            <span className="text-[9px] text-gray-600 font-mono uppercase tracking-wider">vs</span>
+                            <span className="text-xs font-bold text-gray-400 truncate max-w-[200px]" title={item.competitorUrl}>
+                              {getHost(item.competitorUrl)}
+                            </span>
+                          </div>
+                          <span className="text-[9px] text-gray-500 font-mono block mt-0.5">
+                            Compared on {dateStr}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-6">
+                        <div className="flex items-center gap-4">
+                          <div className="flex flex-col items-center min-w-[36px]">
+                            <span className="text-[8px] font-mono text-gray-550 uppercase tracking-wider">You</span>
+                            <span className={`text-xs font-mono font-black ${scoreTextColor(yourScore)}`}>
+                              {yourScore}
+                            </span>
+                          </div>
+                          <span className="text-gray-800 text-xs font-mono">|</span>
+                          <div className="flex flex-col items-center min-w-[36px]">
+                            <span className="text-[8px] font-mono text-gray-550 uppercase tracking-wider">Them</span>
+                            <span className={`text-xs font-mono font-black ${scoreTextColor(competitorScore)}`}>
+                              {competitorScore}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setYourUrl(item.yourUrl);
+                              setCompetitorUrl(item.competitorUrl);
+                              handleCompare();
+                            }}
+                            className="p-2 rounded-full border border-[#1f2228] bg-transparent text-gray-500 hover:text-white hover:border-[#474747] transition cursor-pointer"
+                            title="Re-run benchmark"
+                          >
+                            <RefreshCw className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            onClick={(e) => deleteFromHistory(item.id, e)}
+                            className="p-2 rounded-full border border-[#1f2228] bg-transparent text-gray-500 hover:text-rose-400 hover:border-rose-900/40 transition cursor-pointer"
+                            title="Remove from history"
+                          >
+                            <AlertTriangle className="h-3.5 w-3.5" />
+                          </button>
+                          <ChevronRight className="h-4 w-4 text-gray-550 group-hover:text-[#ff6308] group-hover:translate-x-0.5 transition-all duration-300" />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
-        </div>
+        </>
+      )}
 
-        {error && (
-          <p className="text-xs text-rose-450 mt-1 flex items-center gap-1.5 font-mono">
-            <AlertTriangle className="h-3.5 w-3.5" /> {error}
-          </p>
-        )}
-      </div>
+      {/* 2. Scanning Progress Console (shown when loading) */}
+      {loading && (
+        <ScanProgress
+          status="running"
+          url={`${yourUrl} vs ${competitorUrl}`}
+          pagesScrawled={1}
+          issuesFound={0}
+        />
+      )}
 
-      {/* Results */}
+      {/* 3. Output Results / Workspace Utilities */}
       {result && (
-        <div className="flex flex-col gap-6 animate-in slide-in-from-bottom-4 duration-300">
+        <div className="flex flex-col gap-6 w-full animate-in fade-in duration-300">
 
           {/* Overall Score Hero */}
           <div className="grid sm:grid-cols-2 gap-6">
@@ -351,7 +475,7 @@ export default function ComparePage() {
           <div className="glass-panel rounded-3xl border border-[#1f2228] bg-black/45 backdrop-blur-md overflow-hidden p-6 flex flex-col gap-4">
             <div>
               <h3 className="text-sm font-sans font-normal text-white flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-[#ff6308]" /> Score Breakdown
+                <BarChart3 className="h-4 w-4 text-[#ff6308]" /> Score Breakdown
               </h3>
               <p className="text-xs text-[#7d8187] font-sans mt-0.5">Category-by-category performance difference.</p>
             </div>
@@ -360,25 +484,20 @@ export default function ComparePage() {
                 <thead>
                   <tr className="border-b border-[#1f2228]">
                     <th className="pb-3 text-left font-mono text-[10px] text-gray-500 uppercase tracking-wider">Category</th>
-                    <th className="pb-3 text-center font-mono text-[10px] text-primary uppercase tracking-wider">Your Site</th>
-                    <th className="pb-3 text-center font-mono text-[10px] text-[#ff6308] uppercase tracking-wider">Competitor</th>
+                    <th className="pb-3 text-center font-mono text-[10px] text-gray-500 uppercase tracking-wider">Your Site</th>
+                    <th className="pb-3 text-center font-mono text-[10px] text-gray-500 uppercase tracking-wider">Competitor</th>
                     <th className="pb-3 text-center font-mono text-[10px] text-gray-500 uppercase tracking-wider">Difference</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1f2228]/45">
-                  {[
-                    { label: 'Overall', yourScore: result.yours.scores.overall, compScore: result.competitor.scores.overall, icon: BarChart3 },
-                    { label: 'Security', yourScore: result.yours.scores.security, compScore: result.competitor.scores.security, icon: ShieldCheck },
-                    { label: 'SEO', yourScore: result.yours.scores.seo, compScore: result.competitor.scores.seo, icon: Search },
-                    { label: 'Performance', yourScore: result.yours.scores.performance, compScore: result.competitor.scores.performance, icon: Zap },
-                    { label: 'GDPR & Privacy', yourScore: result.yours.scores.gdpr, compScore: result.competitor.scores.gdpr, icon: Lock },
-                    { label: 'Accessibility', yourScore: result.yours.scores.accessibility, compScore: result.competitor.scores.accessibility, icon: Sparkles },
-                  ].map(({ label, yourScore, compScore, icon: Icon }) => {
+                <tbody className="divide-y divide-[#1f2228]/40">
+                  {categories.map(({ key, label, icon: Icon }) => {
+                    const yourScore = result.yours.scores[key];
+                    const compScore = result.competitor.scores[key];
                     const diff = yourScore - compScore;
                     return (
-                      <tr key={label} className="hover:bg-white/[0.01] transition-colors">
-                        <td className="py-4 text-gray-300 font-sans flex items-center gap-2">
-                          <Icon className="h-3.5 w-3.5 text-gray-500" /> {label}
+                      <tr key={key} className="hover:bg-white/[0.01]">
+                        <td className="py-4 font-sans text-xs text-gray-300 flex items-center gap-2">
+                          <Icon className="h-4 w-4 text-gray-550" /> {label}
                         </td>
                         <td className="py-4 text-center">
                           <span className={`font-mono font-bold ${scoreTextColor(yourScore)}`}>{yourScore}</span>
@@ -424,111 +543,22 @@ export default function ComparePage() {
             </div>
           )}
 
-          <p className="text-[10px] font-mono tracking-wider uppercase text-gray-600 text-center pb-4">
-            Scans crawl up to 3 pages per codebase. Run a full Secure Audit for deeper analysis.
-          </p>
-        </div>
-      )}
-
-      {/* Comparison History */}
-      {history.length > 0 && (
-        <div className="flex flex-col gap-4 border-t border-[#1f2228] pt-8 mt-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-sans font-normal text-gray-350 flex items-center gap-2">
-              <History className="h-4 w-4 text-gray-500" /> Comparison History
-            </h2>
-            <span className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">
-              {history.length} Recent Runs
-            </span>
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#1f2228] pt-6 mt-4">
+            <button
+              onClick={() => {
+                setResult(null);
+                setYourUrl('');
+                setCompetitorUrl('');
+              }}
+              className="w-fit border border-gray-900 hover:border-gray-700 text-gray-400 hover:text-white rounded-full py-2.5 px-6 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Start a New Comparison
+            </button>
+            <p className="text-[10px] font-mono tracking-wider uppercase text-gray-600">
+              Scans crawl up to 3 pages per codebase. Run a full Secure Audit for deeper analysis.
+            </p>
           </div>
 
-          <div className="grid gap-3">
-            {history.map((item) => {
-              const dateStr = new Date(item.timestamp).toLocaleDateString();
-              const yourScore = Math.round(item.result.yours.scores.overall);
-              const competitorScore = Math.round(item.result.competitor.scores.overall);
-              
-              // Helper to parse clean hostnames
-              const getHost = (url: string) => {
-                try {
-                  return new URL(url).hostname;
-                } catch {
-                  return url;
-                }
-              };
-
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => loadFromHistory(item)}
-                  className="group relative rounded-2xl border border-[#1f2228] bg-[#0e0f12]/60 hover:bg-[#12141a]/95 hover:border-gray-700/80 transition-all duration-300 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
-                >
-                  <div className="flex-1 min-w-0 flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-xl bg-[#ff6308]/10 border border-[#ff6308]/20 flex items-center justify-center shrink-0">
-                      <Swords className="h-4.5 w-4.5 text-[#ff6308]" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-white truncate max-w-[200px]" title={item.yourUrl}>
-                          {getHost(item.yourUrl)}
-                        </span>
-                        <span className="text-[9px] text-gray-600 font-mono uppercase tracking-wider">vs</span>
-                        <span className="text-xs font-bold text-gray-400 truncate max-w-[200px]" title={item.competitorUrl}>
-                          {getHost(item.competitorUrl)}
-                        </span>
-                      </div>
-                      <span className="text-[9px] text-gray-500 font-mono block mt-0.5">
-                        Compared on {dateStr}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between sm:justify-end gap-6">
-                    <div className="flex items-center gap-4">
-                      {/* Your Score */}
-                      <div className="flex flex-col items-center min-w-[36px]">
-                        <span className="text-[8px] font-mono text-gray-550 uppercase tracking-wider">You</span>
-                        <span className={`text-xs font-mono font-black ${scoreTextColor(yourScore)}`}>
-                          {yourScore}
-                        </span>
-                      </div>
-                      <span className="text-gray-800 text-xs font-mono">|</span>
-                      {/* Competitor Score */}
-                      <div className="flex flex-col items-center min-w-[36px]">
-                        <span className="text-[8px] font-mono text-gray-550 uppercase tracking-wider">Them</span>
-                        <span className={`text-xs font-mono font-black ${scoreTextColor(competitorScore)}`}>
-                          {competitorScore}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setYourUrl(item.yourUrl);
-                          setCompetitorUrl(item.competitorUrl);
-                          handleCompare();
-                        }}
-                        className="p-2 rounded-full border border-[#1f2228] bg-transparent text-gray-500 hover:text-white hover:border-[#474747] transition cursor-pointer"
-                        title="Re-run benchmark"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        onClick={(e) => deleteFromHistory(item.id, e)}
-                        className="p-2 rounded-full border border-[#1f2228] bg-transparent text-gray-500 hover:text-rose-400 hover:border-rose-900/40 transition cursor-pointer"
-                        title="Remove from history"
-                      >
-                        <AlertTriangle className="h-3.5 w-3.5" />
-                      </button>
-                      <ChevronRight className="h-4 w-4 text-gray-550 group-hover:text-[#ff6308] group-hover:translate-x-0.5 transition-all duration-300" />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
       )}
     </div>

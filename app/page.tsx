@@ -23,7 +23,7 @@ export default function LandingPage() {
       });
       const data = await res.json();
       if (data.scanId) {
-        router.push(`/scan/${data.scanId}`);
+        router.push(`/audits/secure-audit?scanId=${data.scanId}`);
       } else if (data.error) {
         showAlert({
           title: "Scan Limit / Error",
