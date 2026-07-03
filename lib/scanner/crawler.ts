@@ -44,6 +44,24 @@ function isUrlAllowed(urlStr: string, disallowedPaths: string[]): boolean {
   }
 }
 
+function isStaticAsset(urlStr: string): boolean {
+  try {
+    const url = new URL(urlStr);
+    const pathname = url.pathname.toLowerCase();
+    const assetExtensions = [
+      '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp', '.avif', '.bmp', '.tiff',
+      '.css', '.js', '.map',
+      '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.csv', '.rtf',
+      '.mp3', '.wav', '.mp4', '.mov', '.avi', '.webm', '.ogg', '.mkv',
+      '.zip', '.tar', '.gz', '.rar', '.7z',
+      '.xml', '.json', '.woff', '.woff2', '.ttf', '.eot'
+    ];
+    return assetExtensions.some(ext => pathname.endsWith(ext));
+  } catch {
+    return false;
+  }
+}
+
 /** Extract all same-origin <a href> links from raw HTML */
 function extractLinks(html: string, origin: string): string[] {
   const links: string[] = [];
@@ -55,6 +73,9 @@ function extractLinks(html: string, origin: string): string[] {
       // Resolve relative URLs against origin
       const resolved = new URL(href, origin);
       if (resolved.origin === origin) {
+        // Skip static assets
+        if (isStaticAsset(resolved.href)) continue;
+        
         // Clean: only scheme + host + pathname
         links.push(resolved.origin + resolved.pathname);
       }
@@ -115,7 +136,9 @@ export async function crawlSite(
   let responseHeaders: Record<string, string> = {};
   let detectedFramework: SiteFramework = 'unknown';
 
-  while (pagesToVisit.length > 0 && visitedPages.size < maxPages) {
+  let htmlPagesCount = 0;
+
+  while (pagesToVisit.length > 0 && htmlPagesCount < maxPages) {
     const currentUrl = pagesToVisit.shift()!;
     if (visitedPages.has(currentUrl)) continue;
     if (!isUrlAllowed(currentUrl, disallowedPaths)) continue;
@@ -156,15 +179,14 @@ export async function crawlSite(
 
       if (contentType.includes('text/html')) {
         html = await response.text();
+        pageDataList.push({ url: currentUrl, html, status, headers, loadTimeMs });
+        networkLog.push({ url: currentUrl, method: 'GET', status, resourceType: 'document', transferSize: html.length });
+        htmlPagesCount++;
       } else {
-        // Not an HTML page, skip DOM processing
-        pageDataList.push({ url: currentUrl, html: '', status, headers, loadTimeMs });
-        networkLog.push({ url: currentUrl, method: 'GET', status, resourceType: 'document', transferSize: 0 });
+        // Not an HTML page, skip DOM processing and adding to pageDataList
+        networkLog.push({ url: currentUrl, method: 'GET', status, resourceType: 'other', transferSize: 0 });
         continue;
       }
-
-      pageDataList.push({ url: currentUrl, html, status, headers, loadTimeMs });
-      networkLog.push({ url: currentUrl, method: 'GET', status, resourceType: 'document', transferSize: html.length });
 
       // Detect framework from first HTML page
       if (detectedFramework === 'unknown') {
@@ -178,7 +200,7 @@ export async function crawlSite(
       }
 
       // Find more same-origin links to crawl
-      if (visitedPages.size < maxPages) {
+      if (htmlPagesCount < maxPages) {
         const links = extractLinks(html, origin);
         for (const link of links) {
           if (!visitedPages.has(link) && !pagesToVisit.includes(link)) {

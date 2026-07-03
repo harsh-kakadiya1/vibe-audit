@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 
 const PAGE_TITLES: Record<string, string> = {
@@ -51,6 +51,7 @@ const BACK_LINKS: Record<string, string> = {
 export default function DashboardHeader() {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Match dynamic paths like /audits/[id]
   const cleanPath = pathname?.split('?')[0] || '';
@@ -66,8 +67,10 @@ export default function DashboardHeader() {
 
   const showBack = !!backHref;
 
+  const isSecureAudit = cleanPath === '/audits/secure-audit' || cleanPath === '/audits/security-plus';
+
   return (
-    <div className="sticky top-0 z-20 flex items-center h-[57px] px-6 border-b border-gray-900/60 bg-[#050506]/95 backdrop-blur-md flex-shrink-0 gap-4">
+    <div className={`${isSecureAudit ? 'relative' : 'sticky top-0'} z-20 flex items-center h-[57px] px-6 border-b border-gray-900/60 bg-[#050506]/95 backdrop-blur-md flex-shrink-0 gap-4`}>
       {/* Back button */}
       {showBack ? (
         <button
@@ -84,7 +87,7 @@ export default function DashboardHeader() {
       {/* Separator */}
       <div className="h-4 w-px bg-gray-800/60 shrink-0" />
 
-      {/* Page title */}
+      {/* Page Title */}
       <h2 className="font-sans font-normal text-white text-sm tracking-tight" style={{ letterSpacing: '-0.01em' }}>
         {title}
       </h2>

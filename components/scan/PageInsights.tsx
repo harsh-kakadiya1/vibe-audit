@@ -20,6 +20,23 @@ interface PageData {
   };
 }
 
+function isStaticAsset(urlStr: string): boolean {
+  try {
+    const pathname = urlStr.includes('://') ? new URL(urlStr).pathname.toLowerCase() : urlStr.toLowerCase();
+    const assetExtensions = [
+      '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp', '.avif', '.bmp', '.tiff',
+      '.css', '.js', '.map',
+      '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.csv', '.rtf',
+      '.mp3', '.wav', '.mp4', '.mov', '.avi', '.webm', '.ogg', '.mkv',
+      '.zip', '.tar', '.gz', '.rar', '.7z',
+      '.xml', '.json', '.woff', '.woff2', '.ttf', '.eot'
+    ];
+    return assetExtensions.some(ext => pathname.endsWith(ext));
+  } catch {
+    return false;
+  }
+}
+
 export default function PageInsights({ issues, scan }: PageInsightsProps) {
   const [selectedPageUrl, setSelectedPageUrl] = useState<string>('');
   const [copiedAllPage, setCopiedAllPage] = useState(false);
@@ -33,6 +50,9 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
   // Categorize issues
   for (const issue of issues) {
     const url = issue.affected_url || rootUrl;
+    // Skip static assets from page list
+    if (isStaticAsset(url)) continue;
+
     if (!pagesMap.has(url)) {
       pagesMap.set(url, []);
     }
@@ -66,7 +86,7 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
       }
     });
 
-    // Compute page score (starting at 100, deducting for each issue severity)
+    // Compute page score (starting at 100, deductions for each severity)
     const weights = { critical: 25, high: 10, medium: 5, low: 1 };
     const deductions = pageIssues.reduce((sum, issue) => {
       return sum + (weights[issue.severity as keyof typeof weights] ?? 0);
@@ -82,7 +102,7 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
     });
   });
 
-  // Sort pages so those with more issues / lower score come first
+  // Sort pages by lowest score first
   pagesList.sort((a, b) => a.score - b.score);
 
   // Set default selected page
@@ -135,7 +155,6 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
       return insights;
     }
 
-    // Check categories
     const categories = new Set(page.issues.map((i) => i.category));
 
     if (categories.has('security')) {
@@ -186,7 +205,6 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
     return insights;
   };
 
-  // Create merged fixing prompt for this page
   const handleCopyPagePrompt = (page: PageData) => {
     if (page.issues.length === 0) return;
     
@@ -208,13 +226,13 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
   };
 
   return (
-    <div className="grid lg:grid-cols-12 gap-8 flex-1 min-h-[500px]">
+    <div className="grid lg:grid-cols-12 gap-8 h-[calc(100vh-200px)] min-h-[550px] w-full overflow-hidden">
       {/* Left Column: Pages List */}
-      <div className="lg:col-span-4 flex flex-col gap-3">
+      <div className="lg:col-span-4 flex flex-col gap-3 h-full overflow-hidden animate-in fade-in duration-200">
         <h3 className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase px-1">
           Audited Pages ({pagesList.length})
         </h3>
-        <div className="flex flex-col gap-2 overflow-y-auto max-h-[600px] pr-1">
+        <div className="flex-1 flex flex-col gap-2 overflow-y-auto pr-1">
           {pagesList.map((page) => {
             const isActive = page.url === activeUrl;
             return (
@@ -253,8 +271,8 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
 
       {/* Right Column: Page Detail & AI Insights */}
       {activePage && (
-        <div className="lg:col-span-8 flex flex-col gap-6 border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-6 shadow-lg">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#1f2228] pb-5">
+        <div className="lg:col-span-8 flex flex-col border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-6 shadow-lg h-full overflow-hidden animate-in fade-in duration-200">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#1f2228] pb-5 shrink-0">
             <div className="min-w-0 flex-1">
               <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">[ Page Audit Details ]</span>
               <h2 className="font-sans font-normal text-white text-luminous tracking-tight text-lg mt-1 truncate" style={{ letterSpacing: '-0.01em' }} title={activePage.url}>
@@ -291,104 +309,107 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
             </div>
           </div>
  
-          {/* AI Insights & Recommendations Panel */}
-          <div className="flex flex-col gap-3">
-            <h4 className="text-[10px] tracking-[1.4px] text-[#7d8187] uppercase font-mono flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-amber-400 animate-pulse" /> Page Insights & Fix Advice
-            </h4>
-            <div className="flex flex-col gap-2.5">
-              {generatePageInsights(activePage).map((insight, idx) => (
-                <div
-                  key={idx}
-                  className={`p-3.5 rounded-xl border text-xs leading-relaxed flex items-start gap-3 ${
-                    insight.type === 'alert'
-                      ? 'bg-rose-500/5 border-rose-500/10 text-rose-300'
-                      : insight.type === 'success'
-                      ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-300'
-                      : 'bg-primary/5 border-primary/10 text-gray-300'
-                  }`}
-                >
-                  <div className="flex-1 font-sans">{insight.text}</div>
-                </div>
-              ))}
-            </div>
-          </div>
- 
-          {/* Copy page merged prompt */}
-          {activePage.issues.length > 0 && (
-            <div className="bg-black/20 border border-[#1f2228] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex-grow">
-                <h5 className="text-xs font-semibold text-white flex items-center gap-1.5 font-sans">
-                  <Cpu className="h-3.5 w-3.5 text-primary" /> Merged AI Fix Prompt
-                </h5>
-                <p className="text-[11px] text-gray-400 mt-1 font-sans">
-                  Copy a single merged prompt containing all fixes for the issues on this page.
-                </p>
-              </div>
-              <button
-                onClick={() => handleCopyPagePrompt(activePage)}
-                className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-white/90 text-black text-xs font-medium rounded-full transition active:scale-95 cursor-pointer shadow-md"
-              >
-                {copiedAllPage ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" /> Copy Page Prompt
-                  </>
-                )}
-              </button>
-            </div>
-          )}
- 
-          {/* Detailed Issues list for this page */}
-          <div className="flex flex-col gap-3">
-            <h4 className="text-[10px] tracking-[1.4px] text-[#7d8187] uppercase font-mono">
-              Issues on this page ({activePage.issues.length})
-            </h4>
-            <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1">
-              {activePage.issues.length === 0 ? (
-                <div className="text-center py-6 border border-dashed border-gray-800 rounded-xl text-gray-500 text-xs">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400 mx-auto mb-2" /> No issues affecting this page!
-                </div>
-              ) : (
-                activePage.issues.map((issue) => (
+          {/* Scrollable details wrapper */}
+          <div className="flex-1 overflow-y-auto pr-1 flex flex-col gap-6 mt-4">
+            {/* AI Insights & Recommendations Panel */}
+            <div className="flex flex-col gap-3">
+              <h4 className="text-[10px] tracking-[1.4px] text-[#7d8187] uppercase font-mono flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-amber-400 animate-pulse" /> Page Insights & Fix Advice
+              </h4>
+              <div className="flex flex-col gap-2.5">
+                {generatePageInsights(activePage).map((insight, idx) => (
                   <div
-                    key={issue.id}
-                    className="p-3 border border-[#1f2228] bg-black/20 rounded-2xl flex items-start gap-3"
+                    key={idx}
+                    className={`p-3.5 rounded-xl border text-xs leading-relaxed flex items-start gap-3 ${
+                      insight.type === 'alert'
+                        ? 'bg-rose-500/5 border-rose-500/10 text-rose-300'
+                        : insight.type === 'success'
+                        ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-300'
+                        : 'bg-primary/5 border-primary/10 text-gray-300'
+                    }`}
                   >
-                    <div className="mt-0.5 shrink-0">{getCategoryIcon(issue.category)}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[8px] font-extrabold uppercase font-mono border ${
-                            issue.severity === 'critical'
-                              ? 'text-rose-400 bg-rose-500/10 border-rose-500/20'
-                              : issue.severity === 'high'
-                              ? 'text-orange-400 bg-orange-500/10 border-orange-500/20'
-                              : issue.severity === 'medium'
-                              ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
-                              : 'text-blue-400 bg-blue-500/10 border-blue-500/20'
-                          }`}
-                        >
-                          {issue.severity}
-                        </span>
-                        <span className="text-[9px] text-gray-500 font-mono font-bold uppercase">
-                          {issue.category}
-                        </span>
-                        {issue.is_resolved && (
-                          <span className="text-[8px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/20 rounded-full">
-                            Fixed
-                          </span>
-                        )}
-                      </div>
-                      <h5 className="text-xs font-normal font-sans text-gray-200">{issue.title}</h5>
-                      <p className="text-[11px] text-gray-400 mt-0.5 leading-relaxed font-sans">{issue.description}</p>
-                    </div>
+                    <div className="flex-1 font-sans">{insight.text}</div>
                   </div>
-                ))
-              )}
+                ))}
+              </div>
+            </div>
+ 
+            {/* Copy page merged prompt */}
+            {activePage.issues.length > 0 && (
+              <div className="bg-black/20 border border-[#1f2228] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shrink-0">
+                <div className="flex-grow">
+                  <h5 className="text-xs font-semibold text-white flex items-center gap-1.5 font-sans">
+                    <Cpu className="h-3.5 w-3.5 text-primary" /> Merged AI Fix Prompt
+                  </h5>
+                  <p className="text-[11px] text-gray-400 mt-1 font-sans">
+                    Copy a single merged prompt containing all fixes for the issues on this page.
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleCopyPagePrompt(activePage)}
+                  className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-white/90 text-black text-xs font-medium rounded-full transition active:scale-95 cursor-pointer shadow-md"
+                >
+                  {copiedAllPage ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" /> Copy Page Prompt
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+ 
+            {/* Detailed Issues list for this page */}
+            <div className="flex flex-col gap-3">
+              <h4 className="text-[10px] tracking-[1.4px] text-[#7d8187] uppercase font-mono">
+                Issues on this page ({activePage.issues.length})
+              </h4>
+              <div className="flex flex-col gap-2 pr-1">
+                {activePage.issues.length === 0 ? (
+                  <div className="text-center py-6 border border-dashed border-gray-800 rounded-xl text-gray-500 text-xs">
+                    <CheckCircle2 className="h-5 w-5 text-emerald-400 mx-auto mb-2" /> No issues affecting this page!
+                  </div>
+                ) : (
+                  activePage.issues.map((issue) => (
+                    <div
+                      key={issue.id}
+                      className="p-3 border border-[#1f2228] bg-black/20 rounded-2xl flex items-start gap-3"
+                    >
+                      <div className="mt-0.5 shrink-0">{getCategoryIcon(issue.category)}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[8px] font-extrabold uppercase font-mono border ${
+                              issue.severity === 'critical'
+                                ? 'text-rose-400 bg-rose-500/10 border-rose-500/20'
+                                : issue.severity === 'high'
+                                ? 'text-orange-400 bg-orange-500/10 border-orange-500/20'
+                                : issue.severity === 'medium'
+                                ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
+                                : 'text-blue-400 bg-blue-500/10 border-blue-500/20'
+                            }`}
+                          >
+                            {issue.severity}
+                          </span>
+                          <span className="text-[9px] text-gray-500 font-mono font-bold uppercase">
+                            {issue.category}
+                          </span>
+                          {issue.is_resolved && (
+                            <span className="text-[8px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/20 rounded-full">
+                              Fixed
+                            </span>
+                          )}
+                        </div>
+                        <h5 className="text-xs font-normal font-sans text-gray-200">{issue.title}</h5>
+                        <p className="text-[11px] text-gray-400 mt-0.5 leading-relaxed font-sans">{issue.description}</p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </div>
         </div>

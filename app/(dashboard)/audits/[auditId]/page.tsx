@@ -200,7 +200,8 @@ export default function SingleAuditPage() {
   const [isGated, setIsGated] = useState(false);
   const [totalIssuesCount, setTotalIssuesCount] = useState(0);
   const [isResolving, setIsResolving] = useState(false);
-  const [viewMode, setViewMode] = useState<'standard' | 'pages'>('standard');
+  const tabParam = searchParams?.get('tab');
+  const viewMode = tabParam === 'pages' ? 'pages' : 'standard';
   const [scanStatus, setScanStatus] = useState<string>('queued');
   const [pagesScrawled, setPagesScrawled] = useState(0);
   const [issuesFound, setIssuesFound] = useState(0);
@@ -1708,7 +1709,7 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
         {(auditId === 'secure-audit' || auditId === 'security-plus') && scan && (
           <div className="flex flex-col gap-6 animate-in fade-in duration-300 w-full">
             {/* Row of Score Gauges */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4 w-full">
+            <div className="flex items-center gap-4 overflow-x-auto pb-4 w-full scrollbar-thin scrollbar-thumb-gray-800 pr-1 shrink-0">
               <ScoreCard title="Security Score" score={scan?.security_score} />
               <ScoreCard title="SEO Score" score={scan?.seo_score} isSkipped={scan?.scan_model === 'thinkfast'} />
               <ScoreCard title="GEO Score" score={scan?.geo_score} isSkipped={scan?.scan_model === 'thinkfast'} />
@@ -1719,38 +1720,32 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
             </div>
 
             {/* View Mode Tab Switcher */}
-            <div className="flex border-b border-[#1f2228] gap-6 w-full">
+            <div className="sticky top-0 z-20 bg-transparent backdrop-blur-md h-[57px] flex items-center border-b border-gray-800 gap-6 w-full shrink-0">
               <button
-                onClick={() => setViewMode('standard')}
-                className={`pb-3 text-xs font-mono tracking-[1.5px] uppercase relative transition cursor-pointer ${
-                  viewMode === 'standard' ? 'text-white font-bold' : 'text-[#7d8187] hover:text-white'
+                onClick={() => router.push(`/audits/${auditId}?tab=standard`)}
+                className={`h-full flex items-center border-b-2 text-xs font-mono tracking-[1.5px] uppercase transition cursor-pointer ${
+                  viewMode === 'standard' ? 'text-white border-white font-bold' : 'text-[#7d8187] border-transparent hover:text-white'
                 }`}
               >
                 Audit Report
-                {viewMode === 'standard' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-white rounded-full animate-in fade-in duration-200" />
-                )}
               </button>
               <button
-                onClick={() => setViewMode('pages')}
-                className={`pb-3 text-xs font-mono tracking-[1.5px] uppercase relative transition flex items-center gap-1.5 cursor-pointer ${
-                  viewMode === 'pages' ? 'text-white font-bold' : 'text-[#7d8187] hover:text-white'
+                onClick={() => router.push(`/audits/${auditId}?tab=pages`)}
+                className={`h-full flex items-center border-b-2 text-xs font-mono tracking-[1.5px] uppercase transition gap-1.5 cursor-pointer ${
+                  viewMode === 'pages' ? 'text-white border-white font-bold' : 'text-[#7d8187] border-transparent hover:text-white'
                 }`}
               >
                 Page Insights
-                <span className="px-1.5 py-0.2 rounded-full text-[8px] font-bold uppercase tracking-tight bg-amber-500/15 border border-amber-500/25 text-amber-400 animate-pulse">
+                <span className="px-1.5 py-0.2 rounded-full text-[8px] font-bold uppercase tracking-tight bg-amber-500/15 border border-amber-500/25 text-amber-400">
                   Page-by-Page
                 </span>
-                {viewMode === 'pages' && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-white rounded-full animate-in fade-in duration-200" />
-                )}
               </button>
             </div>
 
             {/* Results contents */}
             {viewMode === 'standard' ? (
-              <div className="grid lg:grid-cols-12 gap-8 flex-1 min-h-[500px] w-full">
-                <div className="lg:col-span-5 flex flex-col">
+              <div className="grid lg:grid-cols-12 gap-8 h-[calc(100vh-200px)] min-h-[550px] w-full overflow-hidden">
+                <div className="lg:col-span-5 flex flex-col h-full overflow-hidden">
                   <IssueList
                     issues={issues}
                     selectedIssueId={selectedIssue?.id || null}
@@ -1758,7 +1753,7 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                     plan={plan}
                   />
                 </div>
-                <div className="lg:col-span-7">
+                <div className="lg:col-span-7 h-full overflow-hidden">
                   <FixPromptBox
                     issue={selectedIssue}
                     onMarkResolved={handleMarkResolved}
@@ -2086,15 +2081,6 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
           </div>
         )}
 
-        {/* Centralized Back Button */}
-        <button
-          onClick={() => {
-            setResultReady(false);
-          }}
-          className="w-fit border border-gray-900 hover:border-gray-700 text-gray-400 hover:text-white rounded-full py-2.5 px-6 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer mt-4"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Start a New Scan
-        </button>
 
       </div>
     )}
