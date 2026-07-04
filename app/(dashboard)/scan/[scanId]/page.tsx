@@ -34,6 +34,11 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
 
   const [isResolving, setIsResolving] = useState(false);
   const [viewMode, setViewMode] = useState<'standard' | 'pages'>('standard');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+
+  const handleScoreCardClick = (category: string) => {
+    setCategoryFilter((prev) => (prev === category ? 'all' : category));
+  };
 
   // Poll status while scan is running
   const [scanStatus, setScanStatus] = useState<string>('queued');
@@ -255,13 +260,48 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
 
       {/* Row of Score Gauges */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
-        <ScoreCard title="Security Score" score={scan?.security_score} />
-        <ScoreCard title="SEO Score" score={scan?.seo_score} isSkipped={scan?.scan_model === 'thinkfast'} />
-        <ScoreCard title="GEO Score" score={scan?.geo_score} isSkipped={scan?.scan_model === 'thinkfast'} />
-        <ScoreCard title="Performance Score" score={scan?.performance_score} />
-        <ScoreCard title="GDPR Score" score={scan?.gdpr_score} />
-        <ScoreCard title="Accessibility Score" score={scan?.accessibility_score} />
-        <ScoreCard title="Overall Grade" score={scan?.overall_score} />
+        <ScoreCard 
+          title="Security Score" 
+          score={scan?.security_score} 
+          isActive={categoryFilter === 'security'} 
+          onClick={() => handleScoreCardClick('security')} 
+        />
+        <ScoreCard 
+          title="SEO Score" 
+          score={scan?.seo_score} 
+          isActive={categoryFilter === 'seo'} 
+          onClick={() => handleScoreCardClick('seo')} 
+        />
+        <ScoreCard 
+          title="GEO Score" 
+          score={scan?.geo_score} 
+          isActive={categoryFilter === 'geo'} 
+          onClick={() => handleScoreCardClick('geo')} 
+        />
+        <ScoreCard 
+          title="Performance Score" 
+          score={scan?.performance_score} 
+          isActive={categoryFilter === 'performance'} 
+          onClick={() => handleScoreCardClick('performance')} 
+        />
+        <ScoreCard 
+          title="GDPR Score" 
+          score={scan?.gdpr_score} 
+          isActive={categoryFilter === 'gdpr'} 
+          onClick={() => handleScoreCardClick('gdpr')} 
+        />
+        <ScoreCard 
+          title="Accessibility Score" 
+          score={scan?.accessibility_score} 
+          isActive={categoryFilter === 'accessibility'} 
+          onClick={() => handleScoreCardClick('accessibility')} 
+        />
+        <ScoreCard 
+          title="Overall Grade" 
+          score={scan?.overall_score} 
+          isActive={categoryFilter === 'all'} 
+          onClick={() => setCategoryFilter('all')} 
+        />
       </div>
 
       {/* View Mode Tab Switcher */}
@@ -303,6 +343,8 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
               selectedIssueId={selectedIssue?.id || null}
               onSelectIssue={(issue) => setSelectedIssue(issue)}
               plan={plan}
+              categoryFilter={categoryFilter}
+              setCategoryFilter={setCategoryFilter}
             />
           </div>
 
@@ -318,7 +360,13 @@ export default function ScanResultsPage({ params }: ScanResultsPageProps) {
         </div>
       ) : (
         (plan === 'pro' || plan === 'team' || scan?.page_analysis_unlocked) ? (
-          <PageInsights issues={issues} scan={scan!} />
+          <PageInsights 
+            issues={issues} 
+            scan={scan!} 
+            onMarkResolved={handleMarkResolved}
+            isResolving={isResolving}
+            plan={plan}
+          />
         ) : (
           <div className="max-w-2xl mx-auto w-full border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-8 flex flex-col items-center text-center gap-6 my-8 animate-in fade-in duration-300">
             <div className="h-16 w-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">

@@ -106,11 +106,11 @@ export async function runFullScan(
     uxAuditIssues
   ] = await Promise.all([
     runSecurityChecks(crawlData),
-    scanModel === 'thinkfast' ? Promise.resolve([]) : runSeoChecks(crawlData),
+    runSeoChecks(crawlData),
     runPerformanceChecks(crawlData),
     runGdprChecks(crawlData),
     runAccessibilityChecks(crawlData),
-    scanModel === 'thinkfast' ? Promise.resolve([]) : runGeoChecks(crawlData),
+    runGeoChecks(crawlData),
     runCodeSmellsChecks(crawlData),
     runMobileChecks(crawlData),
     runVisualRegressionChecks(crawlData),

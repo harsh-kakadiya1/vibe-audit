@@ -9,15 +9,27 @@ interface IssueListProps {
   selectedIssueId: string | null;
   onSelectIssue: (issue: Issue) => void;
   plan?: string;
+  categoryFilter?: string;
+  setCategoryFilter?: (category: string) => void;
 }
 
-export default function IssueList({ issues, selectedIssueId, onSelectIssue, plan = 'free' }: IssueListProps) {
+export default function IssueList({
+  issues,
+  selectedIssueId,
+  onSelectIssue,
+  plan = 'free',
+  categoryFilter: propCategoryFilter,
+  setCategoryFilter: propSetCategoryFilter
+}: IssueListProps) {
   const { showAlert } = useNotification();
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [localCategoryFilter, setLocalCategoryFilter] = useState<string>('all');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('open');
   const [copiedCombined, setCopiedCombined] = useState(false);
   const [copiedAll, setCopiedAll] = useState(false);
+
+  const categoryFilter = propCategoryFilter !== undefined ? propCategoryFilter : localCategoryFilter;
+  const setCategoryFilter = propSetCategoryFilter !== undefined ? propSetCategoryFilter : setLocalCategoryFilter;
 
   const filteredIssues = issues.filter((issue) => {
     if (categoryFilter !== 'all' && issue.category !== categoryFilter) return false;

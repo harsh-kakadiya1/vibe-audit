@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Issue, Scan } from '../../types';
-import { Globe, AlertTriangle, ShieldAlert, Cpu, Eye, Lock, Zap, Search, HelpCircle, CheckCircle2, Sparkles, Copy, Check, TrendingUp } from 'lucide-react';
+import { Globe, ChevronDown, ChevronRight, CheckCircle2, Sparkles, ShieldAlert, Search, Cpu, Zap, Lock, Eye, HelpCircle, TrendingUp } from 'lucide-react';
+import FixPromptBox from './FixPromptBox';
 
 interface PageInsightsProps {
   issues: Issue[];
   scan: Scan;
+  onMarkResolved: (issueId: string) => Promise<void>;
+  isResolving: boolean;
+  plan: string;
 }
 
 interface PageData {
@@ -37,9 +41,10 @@ function isStaticAsset(urlStr: string): boolean {
   }
 }
 
-export default function PageInsights({ issues, scan }: PageInsightsProps) {
-  const [selectedPageUrl, setSelectedPageUrl] = useState<string>('');
-  const [copiedAllPage, setCopiedAllPage] = useState(false);
+export default function PageInsights({ issues, scan, onMarkResolved, isResolving, plan }: PageInsightsProps) {
+  const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [expandedPages, setExpandedPages] = useState<Record<string, boolean>>({});
+  const [copiedPageUrl, setCopiedPageUrl] = useState<string | null>(null);
 
   // 1. Group issues by affected_url
   const pagesMap = new Map<string, Issue[]>();
@@ -105,20 +110,27 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
   // Sort pages by lowest score first
   pagesList.sort((a, b) => a.score - b.score);
 
-  // Set default selected page
-  const activeUrl = selectedPageUrl || pagesList[0]?.url;
-  const activePage = pagesList.find((p) => p.url === activeUrl) || pagesList[0];
+  // Set default selection and expansion
+  useEffect(() => {
+    if (pagesList.length > 0) {
+      if (Object.keys(expandedPages).length === 0) {
+        setExpandedPages({ [pagesList[0].url]: true });
+      }
+      if (!selectedIssueId) {
+        const firstPageIssues = pagesList[0].issues;
+        if (firstPageIssues && firstPageIssues.length > 0) {
+          setSelectedIssueId(firstPageIssues[0].id);
+        }
+      }
+    }
+  }, [issues]);
+
+  const selectedIssue = issues.find(i => i.id === selectedIssueId) || null;
 
   const getScoreColor = (val: number) => {
     if (val >= 90) return 'text-emerald-400 border-emerald-500/20 bg-emerald-500/5';
     if (val >= 70) return 'text-amber-400 border-amber-500/20 bg-amber-500/5';
     return 'text-rose-400 border-rose-500/20 bg-rose-500/5';
-  };
-
-  const getScoreRingColor = (val: number) => {
-    if (val >= 90) return 'stroke-emerald-400';
-    if (val >= 70) return 'stroke-amber-400';
-    return 'stroke-rose-400';
   };
 
   const getCategoryIcon = (category: string) => {
@@ -144,67 +156,6 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
     }
   };
 
-  const generatePageInsights = (page: PageData) => {
-    const insights: { type: 'alert' | 'info' | 'success'; text: string }[] = [];
-
-    if (page.issues.length === 0) {
-      insights.push({
-        type: 'success',
-        text: 'This page has a clean audit! Zero issues detected. Standard SEO, performance, and accessibility structures are fully optimized.',
-      });
-      return insights;
-    }
-
-    const categories = new Set(page.issues.map((i) => i.category));
-
-    if (categories.has('security')) {
-      const criticalSec = page.issues.some((i) => i.category === 'security' && i.severity === 'critical');
-      insights.push({
-        type: 'alert',
-        text: criticalSec
-          ? '⚠️ Critical Security Alert: Server credentials or API endpoints are exposed on this page. Immediate prompt-fix code intervention required.'
-          : '🔒 Security: Incomplete cookie flags or missing security headers (CORS/CSP) are exposing elements to scripting attacks.',
-      });
-    }
-
-    if (categories.has('geo')) {
-      insights.push({
-        type: 'info',
-        text: '🤖 AI Visibility Gap: This page lacks structured JSON-LD data or is restricted in robots.txt. Generative AI tools (SearchGPT/Gemini) will struggle to parse or quote this page.',
-      });
-    }
-
-    if (categories.has('gdpr')) {
-      insights.push({
-        type: 'alert',
-        text: '⚖️ Privacy Risk: Trackers or analytics tags are firing before cookie consent banners load, violating standard GDPR compliance guidelines.',
-      });
-    }
-
-    if (categories.has('seo')) {
-      insights.push({
-        type: 'info',
-        text: '🔍 Search Engine optimization: Underperforming metadata titles, description length, or broken anchor links found on this page.',
-      });
-    }
-
-    if (categories.has('performance')) {
-      insights.push({
-        type: 'info',
-        text: '⚡ LCP Performance: Render-blocking resources or unoptimized images are increasing loading latency. Recommended NextJS Image optimization.',
-      });
-    }
-
-    if (categories.has('accessibility')) {
-      insights.push({
-        type: 'info',
-        text: '♿ WCAG Accessibility: Form controls are missing associated labels, or interactive anchor buttons lack aria-label overlays.',
-      });
-    }
-
-    return insights;
-  };
-
   const handleCopyPagePrompt = (page: PageData) => {
     if (page.issues.length === 0) return;
     
@@ -221,199 +172,147 @@ export default function PageInsights({ issues, scan }: PageInsightsProps) {
     const promptText = `I have the following code quality and security issues on page: ${page.url}\n\n${formattedIssues}\n\nPlease generate a clean, drop-in replacement or instructions to fix these issues. Ensure all secure coding, SEO, and GDPR rules are fully respected.`;
     
     navigator.clipboard.writeText(promptText);
-    setCopiedAllPage(true);
-    setTimeout(() => setCopiedAllPage(false), 2000);
+    setCopiedPageUrl(page.url);
+    setTimeout(() => setCopiedPageUrl(null), 2000);
+  };
+
+  const togglePageExpand = (url: string) => {
+    setExpandedPages(prev => ({
+      ...prev,
+      [url]: !prev[url]
+    }));
   };
 
   return (
     <div className="grid lg:grid-cols-12 gap-8 h-[calc(100vh-200px)] min-h-[550px] w-full overflow-hidden">
-      {/* Left Column: Pages List */}
-      <div className="lg:col-span-4 flex flex-col gap-3 h-full overflow-hidden animate-in fade-in duration-200">
+      {/* Left Column: Expandable Pages Accordion */}
+      <div className="lg:col-span-5 flex flex-col gap-3 h-full overflow-hidden animate-in fade-in duration-200">
         <h3 className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase px-1">
           Audited Pages ({pagesList.length})
         </h3>
-        <div className="flex-1 flex flex-col gap-2 overflow-y-auto pr-1">
+        <div className="flex-1 flex flex-col gap-2.5 overflow-y-auto pr-2 pb-4 scrollbar-thin scrollbar-thumb-gray-800">
           {pagesList.map((page) => {
-            const isActive = page.url === activeUrl;
+            const isExpanded = !!expandedPages[page.url];
             return (
-              <button
-                key={page.url}
-                onClick={() => setSelectedPageUrl(page.url)}
-                className={`w-full text-left p-4 rounded-2xl border transition-all text-xs outline-none flex items-center justify-between gap-3 ${
-                  isActive
-                    ? 'bg-[#0c0c0b] border-[#ff6308]/60 shadow-md shadow-[#ff6308]/5 bg-[#ff6308]/5'
-                    : 'bg-transparent border-[#1f2228] hover:border-[#474747] hover:bg-white/[0.01]'
-                }`}
+              <div 
+                key={page.url} 
+                className="flex flex-col rounded-2xl border border-[#1f2228] bg-black/10 overflow-hidden"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Globe className="h-3.5 w-3.5 text-gray-500 shrink-0" />
-                    <span className="font-mono text-[11px] text-[#7d8187] font-semibold truncate block">
+                {/* Page Accordion Header */}
+                <button
+                  onClick={() => togglePageExpand(page.url)}
+                  className={`w-full text-left p-4 transition-all text-xs outline-none flex items-center justify-between gap-3 bg-[#050506]/80 hover:bg-[#0c0c0b]`}
+                >
+                  <div className="min-w-0 flex-1 flex items-center gap-2">
+                    {isExpanded ? (
+                      <ChevronDown className="h-4 w-4 text-gray-500 shrink-0" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 text-gray-500 shrink-0" />
+                    )}
+                    <Globe className="h-3.5 w-3.5 text-gray-600 shrink-0" />
+                    <span className="font-mono text-[11px] text-gray-300 font-semibold truncate block">
                       {page.path}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 mt-2">
+
+                  <div className="flex items-center gap-3 shrink-0">
                     <span className="text-[10px] text-gray-500 font-sans">
-                      {page.issues.length} {page.issues.length === 1 ? 'issue' : 'issues'} found
+                      {page.issues.length} {page.issues.length === 1 ? 'issue' : 'issues'}
                     </span>
+                    {/* Page Grade Badge */}
+                    <div className={`h-7 w-7 rounded-lg border flex items-center justify-center font-mono text-[10px] font-extrabold select-none ${getScoreColor(page.score)}`}>
+                      {page.score}
+                    </div>
                   </div>
-                </div>
- 
-                {/* Page Grade Badge */}
-                <div className={`h-8 w-8 rounded-lg border flex flex-col items-center justify-center font-mono shrink-0 select-none ${getScoreColor(page.score)}`}>
-                  <span className="text-[10px] font-extrabold">{page.score}</span>
-                </div>
-              </button>
+                </button>
+
+                {/* Page Accordion Expanded Issues List */}
+                {isExpanded && (
+                  <div className="p-3 bg-black/35 border-t border-gray-900 flex flex-col gap-2 animate-in slide-in-from-top-1 duration-150">
+                    {page.issues.length > 0 ? (
+                      <>
+                        {/* Copy merged prompt button */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCopyPagePrompt(page);
+                          }}
+                          className="w-full mb-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-gray-800 hover:border-white/50 bg-[#080809] hover:bg-black text-[10px] text-gray-400 hover:text-white font-mono uppercase tracking-wider transition duration-150 cursor-pointer"
+                        >
+                          <Sparkles className="h-3 w-3 text-amber-500 animate-pulse" />
+                          {copiedPageUrl === page.url ? 'Copied Page Prompt!' : 'Copy Page Merged Prompt'}
+                        </button>
+
+                        {/* List of issue nodes */}
+                        <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-800">
+                          {page.issues.map((issue) => {
+                            const isSelected = issue.id === selectedIssueId;
+                            return (
+                              <button
+                                key={issue.id}
+                                onClick={() => setSelectedIssueId(issue.id)}
+                                className={`w-full text-left p-3 rounded-xl border transition-all flex items-start gap-2.5 outline-none ${
+                                  isSelected
+                                    ? 'bg-[#0c0c0b] border-[#ff6308]/60 shadow-md bg-[#ff6308]/5'
+                                    : 'bg-[#030304] border-[#131417] hover:border-gray-800'
+                                }`}
+                              >
+                                <div className="mt-0.5 shrink-0">
+                                  {getCategoryIcon(issue.category)}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                                    <span
+                                      className={`px-1.5 py-0.2 rounded text-[7.5px] font-extrabold uppercase font-mono border ${
+                                        issue.severity === 'critical'
+                                          ? 'text-rose-400 bg-rose-500/10 border-rose-500/20'
+                                          : issue.severity === 'high'
+                                          ? 'text-orange-400 bg-orange-500/10 border-orange-500/20'
+                                          : issue.severity === 'medium'
+                                          ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
+                                          : 'text-blue-400 bg-blue-500/10 border-blue-500/20'
+                                      }`}
+                                    >
+                                      {issue.severity}
+                                    </span>
+                                    {issue.is_resolved && (
+                                      <span className="text-[7.5px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 border border-emerald-500/20 rounded">
+                                        Fixed
+                                      </span>
+                                    )}
+                                  </div>
+                                  <h4 className="text-[11.5px] font-sans font-medium text-gray-200 truncate leading-snug">
+                                    {issue.title}
+                                  </h4>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="py-2.5 px-3 bg-emerald-500/5 border border-emerald-500/10 rounded-xl text-[10.5px] text-emerald-400 font-sans flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                        <span>Page is clean! 0 security or performance issues detected.</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
       </div>
 
-      {/* Right Column: Page Detail & AI Insights */}
-      {activePage && (
-        <div className="lg:col-span-8 flex flex-col border border-[#1f2228] bg-black/45 backdrop-blur-md rounded-3xl p-6 shadow-lg h-full overflow-hidden animate-in fade-in duration-200">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#1f2228] pb-5 shrink-0">
-            <div className="min-w-0 flex-1">
-              <span className="font-mono text-[10px] tracking-[1.4px] text-[#7d8187] uppercase">[ Page Audit Details ]</span>
-              <h2 className="font-sans font-normal text-white text-luminous tracking-tight text-lg mt-1 truncate" style={{ letterSpacing: '-0.01em' }} title={activePage.url}>
-                {activePage.path}
-              </h2>
-              <p className="text-[11px] text-[#7d8187] font-mono truncate mt-0.5">{activePage.url}</p>
-            </div>
- 
-            {/* Score Ring */}
-            <div className="flex items-center gap-4 shrink-0">
-              <div className="relative flex items-center justify-center">
-                <svg className="w-16 h-16 transform -rotate-90">
-                  <circle cx="32" cy="32" r="26" className="stroke-gray-900" strokeWidth="3" fill="transparent" />
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="26"
-                    className={`transition-all duration-1000 ease-out ${getScoreRingColor(activePage.score)}`}
-                    strokeWidth="3"
-                    fill="transparent"
-                    strokeDasharray={2 * Math.PI * 26}
-                    strokeDashoffset={2 * Math.PI * 26 * (1 - activePage.score / 100)}
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <div className="absolute text-center">
-                  <span className="text-sm font-extrabold text-white">{activePage.score}</span>
-                </div>
-              </div>
-              <div className="flex flex-col font-sans">
-                <span className="text-xs font-bold text-gray-300">Page Health</span>
-                <span className="text-[10px] text-[#7d8187] font-mono">Score out of 100</span>
-              </div>
-            </div>
-          </div>
- 
-          {/* Scrollable details wrapper */}
-          <div className="flex-1 overflow-y-auto pr-1 flex flex-col gap-6 mt-4">
-            {/* AI Insights & Recommendations Panel */}
-            <div className="flex flex-col gap-3">
-              <h4 className="text-[10px] tracking-[1.4px] text-[#7d8187] uppercase font-mono flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-amber-400 animate-pulse" /> Page Insights & Fix Advice
-              </h4>
-              <div className="flex flex-col gap-2.5">
-                {generatePageInsights(activePage).map((insight, idx) => (
-                  <div
-                    key={idx}
-                    className={`p-3.5 rounded-xl border text-xs leading-relaxed flex items-start gap-3 ${
-                      insight.type === 'alert'
-                        ? 'bg-rose-500/5 border-rose-500/10 text-rose-300'
-                        : insight.type === 'success'
-                        ? 'bg-emerald-500/5 border-emerald-500/10 text-emerald-300'
-                        : 'bg-primary/5 border-primary/10 text-gray-300'
-                    }`}
-                  >
-                    <div className="flex-1 font-sans">{insight.text}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
- 
-            {/* Copy page merged prompt */}
-            {activePage.issues.length > 0 && (
-              <div className="bg-black/20 border border-[#1f2228] rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shrink-0">
-                <div className="flex-grow">
-                  <h5 className="text-xs font-semibold text-white flex items-center gap-1.5 font-sans">
-                    <Cpu className="h-3.5 w-3.5 text-primary" /> Merged AI Fix Prompt
-                  </h5>
-                  <p className="text-[11px] text-gray-400 mt-1 font-sans">
-                    Copy a single merged prompt containing all fixes for the issues on this page.
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleCopyPagePrompt(activePage)}
-                  className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-white/90 text-black text-xs font-medium rounded-full transition active:scale-95 cursor-pointer shadow-md"
-                >
-                  {copiedAllPage ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied!
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" /> Copy Page Prompt
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
- 
-            {/* Detailed Issues list for this page */}
-            <div className="flex flex-col gap-3">
-              <h4 className="text-[10px] tracking-[1.4px] text-[#7d8187] uppercase font-mono">
-                Issues on this page ({activePage.issues.length})
-              </h4>
-              <div className="flex flex-col gap-2 pr-1">
-                {activePage.issues.length === 0 ? (
-                  <div className="text-center py-6 border border-dashed border-gray-800 rounded-xl text-gray-500 text-xs">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-400 mx-auto mb-2" /> No issues affecting this page!
-                  </div>
-                ) : (
-                  activePage.issues.map((issue) => (
-                    <div
-                      key={issue.id}
-                      className="p-3 border border-[#1f2228] bg-black/20 rounded-2xl flex items-start gap-3"
-                    >
-                      <div className="mt-0.5 shrink-0">{getCategoryIcon(issue.category)}</div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[8px] font-extrabold uppercase font-mono border ${
-                              issue.severity === 'critical'
-                                ? 'text-rose-400 bg-rose-500/10 border-rose-500/20'
-                                : issue.severity === 'high'
-                                ? 'text-orange-400 bg-orange-500/10 border-orange-500/20'
-                                : issue.severity === 'medium'
-                                ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
-                                : 'text-blue-400 bg-blue-500/10 border-blue-500/20'
-                            }`}
-                          >
-                            {issue.severity}
-                          </span>
-                          <span className="text-[9px] text-gray-500 font-mono font-bold uppercase">
-                            {issue.category}
-                          </span>
-                          {issue.is_resolved && (
-                            <span className="text-[8px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/20 rounded-full">
-                              Fixed
-                            </span>
-                          )}
-                        </div>
-                        <h5 className="text-xs font-normal font-sans text-gray-200">{issue.title}</h5>
-                        <p className="text-[11px] text-gray-400 mt-0.5 leading-relaxed font-sans">{issue.description}</p>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Right Column: FixPromptBox for Selected Issue */}
+      <div className="lg:col-span-7 h-full overflow-hidden">
+        <FixPromptBox 
+          issue={selectedIssue} 
+          onMarkResolved={onMarkResolved} 
+          isResolving={isResolving} 
+          plan={plan} 
+        />
+      </div>
     </div>
   );
 }

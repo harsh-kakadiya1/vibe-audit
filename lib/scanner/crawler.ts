@@ -1,30 +1,127 @@
 import { CrawlData, CrawlPageData, SiteFramework } from '../../types';
 
-// Simple robots.txt parser helper
-async function getDisallowedPaths(baseUrl: string): Promise<string[]> {
+interface RobotsData {
+  disallowedPaths: string[];
+  sitemapUrls: string[];
+  rawContent: string;
+}
+
+// Fetch and parse robots.txt for disallowed paths and sitemaps
+async function getRobotsTxtData(baseUrl: string): Promise<RobotsData> {
+  const disallowedPaths: string[] = [];
+  const sitemapUrls: string[] = [];
+  let rawContent = '';
+
   try {
     const robotsUrl = new URL('/robots.txt', baseUrl).toString();
     const res = await fetch(robotsUrl, { signal: AbortSignal.timeout(5000) });
-    if (!res.ok) return [];
+    if (res.ok) {
+      rawContent = await res.text();
+      const lines = rawContent.split('\n');
+      let isWildcardUserAgent = false;
 
-    const text = await res.text();
-    const lines = text.split('\n');
-    const disallowed: string[] = [];
-    let isWildcardUserAgent = false;
-
-    for (let line of lines) {
-      line = line.trim();
-      if (line.toLowerCase().startsWith('user-agent:')) {
-        const ua = line.split(':')[1]?.trim() || '';
-        isWildcardUserAgent = ua === '*';
-      } else if (isWildcardUserAgent && line.toLowerCase().startsWith('disallow:')) {
-        const path = line.split(':').slice(1).join(':').trim();
-        if (path) disallowed.push(path);
+      for (let line of lines) {
+        line = line.trim();
+        if (line.toLowerCase().startsWith('user-agent:')) {
+          const ua = line.split(':')[1]?.trim() || '';
+          isWildcardUserAgent = ua === '*';
+        } else if (isWildcardUserAgent && line.toLowerCase().startsWith('disallow:')) {
+          const path = line.split(':').slice(1).join(':').trim();
+          if (path) disallowedPaths.push(path);
+        } else if (line.toLowerCase().startsWith('sitemap:')) {
+          const url = line.split(':').slice(1).join(':').trim();
+          if (url) sitemapUrls.push(url);
+        }
       }
     }
-    return disallowed;
   } catch {
-    return [];
+    // ignore
+  }
+
+  return { disallowedPaths, sitemapUrls, rawContent };
+}
+
+// Recursively fetch sitemaps and extract page URLs matching origin
+async function fetchUrlsFromSitemaps(
+  sitemapUrls: string[],
+  origin: string,
+  visitedSitemaps: Set<string> = new Set()
+): Promise<string[]> {
+  const urls: string[] = [];
+
+  for (const sitemapUrl of sitemapUrls) {
+    if (visitedSitemaps.has(sitemapUrl)) continue;
+    visitedSitemaps.add(sitemapUrl);
+
+    try {
+      const res = await fetch(sitemapUrl, { signal: AbortSignal.timeout(5000) });
+      if (!res.ok) continue;
+
+      const text = await res.text();
+
+      // Check if sitemap index
+      if (text.includes('<sitemapindex') || text.includes('<sitemap>')) {
+        const locRegex = /<loc>(https?:\/\/[^<]+)<\/loc>/gi;
+        const nestedSitemaps: string[] = [];
+        let match;
+        while ((match = locRegex.exec(text)) !== null) {
+          const loc = match[1].trim();
+          if (loc) nestedSitemaps.push(loc);
+        }
+        if (nestedSitemaps.length > 0) {
+          const nestedUrls = await fetchUrlsFromSitemaps(nestedSitemaps, origin, visitedSitemaps);
+          urls.push(...nestedUrls);
+        }
+      } else {
+        // Standard urlset
+        const locRegex = /<loc>(https?:\/\/[^<]+)<\/loc>/gi;
+        let match;
+        while ((match = locRegex.exec(text)) !== null) {
+          const loc = match[1].trim();
+          if (loc) {
+            try {
+              const parsedLoc = new URL(loc);
+              if (parsedLoc.origin === origin) {
+                urls.push(parsedLoc.origin + parsedLoc.pathname);
+              }
+            } catch {
+              // skip invalid
+            }
+          }
+        }
+      }
+    } catch {
+      // skip
+    }
+  }
+
+  return Array.from(new Set(urls));
+}
+
+// Fetch llms.txt content
+async function fetchLlmsTxt(origin: string): Promise<string | undefined> {
+  try {
+    const llmsUrl = new URL('/llms.txt', origin).toString();
+    const res = await fetch(llmsUrl, { signal: AbortSignal.timeout(5000) });
+    if (res.ok) {
+      return await res.text();
+    }
+  } catch {
+    // ignore
+  }
+  return undefined;
+}
+
+function normalizeUrl(urlStr: string): string {
+  try {
+    const url = new URL(urlStr);
+    let clean = url.origin + url.pathname;
+    if (clean.endsWith('/') && clean !== url.origin + '/') {
+      clean = clean.slice(0, -1);
+    }
+    return clean;
+  } catch {
+    return urlStr;
   }
 }
 
@@ -65,7 +162,7 @@ function isStaticAsset(urlStr: string): boolean {
 /** Extract all same-origin <a href> links from raw HTML */
 function extractLinks(html: string, origin: string): string[] {
   const links: string[] = [];
-  const hrefRegex = /href=["']([^"'#?]+)["']/gi;
+  const hrefRegex = /href=["']([^"']+)["']/gi;
   let match: RegExpExecArray | null;
   while ((match = hrefRegex.exec(html)) !== null) {
     const href = match[1].trim();
@@ -76,8 +173,8 @@ function extractLinks(html: string, origin: string): string[] {
         // Skip static assets
         if (isStaticAsset(resolved.href)) continue;
         
-        // Clean: only scheme + host + pathname
-        links.push(resolved.origin + resolved.pathname);
+        // Clean: only scheme + host + pathname normalized
+        links.push(normalizeUrl(resolved.href));
       }
     } catch {
       // skip invalid
@@ -119,6 +216,34 @@ function extractJsBundles(html: string, origin: string): string[] {
   return bundles;
 }
 
+/** Extract inline JS code snippets from HTML script tags */
+function extractInlineScripts(html: string): string[] {
+  const scripts: string[] = [];
+  const scriptBlockRegex = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = scriptBlockRegex.exec(html)) !== null) {
+    const content = match[1].trim();
+    if (content) {
+      scripts.push(content);
+    }
+  }
+  return scripts;
+}
+
+/** Strip HTML and extract clean plain text for content audit */
+function extractText(html: string): string {
+  let text = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ');
+  text = text.replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, ' ');
+  text = text.replace(/<[^>]+>/g, ' ');
+  text = text.replace(/&nbsp;/g, ' ')
+             .replace(/&lt;/g, '<')
+             .replace(/&gt;/g, '>')
+             .replace(/&amp;/g, '&')
+             .replace(/&quot;/g, '"')
+             .replace(/&#39;/g, "'");
+  return text.replace(/\s+/g, ' ').trim();
+}
+
 export async function crawlSite(
   url: string,
   maxPages: number = 5
@@ -126,9 +251,29 @@ export async function crawlSite(
   const parsedBase = new URL(url);
   const origin = parsedBase.origin;
 
-  const disallowedPaths = await getDisallowedPaths(origin);
+  const { disallowedPaths, sitemapUrls, rawContent: robotsTxt } = await getRobotsTxtData(origin);
 
-  const pagesToVisit: string[] = [origin];
+  // Fallback to /sitemap.xml if no sitemaps are declared in robots.txt
+  const sitemapsToFetch = [...sitemapUrls];
+  if (sitemapsToFetch.length === 0) {
+    sitemapsToFetch.push(new URL('/sitemap.xml', origin).toString());
+  }
+
+  // Fetch sitemap discovered URLs and llms.txt in parallel
+  const [sitemapDiscoveredUrls, llmsTxtContent] = await Promise.all([
+    fetchUrlsFromSitemaps(sitemapsToFetch, origin),
+    fetchLlmsTxt(origin)
+  ]);
+
+  // Seed queue with normalized main URL, then add normalized sitemap URLs
+  const pagesToVisit: string[] = [normalizeUrl(origin)];
+  for (const sUrl of sitemapDiscoveredUrls) {
+    const normalized = normalizeUrl(sUrl);
+    if (!pagesToVisit.includes(normalized)) {
+      pagesToVisit.push(normalized);
+    }
+  }
+
   const visitedPages = new Set<string>();
   const pageDataList: CrawlPageData[] = [];
   const jsBundlesSet = new Set<string>();
@@ -140,17 +285,18 @@ export async function crawlSite(
 
   while (pagesToVisit.length > 0 && htmlPagesCount < maxPages) {
     const currentUrl = pagesToVisit.shift()!;
-    if (visitedPages.has(currentUrl)) continue;
-    if (!isUrlAllowed(currentUrl, disallowedPaths)) continue;
+    const normalizedCurrent = normalizeUrl(currentUrl);
+    if (visitedPages.has(normalizedCurrent)) continue;
+    if (!isUrlAllowed(normalizedCurrent, disallowedPaths)) continue;
 
-    visitedPages.add(currentUrl);
+    visitedPages.add(normalizedCurrent);
 
     try {
       const startTime = Date.now();
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      const response = await fetch(currentUrl, {
+      const response = await fetch(normalizedCurrent, {
         signal: controller.signal,
         headers: {
           'User-Agent': 'VibeAuditScanner/1.0',
@@ -170,7 +316,7 @@ export async function crawlSite(
       });
 
       // Save root response headers for security checks
-      if (currentUrl === origin || currentUrl === `${origin}/` || currentUrl === url) {
+      if (normalizedCurrent === origin || normalizedCurrent === `${origin}/` || normalizedCurrent === normalizeUrl(url)) {
         responseHeaders = { ...headers };
       }
 
@@ -179,12 +325,25 @@ export async function crawlSite(
 
       if (contentType.includes('text/html')) {
         html = await response.text();
-        pageDataList.push({ url: currentUrl, html, status, headers, loadTimeMs });
-        networkLog.push({ url: currentUrl, method: 'GET', status, resourceType: 'document', transferSize: html.length });
+        
+        const pageText = extractText(html);
+        const pageScripts = extractInlineScripts(html);
+
+        pageDataList.push({ 
+          url: normalizedCurrent, 
+          html, 
+          status, 
+          headers, 
+          loadTimeMs,
+          text: pageText,
+          scripts: pageScripts
+        });
+        
+        networkLog.push({ url: normalizedCurrent, method: 'GET', status, resourceType: 'document', transferSize: html.length });
         htmlPagesCount++;
       } else {
         // Not an HTML page, skip DOM processing and adding to pageDataList
-        networkLog.push({ url: currentUrl, method: 'GET', status, resourceType: 'other', transferSize: 0 });
+        networkLog.push({ url: normalizedCurrent, method: 'GET', status, resourceType: 'other', transferSize: 0 });
         continue;
       }
 
@@ -203,13 +362,14 @@ export async function crawlSite(
       if (htmlPagesCount < maxPages) {
         const links = extractLinks(html, origin);
         for (const link of links) {
-          if (!visitedPages.has(link) && !pagesToVisit.includes(link)) {
-            pagesToVisit.push(link);
+          const normalizedLink = normalizeUrl(link);
+          if (!visitedPages.has(normalizedLink) && !pagesToVisit.includes(normalizedLink)) {
+            pagesToVisit.push(normalizedLink);
           }
         }
       }
     } catch (err) {
-      console.error(`Failed to crawl ${currentUrl}:`, err);
+      console.error(`Failed to crawl ${normalizedCurrent}:`, err);
     }
   }
 
@@ -220,5 +380,7 @@ export async function crawlSite(
     responseHeaders,
     networkLog,
     framework: detectedFramework,
+    robotsTxt: robotsTxt || undefined,
+    llmsTxtContent,
   };
 }

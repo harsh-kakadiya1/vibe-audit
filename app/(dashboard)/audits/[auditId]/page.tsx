@@ -206,6 +206,11 @@ export default function SingleAuditPage() {
   const [pagesScrawled, setPagesScrawled] = useState(0);
   const [issuesFound, setIssuesFound] = useState(0);
   const [secScanId, setSecScanId] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+
+  const handleScoreCardClick = (category: string) => {
+    setCategoryFilter((prev) => (prev === category ? 'all' : category));
+  };
 
   // 1. Accessibility States: Contrast ratio checker
   const [fgColor, setFgColor] = useState('#ffffff');
@@ -867,8 +872,8 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
   return (
     <div className="flex-1 flex flex-col gap-6 w-full relative z-10 select-none">
       
-      {/* 1. Unified Input Card Section (shown when NOT running and results NOT ready) */}
-      {!running && !resultReady && (
+      {/* 1. Unified Input Card Section (shown when results NOT ready) */}
+      {!resultReady && (
         <div className="relative rounded-2xl overflow-hidden border border-gray-900/60 bg-[#050506] p-6 md:p-8 shadow-2xl flex flex-col gap-6 w-full">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
           
@@ -890,8 +895,9 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
             <div className="flex items-center gap-2 bg-black border border-gray-800 p-0.5 rounded-full">
               <button
                 type="button"
+                disabled={running}
                 onClick={() => setSelectedModel('thinkfast')}
-                className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   selectedModel === 'thinkfast'
                     ? 'bg-gray-800 text-white border border-gray-700 font-bold'
                     : 'text-gray-500 hover:text-gray-300 border border-transparent'
@@ -901,8 +907,9 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
               </button>
               <button
                 type="button"
+                disabled={running}
                 onClick={() => setSelectedModel('thinkdeep')}
-                className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer ${
+                className={`rounded-full px-3 py-1 font-mono text-[9px] tracking-wider uppercase transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   selectedModel === 'thinkdeep'
                     ? 'bg-gray-800 text-white border border-gray-700 font-bold'
                     : 'text-gray-500 hover:text-gray-300 border border-transparent'
@@ -916,24 +923,27 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
           {/* Tab Selection */}
           <div className="flex gap-2 border-b border-gray-900 pb-1">
             <button
-              onClick={() => setScanTab('website')}
-              className={`px-4 py-2 font-mono text-xs tracking-wider uppercase border-b-2 transition-all cursor-pointer ${
+              onClick={() => !running && setScanTab('website')}
+              disabled={running}
+              className={`px-4 py-2 font-mono text-xs tracking-wider uppercase border-b-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                 scanTab === 'website' ? 'border-[#ff6308] text-white font-bold' : 'border-transparent text-gray-500 hover:text-gray-300'
               }`}
             >
               <Globe className="h-3 w-3 inline mr-1.5 -mt-0.5" /> Website URL
             </button>
             <button
-              onClick={() => setScanTab('github')}
-              className={`px-4 py-2 font-mono text-xs tracking-wider uppercase border-b-2 transition-all cursor-pointer ${
+              onClick={() => !running && setScanTab('github')}
+              disabled={running}
+              className={`px-4 py-2 font-mono text-xs tracking-wider uppercase border-b-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                 scanTab === 'github' ? 'border-[#ff6308] text-white font-bold' : 'border-transparent text-gray-500 hover:text-gray-300'
               }`}
             >
               <GitBranch className="h-3 w-3 inline mr-1.5 -mt-0.5" /> GitHub Repository
             </button>
             <button
-              onClick={() => setScanTab('zip')}
-              className={`px-4 py-2 font-mono text-xs tracking-wider uppercase border-b-2 transition-all cursor-pointer ${
+              onClick={() => !running && setScanTab('zip')}
+              disabled={running}
+              className={`px-4 py-2 font-mono text-xs tracking-wider uppercase border-b-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                 scanTab === 'zip' ? 'border-[#ff6308] text-white font-bold' : 'border-transparent text-gray-500 hover:text-gray-300'
               }`}
             >
@@ -950,17 +960,19 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                   <input
                     type="text"
                     value={websiteUrl}
+                    disabled={running}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="Enter website URL to crawl... (e.g. example.com)"
-                    className="w-full bg-transparent border-0 outline-none text-white text-base placeholder-[#7d8187] font-sans"
+                    className="w-full bg-transparent border-0 outline-none text-white text-base placeholder-[#7d8187] font-sans disabled:opacity-50"
                   />
 
                   {/* Auth toggle drawer for secure / crawling / conversion */}
                   {(auditId === 'secure-audit' || auditId === 'security-plus' || auditId === 'auth-crawl' || auditId === 'conversion') && (
                     <button
                       type="button"
+                      disabled={running}
                       onClick={() => setAuthEnabled(!authEnabled)}
-                      className={`shrink-0 flex items-center gap-1.5 mr-2 font-mono text-[9px] tracking-[0.8px] uppercase px-3 py-1.5 rounded-full border transition-all duration-200 ${
+                      className={`shrink-0 flex items-center gap-1.5 mr-2 font-mono text-[9px] tracking-[0.8px] uppercase px-3 py-1.5 rounded-full border transition-all duration-200 disabled:opacity-50 ${
                         authEnabled
                           ? 'border-primary/60 bg-primary/10 text-primary font-bold'
                           : 'border-gray-800 text-gray-500 hover:text-gray-300 hover:border-gray-700'
@@ -972,6 +984,7 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                   )}
 
                   <button
+                    disabled={running}
                     onClick={
                       auditId === 'secure-audit' || auditId === 'security-plus' ? handleStartScan :
                       auditId === 'hallucination' ? handleRunHallucinations :
@@ -1014,9 +1027,10 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                         <input
                           type="text"
                           value={authLoginUrl}
+                          disabled={running}
                           onChange={(e) => setAuthLoginUrl(e.target.value)}
                           placeholder="https://example.com/login"
-                          className="bg-[#050506] border border-gray-800 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 outline-none focus:border-gray-700"
+                          className="bg-[#050506] border border-gray-800 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 outline-none focus:border-gray-700 disabled:opacity-50"
                         />
                       </div>
                       <div className="flex flex-col gap-1">
@@ -1024,9 +1038,10 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                         <input
                           type="text"
                           value={authEmail}
+                          disabled={running}
                           onChange={(e) => setAuthEmail(e.target.value)}
                           placeholder="user@example.com"
-                          className="bg-[#050506] border border-gray-800 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 outline-none focus:border-gray-700"
+                          className="bg-[#050506] border border-gray-800 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 outline-none focus:border-gray-700 disabled:opacity-50"
                         />
                       </div>
                       <div className="flex flex-col gap-1">
@@ -1034,9 +1049,10 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                         <input
                           type="password"
                           value={authPassword}
+                          disabled={running}
                           onChange={(e) => setAuthPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="bg-[#050506] border border-gray-800 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 outline-none focus:border-gray-700"
+                          className="bg-[#050506] border border-gray-800 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 outline-none focus:border-gray-700 disabled:opacity-50"
                         />
                       </div>
                     </div>
@@ -1052,11 +1068,13 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                   <input
                     type="text"
                     value={githubUrl}
+                    disabled={running}
                     onChange={(e) => setGithubUrl(e.target.value)}
                     placeholder="Enter GitHub Repository URL... (e.g. https://github.com/username/repo)"
-                    className="w-full bg-transparent border-0 outline-none text-white text-base placeholder-[#7d8187] font-sans"
+                    className="w-full bg-transparent border-0 outline-none text-white text-base placeholder-[#7d8187] font-sans disabled:opacity-50"
                   />
                   <button
+                    disabled={running}
                     onClick={
                       auditId === 'secure-audit' || auditId === 'security-plus' ? handleStartScan :
                       auditId === 'hallucination' ? handleRunHallucinations :
@@ -1082,14 +1100,16 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                     <input
                       type="file"
                       accept=".zip"
+                      disabled={running}
                       onChange={handleZipUpload}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
                     />
                     <span className="text-sm text-gray-400 truncate">
                       {zipFileName || 'Upload local codebase Folder (.zip)...'}
                     </span>
                   </div>
                   <button
+                    disabled={running}
                     onClick={
                       auditId === 'secure-audit' || auditId === 'security-plus' ? handleStartScan :
                       auditId === 'hallucination' ? handleRunHallucinations :
@@ -1710,13 +1730,48 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
           <div className="flex flex-col gap-6 animate-in fade-in duration-300 w-full">
             {/* Row of Score Gauges */}
             <div className="flex items-center gap-4 overflow-x-auto pb-4 w-full scrollbar-thin scrollbar-thumb-gray-800 pr-1 shrink-0">
-              <ScoreCard title="Security Score" score={scan?.security_score} />
-              <ScoreCard title="SEO Score" score={scan?.seo_score} isSkipped={scan?.scan_model === 'thinkfast'} />
-              <ScoreCard title="GEO Score" score={scan?.geo_score} isSkipped={scan?.scan_model === 'thinkfast'} />
-              <ScoreCard title="Performance Score" score={scan?.performance_score} />
-              <ScoreCard title="GDPR Score" score={scan?.gdpr_score} />
-              <ScoreCard title="Accessibility Score" score={scan?.accessibility_score} />
-              <ScoreCard title="Overall Grade" score={scan?.overall_score} />
+              <ScoreCard 
+                title="Security Score" 
+                score={scan?.security_score} 
+                isActive={categoryFilter === 'security'} 
+                onClick={() => handleScoreCardClick('security')} 
+              />
+              <ScoreCard 
+                title="SEO Score" 
+                score={scan?.seo_score} 
+                isActive={categoryFilter === 'seo'} 
+                onClick={() => handleScoreCardClick('seo')} 
+              />
+              <ScoreCard 
+                title="GEO Score" 
+                score={scan?.geo_score} 
+                isActive={categoryFilter === 'geo'} 
+                onClick={() => handleScoreCardClick('geo')} 
+              />
+              <ScoreCard 
+                title="Performance Score" 
+                score={scan?.performance_score} 
+                isActive={categoryFilter === 'performance'} 
+                onClick={() => handleScoreCardClick('performance')} 
+              />
+              <ScoreCard 
+                title="GDPR Score" 
+                score={scan?.gdpr_score} 
+                isActive={categoryFilter === 'gdpr'} 
+                onClick={() => handleScoreCardClick('gdpr')} 
+              />
+              <ScoreCard 
+                title="Accessibility Score" 
+                score={scan?.accessibility_score} 
+                isActive={categoryFilter === 'accessibility'} 
+                onClick={() => handleScoreCardClick('accessibility')} 
+              />
+              <ScoreCard 
+                title="Overall Grade" 
+                score={scan?.overall_score} 
+                isActive={categoryFilter === 'all'} 
+                onClick={() => setCategoryFilter('all')} 
+              />
             </div>
 
             {/* View Mode Tab Switcher */}
@@ -1751,6 +1806,8 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
                     selectedIssueId={selectedIssue?.id || null}
                     onSelectIssue={(issue) => setSelectedIssue(issue)}
                     plan={plan}
+                    categoryFilter={categoryFilter}
+                    setCategoryFilter={setCategoryFilter}
                   />
                 </div>
                 <div className="lg:col-span-7 h-full overflow-hidden">
@@ -1764,7 +1821,13 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
               </div>
             ) : (
               (plan === 'pro' || plan === 'team' || scan?.page_analysis_unlocked) ? (
-                <PageInsights issues={issues} scan={scan!} />
+                <PageInsights 
+                  issues={issues} 
+                  scan={scan!} 
+                  onMarkResolved={handleMarkResolved}
+                  isResolving={isResolving}
+                  plan={plan}
+                />
               ) : (
                 <div className="max-w-2xl mx-auto w-full border border-gray-900 bg-black/45 backdrop-blur-md rounded-3xl p-8 flex flex-col items-center text-center gap-6 my-8 animate-in fade-in duration-300">
                   <div className="h-16 w-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
