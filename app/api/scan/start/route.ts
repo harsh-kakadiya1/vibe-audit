@@ -3,11 +3,28 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentUser } from '../../../../lib/auth';
 import { runScanJobDirect } from '../../../../lib/scanner/workerService';
 import { getProfileById, findOrCreateSite, createScan, updateProfileScanLimits, updateProfileCredits } from '../../../../lib/db/service';
+import { isSafeHostname } from '@/lib/scanner/securityUtils';
+import { checkRateLimit, getClientIp } from '../../../../lib/rateLimiter';
 
 export const maxDuration = 300; // Extend max Vercel function duration to 5 min
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limitResult = await checkRateLimit(`rate_limit:scan_start:${ip}`, 10, 60);
+
+    const headers = new Headers();
+    headers.set('X-RateLimit-Limit', String(limitResult.limit));
+    headers.set('X-RateLimit-Remaining', String(limitResult.remaining));
+    headers.set('X-RateLimit-Reset', String(Math.ceil(limitResult.reset / 1000)));
+
+    if (!limitResult.success) {
+      headers.set('Retry-After', String(Math.ceil((limitResult.reset - Date.now()) / 1000)));
+      return NextResponse.json(
+        { error: 'Too many scan requests. Please try again in a minute.' },
+        { status: 429, headers }
+      );
+    }
     const { 
       url, 
       siteId, 
@@ -30,11 +47,18 @@ export async function POST(req: NextRequest) {
       }
 
       // Validate URL format
+      let parsed: URL;
       try {
-        const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
+        parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
         targetUrl = parsed.toString();
       } catch {
         return NextResponse.json({ error: 'Invalid URL format' }, { status: 400 });
+      }
+
+      // Prevent SSRF: block local/private hosts
+      const isSafe = await isSafeHostname(parsed.hostname);
+      if (!isSafe) {
+        return NextResponse.json({ error: 'Scanning local or private networks is not allowed' }, { status: 400 });
       }
     }
 

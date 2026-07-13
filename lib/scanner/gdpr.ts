@@ -1,4 +1,5 @@
 import { CrawlData, IssueDraft } from '../../types';
+import { safeFetch } from './securityUtils';
 
 export async function runGdprChecks(data: CrawlData): Promise<IssueDraft[]> {
   const issues: IssueDraft[] = [];
@@ -149,7 +150,7 @@ async function checkDataLeaks(data: CrawlData, add: (i: IssueDraft) => void) {
 
   for (const endpoint of endpoints) {
     try {
-      const res = await fetch(`${origin}${endpoint}`, { signal: AbortSignal.timeout(4000) });
+      const res = await safeFetch(`${origin}${endpoint}`, { signal: AbortSignal.timeout(4000) });
       if (res.status === 200) {
         const ct = res.headers.get('content-type') || '';
         if (ct.includes('application/json')) {

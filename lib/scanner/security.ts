@@ -1,4 +1,5 @@
 import { CrawlData, IssueDraft } from '../../types';
+import { safeFetch } from './securityUtils';
 
 export async function runSecurityChecks(data: CrawlData): Promise<IssueDraft[]> {
   const issues: IssueDraft[] = [];
@@ -50,7 +51,7 @@ async function checkExposedApiKeys(data: CrawlData, add: (i: IssueDraft) => void
 
   for (const bundleUrl of data.jsBundles) {
     try {
-      const res = await fetch(bundleUrl);
+      const res = await safeFetch(bundleUrl);
       if (!res.ok) continue;
       const text = await res.text();
 
@@ -91,7 +92,7 @@ async function checkMissingAuthOnApiRoutes(data: CrawlData, add: (i: IssueDraft)
   for (const route of commonApiRoutes) {
     try {
       const url = `${origin}${route}`;
-      const res = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
+      const res = await safeFetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
 
       // If returning 200 OK and JSON containing data that doesn't look like an auth error page
       if (res.status === 200) {
@@ -136,7 +137,7 @@ async function checkSqlInjection(data: CrawlData, add: (i: IssueDraft) => void) 
   for (const testUrl of testUrls) {
     for (const payload of payloads) {
       try {
-        const res = await fetch(`${testUrl}${encodeURIComponent(payload)}`);
+        const res = await safeFetch(`${testUrl}${encodeURIComponent(payload)}`);
 
         // If it throws server error 500, it might be database query failing due to unescaped input
         if (res.status === 500) {
@@ -187,7 +188,7 @@ function checkMissingSecurityHeaders(data: CrawlData, add: (i: IssueDraft) => vo
 async function checkCorsPolicy(data: CrawlData, add: (i: IssueDraft) => void) {
   const origin = new URL(data.url).origin;
   try {
-    const res = await fetch(`${origin}/api/hello`, {
+    const res = await safeFetch(`${origin}/api/hello`, {
       method: 'OPTIONS',
       headers: {
         'Origin': 'https://evil.com',
@@ -221,7 +222,7 @@ async function checkNoRateLimiting(data: CrawlData, add: (i: IssueDraft) => void
 
   try {
     const requests = Array.from({ length: 20 }).map(() =>
-      fetch(url, { method: 'GET' }).then(res => res.status)
+      safeFetch(url, { method: 'GET' }).then(res => res.status)
     );
     const statuses = await Promise.all(requests);
     successCount = statuses.filter(s => s === 200).length;
@@ -248,7 +249,7 @@ async function checkHttpsRedirect(data: CrawlData, add: (i: IssueDraft) => void)
     if (url.protocol === 'https:') {
       const httpUrl = `http://${url.host}${url.pathname}${url.search}`;
 
-      const res = await fetch(httpUrl, { redirect: 'manual' });
+      const res = await safeFetch(httpUrl, { redirect: 'manual' });
       const status = res.status;
       const location = res.headers.get('location') || '';
 
@@ -310,7 +311,7 @@ function checkCookieFlags(data: CrawlData, add: (i: IssueDraft) => void) {
 async function checkDependencyVersions(data: CrawlData, add: (i: IssueDraft) => void) {
   const origin = new URL(data.url).origin;
   try {
-    const res = await fetch(`${origin}/package.json`);
+    const res = await safeFetch(`${origin}/package.json`);
     if (res.ok) {
       const pkg = await res.json();
 

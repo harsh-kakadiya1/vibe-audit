@@ -12,11 +12,29 @@ import { promisify } from 'util';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { extractZipSecurely, isSafeHostname } from '@/lib/scanner/securityUtils';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimiter';
 
 const execAsync = promisify(exec);
 const apiKey = process.env.GROQ_API_KEY || '';
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limitResult = await checkRateLimit(`rate_limit:hallucinations_scan:${ip}`, 10, 60);
+
+  const headers = new Headers();
+  headers.set('X-RateLimit-Limit', String(limitResult.limit));
+  headers.set('X-RateLimit-Remaining', String(limitResult.remaining));
+  headers.set('X-RateLimit-Reset', String(Math.ceil(limitResult.reset / 1000)));
+
+  if (!limitResult.success) {
+    headers.set('Retry-After', String(Math.ceil((limitResult.reset - Date.now()) / 1000)));
+    return NextResponse.json(
+      { error: 'Too many scan requests. Please try again in a minute.' },
+      { status: 429, headers }
+    );
+  }
+
   let tempDir: string | null = null;
   try {
     const { mode, repoUrl, zipData, zipFileName, websiteUrl } = await req.json();
@@ -64,28 +82,40 @@ export async function POST(req: NextRequest) {
       fs.mkdirSync(tempDir, { recursive: true });
 
       const buffer = Buffer.from(zipData.split(',')[1] || zipData, 'base64');
-      const zipPath = path.join(tempDir, zipFileName || 'project.zip');
+      // Save under a hardcoded safe name to prevent path traversal/command injection on disk write
+      const zipPath = path.join(tempDir, 'project.zip');
       fs.writeFileSync(zipPath, buffer);
 
+      // Extract ZIP securely using our pure JS helper
       try {
-        if (process.platform === 'win32') {
-          await execAsync(`powershell -Command "Expand-Archive -Path '${zipPath}' -DestinationPath '${tempDir}' -Force"`);
-        } else {
-          await execAsync(`unzip -o "${zipPath}" -d "${tempDir}"`);
-        }
+        extractZipSecurely(zipPath, tempDir);
         fs.unlinkSync(zipPath);
       } catch (extractError: any) {
         console.error('ZIP extraction failed:', extractError);
         if (tempDir && fs.existsSync(tempDir)) {
           fs.rmSync(tempDir, { recursive: true, force: true });
         }
-        return NextResponse.json({ error: 'Failed to extract ZIP file. Ensure it is a valid compressed archive.' }, { status: 500 });
+        return NextResponse.json({ 
+          error: extractError.message || 'Failed to extract ZIP file. Ensure it is a valid compressed archive.' 
+        }, { status: 500 });
       }
 
       scanPath = tempDir;
     } else if (mode === 'url') {
       if (!websiteUrl) {
         return NextResponse.json({ error: 'Website URL is required' }, { status: 400 });
+      }
+
+      let parsed: URL;
+      try {
+        parsed = new URL(websiteUrl.startsWith('http') ? websiteUrl : `https://${websiteUrl}`);
+      } catch {
+        return NextResponse.json({ error: 'Invalid URL format' }, { status: 400 });
+      }
+
+      const isSafe = await isSafeHostname(parsed.hostname);
+      if (!isSafe) {
+        return NextResponse.json({ error: 'Scanning local or private networks is not allowed' }, { status: 400 });
       }
 
       console.log(`[Hallucinations API] Crawling website: ${websiteUrl}`);

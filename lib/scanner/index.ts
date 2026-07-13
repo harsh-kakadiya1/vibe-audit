@@ -23,6 +23,7 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs';
 import path from 'path';
+import { extractZipSecurely } from './securityUtils';
 
 const execAsync = promisify(exec);
 
@@ -243,13 +244,9 @@ export async function runCodebaseScan(options: {
     } else if (options.mode === 'zip' && options.zipData) {
       console.log(`[CodebaseScan] Extracting ZIP into ${tempDir}`);
       const buffer = Buffer.from(options.zipData.split(',')[1] || options.zipData, 'base64');
-      const zipPath = path.join(tempDir, options.zipFileName || 'project.zip');
+      const zipPath = path.join(tempDir, 'project.zip');
       fs.writeFileSync(zipPath, buffer);
-      if (process.platform === 'win32') {
-        await execAsync(`powershell -Command "Expand-Archive -Path '${zipPath}' -DestinationPath '${tempDir}' -Force"`);
-      } else {
-        await execAsync(`unzip -o "${zipPath}" -d "${tempDir}"`);
-      }
+      extractZipSecurely(zipPath, tempDir);
       fs.unlinkSync(zipPath);
     }
 

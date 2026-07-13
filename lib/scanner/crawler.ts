@@ -1,4 +1,5 @@
 import { CrawlData, CrawlPageData, SiteFramework } from '../../types';
+import { safeFetch } from './securityUtils';
 
 interface RobotsData {
   disallowedPaths: string[];
@@ -14,7 +15,7 @@ async function getRobotsTxtData(baseUrl: string): Promise<RobotsData> {
 
   try {
     const robotsUrl = new URL('/robots.txt', baseUrl).toString();
-    const res = await fetch(robotsUrl, { signal: AbortSignal.timeout(5000) });
+    const res = await safeFetch(robotsUrl, { signal: AbortSignal.timeout(5000) });
     if (res.ok) {
       rawContent = await res.text();
       const lines = rawContent.split('\n');
@@ -54,7 +55,7 @@ async function fetchUrlsFromSitemaps(
     visitedSitemaps.add(sitemapUrl);
 
     try {
-      const res = await fetch(sitemapUrl, { signal: AbortSignal.timeout(5000) });
+      const res = await safeFetch(sitemapUrl, { signal: AbortSignal.timeout(5000) });
       if (!res.ok) continue;
 
       const text = await res.text();
@@ -102,7 +103,7 @@ async function fetchUrlsFromSitemaps(
 async function fetchLlmsTxt(origin: string): Promise<string | undefined> {
   try {
     const llmsUrl = new URL('/llms.txt', origin).toString();
-    const res = await fetch(llmsUrl, { signal: AbortSignal.timeout(5000) });
+    const res = await safeFetch(llmsUrl, { signal: AbortSignal.timeout(5000) });
     if (res.ok) {
       return await res.text();
     }
@@ -296,7 +297,7 @@ export async function crawlSite(
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      const response = await fetch(normalizedCurrent, {
+      const response = await safeFetch(normalizedCurrent, {
         signal: controller.signal,
         headers: {
           'User-Agent': 'VibeAuditScanner/1.0',

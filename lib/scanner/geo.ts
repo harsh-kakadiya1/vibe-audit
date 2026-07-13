@@ -1,4 +1,5 @@
 import { CrawlData, IssueDraft } from '../../types';
+import { safeFetch } from './securityUtils';
 
 export async function runGeoChecks(data: CrawlData): Promise<IssueDraft[]> {
   const issues: IssueDraft[] = [];
@@ -88,7 +89,7 @@ async function checkRobotsTxtForAIBots(data: CrawlData, add: (i: IssueDraft) => 
   const robotsUrl = `${origin}/robots.txt`;
 
   try {
-    const res = await fetch(robotsUrl);
+    const res = await safeFetch(robotsUrl);
     if (!res.ok) return; // if no robots.txt, default is allow-all (which is fine for AI bots)
 
     const text = await res.text();

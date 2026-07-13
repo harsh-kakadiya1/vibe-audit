@@ -1,4 +1,5 @@
 import { CrawlData, IssueDraft } from '../../types';
+import { safeFetch } from './securityUtils';
 
 export async function runSeoChecks(data: CrawlData): Promise<IssueDraft[]> {
   const issues: IssueDraft[] = [];
@@ -229,7 +230,7 @@ async function checkSitemapXml(data: CrawlData, add: (i: IssueDraft) => void) {
   const origin = new URL(data.url).origin;
   const sitemapUrl = `${origin}/sitemap.xml`;
   try {
-    const res = await fetch(sitemapUrl);
+    const res = await safeFetch(sitemapUrl);
     if (!res.ok) {
       add({
         category: 'seo',
@@ -263,7 +264,7 @@ async function checkRobotsTxt(data: CrawlData, add: (i: IssueDraft) => void) {
   const origin = new URL(data.url).origin;
   const robotsUrl = `${origin}/robots.txt`;
   try {
-    const res = await fetch(robotsUrl);
+    const res = await safeFetch(robotsUrl);
     if (!res.ok) {
       add({
         category: 'seo',
@@ -321,7 +322,7 @@ async function checkBrokenLinks(data: CrawlData, add: (i: IssueDraft) => void) {
 
   for (const link of listToCheck) {
     try {
-      const res = await fetch(link, { method: 'HEAD', timeout: 5000 } as any);
+      const res = await safeFetch(link, { method: 'HEAD', signal: AbortSignal.timeout(5000) } as any);
       if (res.status === 404) {
         brokenLinks.push(link);
       }
