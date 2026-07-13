@@ -14,6 +14,7 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
   const lastScan = site.scans && site.scans.length > 0 ? site.scans[0] : null;
 
   const [imgError, setImgError] = React.useState(false);
+  const [favSrc, setFavSrc] = React.useState('');
 
   let domain = '';
   try {
@@ -22,7 +23,21 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
   } catch (e) {
     domain = site.url;
   }
-  const faviconUrl = `https://www.google.com/s2/favicons?sz=64&domain=${domain}`;
+
+  React.useEffect(() => {
+    if (domain) {
+      setFavSrc(`https://www.google.com/s2/favicons?sz=64&domain=${domain}`);
+    }
+  }, [domain]);
+
+  const handleImageError = () => {
+    const ddgUrl = `https://icons.duckduckgo.com/ip3/${domain}.ico`;
+    if (favSrc !== ddgUrl) {
+      setFavSrc(ddgUrl);
+    } else {
+      setImgError(true);
+    }
+  };
 
   const getScoreColor = (val: number | undefined) => {
     if (val === undefined || val === null) return 'text-gray-500 border-gray-800 bg-gray-900/40';
@@ -66,12 +81,12 @@ export default function SiteCard({ site, onRescan, isRescanning }: SiteCardProps
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="h-10 w-10 rounded-none bg-gray-900/80 border border-gray-800 flex items-center justify-center shrink-0 group-hover:border-primary/40 group-hover:bg-primary/5 transition-all duration-300 overflow-hidden">
-            {!imgError && domain ? (
+            {!imgError && domain && favSrc ? (
               <img
-                src={faviconUrl}
+                src={favSrc}
                 alt={`${domain} favicon`}
                 className="h-5 w-5 object-contain group-hover:scale-110 transition-transform duration-300"
-                onError={() => setImgError(true)}
+                onError={handleImageError}
               />
             ) : (
               <Globe className="h-5 w-5 text-primary group-hover:scale-110 transition-transform duration-300" />
