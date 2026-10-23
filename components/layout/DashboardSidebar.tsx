@@ -52,11 +52,19 @@ export default function DashboardSidebar({ userEmail, userPlan, isAdmin }: Dashb
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [auditsExpanded, setAuditsExpanded] = useState(true);
+  const [featureFlags, setFeatureFlags] = useState<Record<string, boolean>>({});
 
-  // Persist collapse state
+  // Persist collapse state & fetch feature flags
   useEffect(() => {
     const saved = localStorage.getItem('sidebar-collapsed');
     if (saved === 'true') setCollapsed(true);
+
+    fetch('/api/features')
+      .then(res => res.json())
+      .then(data => {
+        if (data.features) setFeatureFlags(data.features);
+      })
+      .catch(() => {});
   }, []);
 
   const toggleCollapse = () => {
@@ -134,7 +142,7 @@ export default function DashboardSidebar({ userEmail, userPlan, isAdmin }: Dashb
 
           {(!collapsed ? auditsExpanded : false) && (
             <div className="flex flex-col gap-0.5 pl-1.5 transition-all">
-              {AUDIT_TOOLS.map(({ href, label, icon: Icon }) => {
+              {AUDIT_TOOLS.filter(({ id }) => isAdmin || featureFlags[id] !== false).map(({ id, href, label, icon: Icon }) => {
                 const active = isActive(href);
                 return (
                   <Link
@@ -148,7 +156,7 @@ export default function DashboardSidebar({ userEmail, userPlan, isAdmin }: Dashb
                     }`}
                   >
                     <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#ff6308]' : ''}`} />
-                    <span className="text-[11px] font-sans truncate">{label}</span>
+                    <span className="text-[11px] font-sans truncate flex-1">{label}</span>
                   </Link>
                 );
               })}
@@ -157,7 +165,7 @@ export default function DashboardSidebar({ userEmail, userPlan, isAdmin }: Dashb
 
           {collapsed && (
             <div className="flex flex-col items-center gap-2 mt-1">
-              {AUDIT_TOOLS.map(({ href, label, icon: Icon }) => {
+              {AUDIT_TOOLS.filter(({ id }) => isAdmin || featureFlags[id] !== false).map(({ id, href, label, icon: Icon }) => {
                 const active = isActive(href);
                 return (
                   <Link
@@ -177,29 +185,31 @@ export default function DashboardSidebar({ userEmail, userPlan, isAdmin }: Dashb
         </div>
 
         {/* 3. Prompt Library */}
-        <Link
-          href="/prompts"
-          onClick={() => setMobileOpen(false)}
-          title={collapsed ? 'Prompt Library' : undefined}
-          className={`group flex items-center gap-2.5 px-2 py-2 rounded-lg transition-all duration-150 relative border ${
-            isActive('/prompts')
-              ? 'bg-[#ff6308]/10 text-white border-[#ff6308]/30'
-              : 'text-[#7d8187] hover:text-white hover:bg-white/5 border-transparent'
-          }`}
-        >
-          {isActive('/prompts') && (
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-[#ff6308] rounded-r-full" />
-          )}
-          <BookOpen className={`h-4 w-4 shrink-0 ${isActive('/prompts') ? 'text-[#ff6308]' : ''}`} />
-          {!collapsed && (
-            <>
-              <span className="text-[12px] font-sans font-medium flex-1">Prompt Library</span>
-              <span className="font-mono text-[8px] tracking-[0.5px] uppercase px-1.5 py-0.5 rounded-full border text-emerald-400 bg-emerald-500/10 border-emerald-500/20">
-                14
-              </span>
-            </>
-          )}
-        </Link>
+        {(isAdmin || featureFlags['prompts'] !== false) && (
+          <Link
+            href="/prompts"
+            onClick={() => setMobileOpen(false)}
+            title={collapsed ? 'Prompt Library' : undefined}
+            className={`group flex items-center gap-2.5 px-2 py-2 rounded-lg transition-all duration-150 relative border ${
+              isActive('/prompts')
+                ? 'bg-[#ff6308]/10 text-white border-[#ff6308]/30'
+                : 'text-[#7d8187] hover:text-white hover:bg-white/5 border-transparent'
+            }`}
+          >
+            {isActive('/prompts') && (
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-[#ff6308] rounded-r-full" />
+            )}
+            <BookOpen className={`h-4 w-4 shrink-0 ${isActive('/prompts') ? 'text-[#ff6308]' : ''}`} />
+            {!collapsed && (
+              <>
+                <span className="text-[12px] font-sans font-medium flex-1">Prompt Library</span>
+                <span className="font-mono text-[8px] tracking-[0.5px] uppercase px-1.5 py-0.5 rounded-full border text-emerald-400 bg-emerald-500/10 border-emerald-500/20">
+                  14
+                </span>
+              </>
+            )}
+          </Link>
+        )}
 
         {/* 4. Settings */}
         <Link

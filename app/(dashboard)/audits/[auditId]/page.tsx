@@ -205,8 +205,25 @@ export default function SingleAuditPage() {
   const [scanStatus, setScanStatus] = useState<string>('queued');
   const [pagesScrawled, setPagesScrawled] = useState(0);
   const [issuesFound, setIssuesFound] = useState(0);
-  const [secScanId, setSecScanId] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [secScanId, setSecScanId] = useState<string | null>(null);
+  const [featureAccessible, setFeatureAccessible] = useState<boolean>(true);
+  const [checkingFeatureAccess, setCheckingFeatureAccess] = useState<boolean>(true);
+
+  // Verify feature accessibility for current user
+  useEffect(() => {
+    fetch('/api/features')
+      .then(res => res.json())
+      .then(data => {
+        if (data.isAdmin) {
+          setFeatureAccessible(true);
+        } else if (data.features && data.features[auditId] === false) {
+          setFeatureAccessible(false);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setCheckingFeatureAccess(false));
+  }, [auditId]);
 
   const handleScoreCardClick = (category: string) => {
     setCategoryFilter((prev) => (prev === category ? 'all' : category));
@@ -868,6 +885,29 @@ const dbUrl = "postgresql://db_user:password123@neon-host.com/neondb";`);
   }
 
   const Icon = metadata.icon;
+
+  if (!featureAccessible && !checkingFeatureAccess) {
+    return (
+      <div className="border border-[#1f2228] bg-[#0c0c0b] p-8 sm:p-12 text-center flex flex-col items-center gap-4 rounded-none my-8 max-w-xl mx-auto shadow-2xl">
+        <div className="h-12 w-12 border border-amber-500/30 bg-amber-500/10 flex items-center justify-center text-amber-500 rounded-none">
+          <Lock className="h-6 w-6" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="font-mono text-[10px] tracking-[1.4px] text-amber-500 uppercase font-bold">Access Restricted</span>
+          <h2 className="font-sans font-normal text-white text-xl tracking-tight">Feature Currently Disabled</h2>
+          <p className="font-sans text-xs text-[#7d8187] leading-relaxed max-w-md">
+            The "{metadata?.name || auditId}" audit module is currently disabled by system administrators or restricted for your account. Please check back later or contact your administrator.
+          </p>
+        </div>
+        <Link
+          href="/dashboard"
+          className="rounded-full bg-white hover:bg-neutral-200 text-black font-sans font-semibold text-[12px] px-6 py-2 transition-colors mt-2"
+        >
+          Return to Dashboard
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 flex flex-col gap-6 w-full relative z-10 select-none">

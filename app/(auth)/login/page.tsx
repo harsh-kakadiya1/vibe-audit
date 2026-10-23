@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
 import { Mail, Lock, RefreshCw, AlertCircle, Copy, Check } from 'lucide-react';
@@ -28,6 +27,17 @@ function LoginForm() {
     setTimeout(() => setCopiedText(null), 2000);
   };
 
+  const getDashboardDestination = () => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const targetUrl = params.get('targetUrl') || localStorage.getItem('pendingAuditUrl');
+      if (targetUrl) {
+        return `/dashboard?targetUrl=${encodeURIComponent(targetUrl)}`;
+      }
+    }
+    return '/dashboard';
+  };
+
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       setGoogleLoading(true);
@@ -44,7 +54,7 @@ function LoginForm() {
           throw new Error(data.error || 'Failed to authenticate with Google');
         }
 
-        router.push('/dashboard');
+        router.push(getDashboardDestination());
         router.refresh();
       } catch (err: any) {
         setError(err?.message || 'Google login failed. Please try again.');
@@ -75,7 +85,7 @@ function LoginForm() {
         throw new Error(data.error || 'Login failed.');
       }
 
-      router.push('/dashboard');
+      router.push(getDashboardDestination());
       router.refresh();
     } catch (err: any) {
       setError(err.message || 'Invalid email or password.');

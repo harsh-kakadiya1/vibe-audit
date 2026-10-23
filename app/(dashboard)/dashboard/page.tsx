@@ -104,223 +104,174 @@ export default function DashboardPage() {
     }
   };
 
+  const [featureFlags, setFeatureFlags] = useState<Record<string, boolean>>({});
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/features')
+      .then(res => res.json())
+      .then(data => {
+        if (data.features) setFeatureFlags(data.features);
+        if (data.isAdmin) setIsAdmin(true);
+      })
+      .catch(() => {});
+
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const targetUrl = params.get('targetUrl') || localStorage.getItem('pendingAuditUrl');
+      if (targetUrl) {
+        setWebsiteUrl(targetUrl);
+        setScanTab('website');
+        try {
+          localStorage.removeItem('pendingAuditUrl');
+        } catch (_) {}
+        setTimeout(() => {
+          if (inputSectionRef.current) {
+            inputSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 350);
+      }
+    }
+  }, []);
+
+  const ALL_TOOL_CARDS = [
+    {
+      id: 'secure-audit',
+      href: '/audits/secure-audit',
+      icon: ShieldCheck,
+      title: 'Secure Auditor',
+      badge: 'Ready',
+      badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      description: 'Lighthouse and security compliance crawler for web deployments.'
+    },
+    {
+      id: 'compare',
+      href: '/compare',
+      icon: Swords,
+      title: 'Competitor Benchmark',
+      badge: 'Ready',
+      badgeClass: 'bg-primary/10 text-primary border-primary/20',
+      description: 'Compare diagnostics scores and issues side-by-side with rival domains.'
+    },
+    {
+      id: 'hallucination',
+      href: '/audits/hallucination',
+      icon: Cpu,
+      title: 'AI Hallucination Detector',
+      badge: 'New',
+      badgeClass: 'bg-primary/10 text-primary border-primary/20',
+      description: 'Catch fake credentials, boilerplate lorem-ipsum, and dead links.'
+    },
+    {
+      id: 'conversion',
+      href: '/audits/conversion',
+      icon: BarChart3,
+      title: 'Conversion Optimizer',
+      badge: 'Live',
+      badgeClass: 'bg-primary/10 text-primary border-primary/20',
+      description: 'Analyze forms, CTA alignments, and visual hierarchy to boost sales conversions.'
+    },
+    {
+      id: 'auth-crawl',
+      href: '/audits/auth-crawl',
+      icon: Lock,
+      title: 'Authenticated Crawling',
+      badge: 'Secure',
+      badgeClass: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+      description: 'Audit protected routes, dashboards, and settings via user login flows.'
+    },
+    {
+      id: 'ux-audit',
+      href: '/audits/ux-audit',
+      icon: Eye,
+      title: 'AI UX Auditor',
+      badge: 'Insight',
+      badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      description: 'Evaluate page responsiveness, spacing consistency, and visual layout vibes.'
+    },
+    {
+      id: 'code-smells',
+      href: '/audits/code-smells',
+      icon: Layers,
+      title: 'Code Smell Detector',
+      badge: 'AST Scan',
+      badgeClass: 'bg-primary/10 text-primary border-primary/20',
+      description: 'Find React anti-patterns, duplicate logic, and unused dependencies.'
+    },
+    {
+      id: 'accessibility',
+      href: '/audits/accessibility',
+      icon: HelpCircle,
+      title: 'Accessibility Audit',
+      badge: 'WCAG',
+      badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      description: 'Scan page structure against ARIA roles, color contrast, and keyboard navigation.'
+    },
+    {
+      id: 'mobile',
+      href: '/audits/mobile',
+      icon: Globe,
+      title: 'Mobile Responsiveness',
+      badge: 'Viewport',
+      badgeClass: 'bg-primary/10 text-primary border-primary/20',
+      description: 'Inspect rendering adjustments on custom simulated screens and aspect ratios.'
+    },
+    {
+      id: 'visual-regression',
+      href: '/audits/visual-regression',
+      icon: EyeOff,
+      title: 'Visual Regression',
+      badge: 'Layout',
+      badgeClass: 'bg-red-500/10 text-red-400 border-red-500/20',
+      description: 'Detect drift in UI components, button overlays, and color code drifts.'
+    },
+    {
+      id: 'dependency',
+      href: '/audits/dependency',
+      icon: FileCode,
+      title: 'Dependency Integrity',
+      badge: 'Supply Chain',
+      badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      description: 'Audit package files for obsolete APIs and vulnerability paths.'
+    },
+    {
+      id: 'deployment',
+      href: '/audits/deployment',
+      icon: CheckCircle,
+      title: 'Deployment Guard',
+      badge: 'Active',
+      badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+      description: 'Pre-flight crawl checks, server headers, and domain SSL validations.'
+    },
+  ];
+
+  const visibleToolCards = ALL_TOOL_CARDS.filter(
+    (tool) => isAdmin || featureFlags[tool.id] !== false
+  );
+
   const renderToolCards = (setIndex: number) => (
     <>
-      {/* Tool 1: Secure Auditor */}
-      <Link
-        key={`secure-auditor-${setIndex}`}
-        href="/audits/secure-audit"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <ShieldCheck className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Secure Auditor</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Ready</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Lighthouse and security compliance crawler for web deployments.</p>
-        </div>
-      </Link>
-
-      {/* Tool 2: Competitor Benchmark */}
-      <Link
-        key={`compare-${setIndex}`}
-        href="/compare"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <Swords className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Competitor Benchmark</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Ready</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Compare diagnostics scores and issues side-by-side with rival domains.</p>
-        </div>
-      </Link>
-
-      {/* Tool 3: AI Hallucination Detector */}
-      <Link
-        key={`hallucinations-${setIndex}`}
-        href="/audits/hallucination"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <Cpu className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>AI Hallucination Detector</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">New</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Catch fake credentials, boilerplate lorem-ipsum, and dead links.</p>
-        </div>
-      </Link>
-
-      {/* Tool 4: Conversion Optimizer */}
-      <Link
-        key={`conversion-${setIndex}`}
-        href="/audits/conversion"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <BarChart3 className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Conversion Optimizer</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Live</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Analyze forms, CTA alignments, and visual hierarchy to boost sales conversions.</p>
-        </div>
-      </Link>
-
-      {/* Tool 5: Authenticated Crawling */}
-      <Link
-        key={`auth-crawl-${setIndex}`}
-        href="/audits/auth-crawl"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <Lock className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Authenticated Crawling</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">Secure</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Audit protected routes, dashboards, and settings via user login flows.</p>
-        </div>
-      </Link>
-
-      {/* Tool 6: AI UX Auditor */}
-      <Link
-        key={`ai-ux-${setIndex}`}
-        href="/audits/ux-audit"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <Eye className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>AI UX Auditor</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Insight</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Evaluate page responsiveness, spacing consistency, and visual layout vibes.</p>
-        </div>
-      </Link>
-
-      {/* Tool 7: Code Smell Detector */}
-      <Link
-        key={`code-smells-${setIndex}`}
-        href="/audits/code-smells"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <Layers className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Code Smell Detector</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">AST Scan</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Find React anti-patterns, duplicate logic, and unused dependencies.</p>
-        </div>
-      </Link>
-
-      {/* Tool 8: Accessibility Audit */}
-      <Link
-        key={`accessibility-${setIndex}`}
-        href="/audits/accessibility"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <HelpCircle className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Accessibility Audit</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">WCAG</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Scan page structure against ARIA roles, color contrast, and keyboard navigation.</p>
-        </div>
-      </Link>
-
-      {/* Tool 9: Mobile Responsiveness */}
-      <Link
-        key={`mobile-responsive-${setIndex}`}
-        href="/audits/mobile"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <Globe className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Mobile Responsiveness</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Viewport</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Inspect rendering adjustments on custom simulated screens and aspect ratios.</p>
-        </div>
-      </Link>
-
-      {/* Tool 10: Visual Regression */}
-      <Link
-        key={`visual-regression-${setIndex}`}
-        href="/audits/visual-regression"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <EyeOff className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Visual Regression</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20">Layout</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Detect drift in UI components, button overlays, and color code drifts.</p>
-        </div>
-      </Link>
-
-      {/* Tool 11: Dependency Integrity */}
-      <Link
-        key={`dependencies-${setIndex}`}
-        href="/audits/dependency"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <FileCode className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Dependency Integrity</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Supply Chain</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Audit package files for obsolete APIs and vulnerability paths.</p>
-        </div>
-      </Link>
-
-      {/* Tool 12: Deployment Guard */}
-      <Link
-        key={`deployment-${setIndex}`}
-        href="/audits/deployment"
-        className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
-      >
-        <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
-          <CheckCircle className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col items-center justify-center flex-1">
-          <div className="flex flex-col items-center gap-1 mt-0.5">
-            <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>Deployment Guard</h4>
-            <span className="text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active</span>
-          </div>
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">Pre-flight crawl checks, server headers, and domain SSL validations.</p>
-        </div>
-      </Link>
+      {visibleToolCards.map((tool) => {
+        const Icon = tool.icon;
+        return (
+          <Link
+            key={`${tool.id}-${setIndex}`}
+            href={tool.href}
+            className="snap-start flex-shrink-0 w-64 group relative rounded-2xl pt-8 pb-5 px-5 border border-gray-900 bg-[#050506] flex flex-col justify-between items-center text-center h-44 hover:border-primary/50 transition-all duration-300 shadow-lg shadow-black/40"
+          >
+            <div className="absolute -top-5 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full bg-[#050506] border border-gray-800 flex items-center justify-center text-gray-400 group-hover:text-primary group-hover:border-primary group-hover:shadow-[0_0_15px_rgba(255,99,8,0.15)] transition-all duration-300 shrink-0">
+              <Icon className="h-5 w-5" />
+            </div>
+            <div className="flex flex-col items-center justify-center flex-1">
+              <div className="flex flex-col items-center gap-1 mt-0.5">
+                <h4 className="font-sans font-normal text-[13px] text-white tracking-tight group-hover:text-primary transition-colors" style={{ letterSpacing: '-0.02em' }}>{tool.title}</h4>
+                <span className={`text-[7px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${tool.badgeClass}`}>{tool.badge}</span>
+              </div>
+              <p className="text-[10px] text-gray-500 mt-2 leading-relaxed max-w-[200px] text-center">{tool.description}</p>
+            </div>
+          </Link>
+        );
+      })}
     </>
   );
 

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Logo from '../brand/Logo';
 
 interface PublicLayoutProps {
@@ -9,6 +10,9 @@ interface PublicLayoutProps {
 }
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
+  const pathname = usePathname();
+  const isDocs = pathname?.startsWith('/docs') || pathname?.startsWith('/learn');
+
   return (
     <div className="min-h-screen bg-[#0c0c0b] text-white flex flex-col relative font-sans font-normal antialiased">
       {/* Animated matrix grid background */}
@@ -17,23 +21,50 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
       {/* ─── Navigation ─────────────────────────────── */}
       <header className="sticky top-0 z-50 w-full border-b border-[#1f2228] bg-[#0c0c0b]/90 backdrop-blur-md">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
-          <Link href="/">
-            <Logo size={26} />
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link href="/" className="flex items-center">
+              <Logo size={26} />
+            </Link>
+            {isDocs && (
+              <>
+                <span className="text-[#2a2c33] font-mono select-none">/</span>
+                <span className="font-mono text-[10px] tracking-[1.4px] text-[#ff6308] uppercase border border-[#ff6308]/20 bg-[#ff6308]/5 px-2 py-0.5 rounded-none">
+                  Docs
+                </span>
+              </>
+            )}
+          </div>
 
-          <nav className="hidden md:flex items-center gap-8">
-            {['Scan', 'Features', 'Pricing', 'Docs'].map((item) => (
-              <Link
-                key={item}
-                href={item === 'Docs' ? '/docs' : `/#${item.toLowerCase()}`}
-                className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] hover:text-white transition-colors uppercase"
-              >
-                {item}
-              </Link>
-            ))}
-          </nav>
+          {/* Center Navbar — Completely hidden when viewing documentation pages */}
+          {!isDocs && (
+            <nav className="hidden md:flex items-center gap-8">
+              {[
+                { name: 'Scan', href: '/#scan' },
+                { name: 'How It Works', href: '/how-it-works' },
+                { name: 'Features', href: '/#features' },
+                { name: 'Pricing', href: '/#pricing' },
+                { name: 'Docs', href: '/docs' },
+              ].map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] hover:text-white transition-colors uppercase"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           <div className="flex items-center gap-3 sm:gap-5">
+            {isDocs && (
+              <Link
+                href="/"
+                className="font-mono text-[11px] tracking-[1.4px] text-[#7d8187] hover:text-white transition-colors uppercase hidden sm:block"
+              >
+                ← Back to Home
+              </Link>
+            )}
             <Link
               href="/login"
               className="font-mono text-[11px] tracking-[1.4px] text-[#7d8187] hover:text-white transition-colors uppercase hidden sm:block"
@@ -72,7 +103,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
             {[
               { heading: 'VibeAudit', links: [{ label: 'About', href: '/about' }, { label: 'Blog', href: '/blog' }, { label: 'Careers', href: '/careers' }] },
               { heading: 'Product', links: [{ label: 'Scan', href: '/#scan' }, { label: 'API', href: '/api-info' }, { label: 'Audit Modules', href: '/features-list' }, { label: 'Models', href: '/models' }] },
-              { heading: 'Resources', links: [{ label: 'Docs', href: '/docs' }, { label: 'Status', href: '/status' }, { label: 'Support', href: '/support' }] },
+              { heading: 'Resources', links: [{ label: 'How It Works', href: '/how-it-works' }, { label: 'Docs', href: '/docs' }, { label: 'Status', href: '/status' }, { label: 'Support', href: '/support' }] },
               { heading: 'Company', links: [{ label: 'News', href: '/news' }, { label: 'Shop', href: '/shop' }] },
               { heading: 'Legal', links: [{ label: 'Privacy', href: '/privacy' }, { label: 'Terms', href: '/terms' }] },
             ].map(({ heading, links }) => (

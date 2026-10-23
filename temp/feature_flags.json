@@ -1,0 +1,18 @@
+{
+  "globalFlags": {
+    "secure-audit": true,
+    "compare": true,
+    "hallucination": true,
+    "conversion": true,
+    "auth-crawl": true,
+    "ux-audit": false,
+    "code-smells": true,
+    "accessibility": true,
+    "mobile": false,
+    "visual-regression": false,
+    "dependency": false,
+    "deployment": false,
+    "prompts": true
+  },
+  "userOverrides": {}
+}

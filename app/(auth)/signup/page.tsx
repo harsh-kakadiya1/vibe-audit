@@ -16,6 +16,17 @@ function SignupForm() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const getDashboardDestination = () => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const targetUrl = params.get('targetUrl') || localStorage.getItem('pendingAuditUrl');
+      if (targetUrl) {
+        return `/dashboard?targetUrl=${encodeURIComponent(targetUrl)}`;
+      }
+    }
+    return '/dashboard';
+  };
+
   const handleGoogleSignup = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       setGoogleLoading(true);
@@ -32,7 +43,7 @@ function SignupForm() {
           throw new Error(data.error || 'Failed to register with Google');
         }
 
-        router.push('/dashboard');
+        router.push(getDashboardDestination());
         router.refresh();
       } catch (err: any) {
         setError(err?.message || 'Google sign-up failed. Please try again.');
@@ -63,7 +74,7 @@ function SignupForm() {
         throw new Error(data.error || 'Registration failed.');
       }
 
-      router.push('/dashboard');
+      router.push(getDashboardDestination());
       router.refresh();
     } catch (err: any) {
       setError(err.message || 'Failed to create account.');

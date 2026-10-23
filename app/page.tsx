@@ -3,66 +3,121 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Globe, ArrowRight, ShieldCheck, Sparkles, Menu, X } from 'lucide-react';
 import Logo from '../components/brand/Logo';
-import InteractiveScannerDemo from '../components/dashboard/InteractiveScannerDemo';
 import { useNotification } from '../components/layout/NotificationContext';
 
 export default function LandingPage() {
   const router = useRouter();
   const { showAlert } = useNotification();
   const [loading, setLoading] = useState(false);
+  const [scanUrl, setScanUrl] = useState('');
+  const [heroModel, setHeroModel] = useState<'thinkfast' | 'thinkdeep'>('thinkfast');
   const [promptTab, setPromptTab] = useState<'single' | 'merged'>('single');
+  const [activeNav, setActiveNav] = useState<string>('');
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleStartScan = async (url: string, model: 'thinkfast' | 'thinkdeep' = 'thinkfast') => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/scan/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, scanModel: model }),
-      });
-      const data = await res.json();
-      if (data.scanId) {
-        router.push(`/audits/secure-audit?scanId=${data.scanId}`);
-      } else if (data.error) {
-        showAlert({
-          title: "Scan Limit / Error",
-          message: data.error,
-          type: "warning",
-          ctaText: "Dismiss"
-        });
-      }
-    } catch (err) {
-      console.error(err);
-      showAlert({
-        title: "Error Starting Scan",
-        message: "Failed to initialize audit scan. Please check the target URL.",
-        type: "error",
-        ctaText: "Try Again"
-      });
-    } finally {
-      setLoading(false);
+  const handleHardJump = (targetId: string) => {
+    setMobileMenuOpen(false);
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
+      window.history.replaceState(null, '', `#${targetId}`);
+      setActiveNav(targetId);
     }
+  };
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash) {
+      const targetId = window.location.hash.replace('#', '');
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
+        setActiveNav(targetId);
+      }
+    }
+
+    const sections = ['services', 'about', 'testimonials', 'contact'];
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+      const scrollPos = window.scrollY + 160;
+      let current = '';
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.offsetTop;
+          const height = el.offsetHeight;
+          if (scrollPos >= top && scrollPos < top + height) {
+            current = id;
+            break;
+          }
+        }
+      }
+      setActiveNav(current);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleStartScan = (url: string) => {
+    const raw = url.trim();
+    if (!raw) {
+      showAlert({
+        title: "URL Required",
+        message: "Please enter a valid website URL to audit.",
+        type: "warning",
+        ctaText: "Dismiss"
+      });
+      return;
+    }
+    const cleanUrl = raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('pendingAuditUrl', cleanUrl);
+    }
+    router.push(`/login?targetUrl=${encodeURIComponent(cleanUrl)}`);
   };
 
   return (
     <div className="min-h-screen bg-[#0c0c0b] text-white flex flex-col relative font-sans font-normal antialiased">
 
-      {/* ─── Navigation ─────────────────────────────── */}
-      <header className="absolute top-0 left-0 right-0 z-50 w-full bg-transparent border-b border-[#1f2228]/10">
+      {/* ─── Sticky Transparent Navigation ───────────── */}
+      <header
+        className={`sticky top-0 z-50 w-full transition-all duration-300 -mb-16 ${
+          isScrolled || mobileMenuOpen
+            ? 'bg-[#0c0c0b]/90 backdrop-blur-md border-b border-[#1f2228]'
+            : 'bg-transparent backdrop-blur-[2px] border-b border-transparent'
+        }`}
+      >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between relative">
           <Logo size={26} />
 
+          {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
-            {['Services', 'About', 'Testimonials', 'Contact'].map((item) => (
-              <Link
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="font-mono text-[11px] tracking-[1.6px] text-[#7d8187] hover:text-white transition-colors uppercase"
-              >
-                {item}
-              </Link>
-            ))}
+            {[
+              { label: 'Services', id: 'services' },
+              { label: 'About', id: 'about' },
+              { label: 'Testimonials', id: 'testimonials' },
+              { label: 'Contact', id: 'contact' },
+            ].map(({ label, id }) => {
+              const isActive = activeNav === id;
+              return (
+                <a
+                  key={label}
+                  href={`#${id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleHardJump(id);
+                  }}
+                  className={`font-mono text-[11px] tracking-[1.6px] uppercase transition-colors cursor-pointer select-none focus:outline-none ${
+                    isActive ? 'text-white font-semibold' : 'text-[#7d8187] hover:text-white'
+                  }`}
+                >
+                  {label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-3">
@@ -72,14 +127,57 @@ export default function LandingPage() {
             >
               Login
             </Link>
+
+            {/* Mobile Menu Hamburger */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-1.5 text-gray-300 hover:text-white transition-colors cursor-pointer"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5 text-white" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Navigation */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-[#1f2228] bg-[#0c0c0b]/95 backdrop-blur-xl px-5 py-4 flex flex-col gap-3 shadow-2xl">
+            {[
+              { label: 'Services', id: 'services' },
+              { label: 'About', id: 'about' },
+              { label: 'Testimonials', id: 'testimonials' },
+              { label: 'Contact', id: 'contact' },
+            ].map(({ label, id }) => (
+              <a
+                key={label}
+                href={`#${id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleHardJump(id);
+                }}
+                className="font-mono text-[12px] tracking-[1.4px] uppercase text-gray-300 hover:text-[#ff6308] py-1.5 transition-colors"
+              >
+                {label}
+              </a>
+            ))}
+            <div className="pt-2 border-t border-[#1f2228] flex items-center gap-3">
+              <Link
+                href="/signup"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center rounded-none bg-[#ff6308] text-black font-sans font-semibold text-[12.5px] py-2 transition-colors"
+              >
+                Get Started Free
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* ─── Hero ───────────────────────────────────── */}
       <section
         id="scan"
-        className="relative min-h-screen lg:h-screen flex flex-col justify-between items-center px-4 sm:px-8 pt-24 pb-8 lg:pt-20 lg:pb-4 lg:overflow-hidden overflow-y-auto"
+        className="relative min-h-screen lg:h-screen flex flex-col justify-center items-center px-4 sm:px-8 pt-20 pb-10 sm:pt-24 sm:pb-12 overflow-hidden"
         style={{
           backgroundImage: "url('/orange_waves_bg.png')",
           backgroundSize: 'cover',
@@ -87,94 +185,124 @@ export default function LandingPage() {
           backgroundRepeat: 'no-repeat',
         }}
       >
-        <div className="max-w-[1200px] mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10 w-full flex-1">
-          {/* Left Column: Title and Content */}
-          <div className="lg:col-span-5 flex flex-col items-start text-left lg:-translate-y-4">
-            {/* Eyebrow badge */}
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#1f2228]/80 bg-black/45 px-3 py-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
-              <span className="font-mono text-[9px] tracking-[1.4px] text-[#7d8187] uppercase">
-                Production Readiness Audit · For AI-Built Websites
-              </span>
-            </div>
+        {/* Light, subtle center touch — keeps the orange waves bright and energetic */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 45% at 50% 50%, rgba(12, 12, 11, 0.32) 0%, rgba(12, 12, 11, 0.14) 45%, rgba(12, 12, 11, 0) 70%)',
+          }}
+        />
 
-            {/* Heading */}
-            <div className="select-none mb-1">
-              <h1
-                className="font-sans font-light text-white text-luminous tracking-[-0.03em] leading-tight"
-                style={{
-                  fontSize: 'clamp(32px, 3.8vw, 48px)',
-                  fontWeight: 200,
-                }}
-              >
-                VibeAudit
-              </h1>
-            </div>
+        <div className="max-w-[920px] mx-auto flex flex-col items-center text-center relative z-10 w-full my-auto">
+          {/* Eyebrow badge (hidden on mobile) */}
+          <div className="hidden sm:inline-flex mb-6 items-center gap-2 rounded-full border border-[#ff6308]/30 bg-black/60 backdrop-blur-md px-4 py-1.5 shadow-sm max-w-full">
+            <span className="h-2 w-2 rounded-full bg-[#ff6308] animate-pulse shrink-0" />
+            <span className="font-mono text-[10.5px] tracking-[1.6px] text-gray-300 uppercase font-medium leading-tight text-center">
+              Production Readiness Audit · For AI-Built Websites
+            </span>
+          </div>
 
-            {/* Sub-heading */}
-            <div className="select-none mb-4">
-              <h2
-                className="font-sans font-normal text-gray-300 leading-[1.1]"
-                style={{
-                  fontSize: 'clamp(20px, 2.4vw, 30px)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                Ship AI-generated websites <br/>
-                <span className="text-[#ff6308]">production-ready.</span>
-              </h2>
-            </div>
+          {/* Heading with Modern Tech Display Font (Space Grotesk) */}
+          <h1
+            className="text-white text-luminous leading-[1.08] mb-4 sm:mb-6 select-none drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] font-medium"
+            style={{
+              fontFamily: 'var(--font-space-grotesk), sans-serif',
+              fontSize: 'clamp(32px, 5.8vw, 66px)',
+              letterSpacing: '-0.035em',
+            }}
+          >
+            Ship AI-Generated Websites <br />
+            <span className="text-[#ff6308] font-bold">Production-Ready.</span>
+          </h1>
 
-            {/* Description */}
-            <p className="font-sans text-[13.5px] leading-relaxed text-[#7d8187] max-w-[420px] mb-5">
-              Lovable, Bolt, v0, and Cursor build your site. VibeAudit makes it production-ready — auditing security, SEO, performance, accessibility, and dashboard pages behind login.
-            </p>
+          {/* Description with Clean Modern Typography (Outfit) */}
+          <p
+            className="text-[14px] sm:text-[16.5px] leading-relaxed text-[#e5e7eb] max-w-[620px] mb-6 sm:mb-8 px-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
+            style={{
+              fontFamily: 'var(--font-outfit), var(--font-inter), sans-serif',
+              letterSpacing: '-0.01em',
+              fontWeight: 300,
+            }}
+          >
+            Lovable, Bolt, v0, and Cursor write the code. VibeAudit audits the hidden security vulnerabilities, SEO blindspots, slow APIs, and unauthenticated dashboard routes before you launch.
+          </p>
 
-            {/* CTA Buttons */}
-            <div className="flex items-center gap-3">
-              <Link
-                href="/signup"
-                className="rounded-full bg-white hover:bg-neutral-200 text-black font-sans font-semibold text-[12.5px] px-5 py-2 transition-colors whitespace-nowrap"
-              >
-                Get started
-              </Link>
-              <a
-                href="#features"
-                className="rounded-full border border-[#474747] hover:border-white text-white font-sans text-[12.5px] px-5 py-2 transition-colors whitespace-nowrap"
-              >
-                Book a demo
-              </a>
-            </div>
-
-            {/* Announcement strip — authenticated crawling */}
-            <div className="mt-8 border border-[#ff6308]/30 flex flex-col items-start gap-2.5 p-4 bg-black/10 backdrop-blur-md rounded-none w-full max-w-[440px] relative overflow-hidden shadow-lg shadow-[#ff6308]/5">
-              <div className="flex flex-col gap-0.5 text-left">
-                <span className="font-sans text-[13px] text-white tracking-[-0.02em] flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff6308] animate-pulse" />
-                  New: Authenticated Dashboard Crawling
-                </span>
-                <span className="font-sans text-[11.5px] text-[#7d8187] leading-relaxed">
-                  Audit pages behind login — dashboard, settings, billing, admin — not just your public pages.
-                </span>
+          {/* Slim Centered Audit URL Bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleStartScan(scanUrl || 'chatgpt-writer.vercel.app');
+            }}
+            className="w-full max-w-[540px] mb-6 sm:mb-8"
+          >
+            <div className="border border-[#2e323b] bg-black/80 backdrop-blur-md p-1 flex items-center gap-2 shadow-2xl shadow-black/90 focus-within:border-[#ff6308]/80 transition-all">
+              <div className="flex items-center gap-2 pl-2.5 flex-1 min-w-0">
+                <Globe className="w-3.5 h-3.5 text-[#ff6308] shrink-0" />
+                <input
+                  type="text"
+                  value={scanUrl}
+                  onChange={(e) => setScanUrl(e.target.value)}
+                  placeholder="Enter website URL (e.g. chatgpt-writer.vercel.app)"
+                  className="w-full bg-transparent text-[12.5px] sm:text-[13px] text-white placeholder-[#5a5f6b] outline-none font-mono py-1.5"
+                />
               </div>
-              <Link
-                href="/signup"
-                className="rounded-full border border-[#ff6308]/50 hover:border-[#ff6308] hover:bg-[#ff6308]/10 text-white font-sans text-[11px] px-3.5 py-1 transition-colors whitespace-nowrap"
+
+              <button
+                type="submit"
+                className="rounded-none bg-[#ff6308] hover:bg-[#ff7a28] text-black font-sans font-semibold text-[12px] sm:text-[12.5px] px-4 sm:px-5 py-1.5 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-md shadow-[#ff6308]/20 shrink-0"
               >
-                Try it free ↗
-              </Link>
+                Audit Free
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </form>
+
+          {/* Telemetry & Trust Badges */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 max-w-[760px] w-full text-center mb-6 sm:mb-8">
+            <div className="border border-[#1f2228] bg-black/40 backdrop-blur-sm p-2 sm:p-3">
+              <div className="font-mono text-[9px] sm:text-[10px] text-[#ff6308] uppercase tracking-wider mb-1">[ 100% PASSIVE ]</div>
+              <div className="font-sans text-[11px] sm:text-[12px] text-gray-300">Non-invasive probe</div>
+            </div>
+            <div className="border border-[#1f2228] bg-black/40 backdrop-blur-sm p-2 sm:p-3">
+              <div className="font-mono text-[9px] sm:text-[10px] text-[#ff6308] uppercase tracking-wider mb-1">[ 0 SECRETS STORED ]</div>
+              <div className="font-sans text-[11px] sm:text-[12px] text-gray-300">Ephemeral scan memory</div>
+            </div>
+            <div className="border border-[#1f2228] bg-black/40 backdrop-blur-sm p-2 sm:p-3">
+              <div className="font-mono text-[9px] sm:text-[10px] text-[#ff6308] uppercase tracking-wider mb-1">[ 1-CLICK FIX ]</div>
+              <div className="font-sans text-[11px] sm:text-[12px] text-gray-300">Cursor & Claude fix</div>
+            </div>
+            <div className="border border-[#1f2228] bg-black/40 backdrop-blur-sm p-2 sm:p-3">
+              <div className="font-mono text-[9px] sm:text-[10px] text-[#ff6308] uppercase tracking-wider mb-1">[ AUTH DASHBOARD ]</div>
+              <div className="font-sans text-[11px] sm:text-[12px] text-gray-300">Crawl behind logins</div>
             </div>
           </div>
 
-          {/* Right Column: Console Container */}
-          <div className="lg:col-span-7 w-full flex flex-col justify-center">
-            <InteractiveScannerDemo onSubmitScan={handleStartScan} scanLoading={loading} />
+          {/* Actions */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto px-4">
+            <Link
+              href="/signup"
+              className="w-full sm:w-auto text-center rounded-full bg-white hover:bg-neutral-200 text-black font-sans font-semibold text-[13px] px-6 py-2.5 transition-colors whitespace-nowrap shadow-sm"
+            >
+              Get started free
+            </Link>
+            <a
+              href="#services"
+              onClick={(e) => {
+                e.preventDefault();
+                handleHardJump('services');
+              }}
+              className="w-full sm:w-auto text-center rounded-full border border-[#474747] hover:border-white text-white font-sans text-[13px] px-6 py-2.5 transition-colors whitespace-nowrap"
+            >
+              Explore 7 Audit Vectors ↓
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ─── Features ───────────────────────────────── */}
-      <section id="features" className="border-t border-[#1f2228] py-24 sm:py-32 relative overflow-hidden bg-[#0c0c0b]">
+      {/* ─── Services / Features ─────────────────────── */}
+      <section id="services" className="scroll-mt-16 border-t border-[#1f2228] py-24 sm:py-32 relative overflow-hidden bg-[#0c0c0b]">
+        <div id="features" className="sr-only" />
         {/* Ambient background glow */}
         <div className="absolute top-[10%] left-[-15%] w-[500px] h-[500px] bg-gradient-to-br from-[#ff6308]/5 to-transparent rounded-full filter blur-[120px] pointer-events-none" />
 
@@ -193,8 +321,8 @@ export default function LandingPage() {
             </p>
           </div>
 
-          {/* Authenticated crawling callout */}
-          <div className="mb-10 border border-[#ff6308]/20 bg-gradient-to-r from-[#ff6308]/8 to-transparent p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          {/* Authenticated crawling callout (hidden on mobile) */}
+          <div className="hidden sm:flex mb-10 border border-[#ff6308]/20 bg-gradient-to-r from-[#ff6308]/8 to-transparent p-6 flex-col sm:flex-row items-start sm:items-center gap-4 rounded-none">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-mono text-[10px] tracking-[1.4px] text-[#ff6308] uppercase font-bold">★ Core Differentiator</span>
@@ -204,7 +332,7 @@ export default function LandingPage() {
                 Provide your login credentials. VibeAudit's Playwright engine logs in, then crawls your <strong className="text-white">Dashboard → Projects → Settings → Billing → Admin</strong> — every route your users actually hit.
               </p>
             </div>
-            <div className="shrink-0 font-mono text-[10px] text-[#7d8187] bg-[#0c0c0b] border border-[#1f2228] p-3 rounded-xl text-left min-w-[170px]">
+            <div className="shrink-0 font-mono text-[10px] text-[#7d8187] bg-[#0c0c0b] border border-[#1f2228] p-3 rounded-none text-left min-w-[170px]">
               <div className="text-[#ff6308] mb-1">Public scan covers:</div>
               <div>/ Home, /About, /Pricing</div>
               <div className="text-[#ff6308] mt-2 mb-1">Auth scan also covers:</div>
@@ -430,8 +558,8 @@ Apply all of these changes now.`}
           </div>
         </div>
       </section>
-      {/* ─── Agency & Freelancer Section ──────────────── */}
-      <section className="border-t border-[#1f2228] py-24 sm:py-32 bg-[#0c0c0b] relative overflow-hidden">
+      {/* ─── Agency & Freelancer Section (About) ──────── */}
+      <section id="about" className="scroll-mt-16 border-t border-[#1f2228] py-24 sm:py-32 bg-[#0c0c0b] relative overflow-hidden">
         {/* Ambient background glow */}
         <div className="absolute left-[-10%] top-[30%] w-[500px] h-[500px] bg-gradient-to-br from-[#ff6308]/5 to-transparent rounded-full filter blur-[120px] pointer-events-none" />
 
@@ -575,6 +703,66 @@ Apply all of these changes now.`}
         </div>
       </section>
 
+      {/* ─── Testimonials / Proof ────────────────────── */}
+      <section id="testimonials" className="scroll-mt-16 border-t border-[#1f2228] py-24 sm:py-32 bg-[#0c0c0b] relative overflow-hidden">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
+          <div className="mb-16">
+            <span className="font-mono text-[11px] tracking-[1.6px] text-[#ff6308]/85 uppercase">[ Testimonials ]</span>
+            <h2
+              className="mt-4 font-sans font-normal text-white"
+              style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.1 }}
+            >
+              Trusted by Vibe Coders & Agencies
+            </h2>
+            <p className="font-sans text-[15px] leading-relaxed tracking-[-0.01em] text-[#7d8187] mt-3 max-w-[600px]">
+              See how modern development teams protect their generative codebases before deploying to production.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#1f2228] border border-[#1f2228] bg-black/40">
+            {[
+              {
+                role: 'FULL-STACK DEVELOPER',
+                author: 'Alex Rivera',
+                company: 'HyperScale AI',
+                quote: 'Cursor built our landing page in 2 hours, but left 3 exposed Supabase service keys and unauthenticated API endpoints. VibeAudit caught them in 15 seconds and gave us 1-click fix prompts.',
+                badge: '18 VULNS RESOLVED',
+              },
+              {
+                role: 'AGENCY FOUNDER',
+                author: 'Sarah Chen',
+                company: 'VibeStudio Labs',
+                quote: 'The Authenticated Dashboard Crawl is a game changer. We run VibeAudit before handing off any Bolt or Lovable project to clients. Saved us from massive security leaks multiple times.',
+                badge: '100% AUDIT PASS',
+              },
+              {
+                role: 'INDIE HACKER',
+                author: 'Liam Vance',
+                company: 'SaaSBooster',
+                quote: 'The Merged All-in-One Prompt feature is unbelievable. Instead of fixing 40 SEO and security issues one-by-one, I pasted a single prompt into Cursor Composer and everything was solved.',
+                badge: 'MERGED PROMPT USER',
+              },
+            ].map(({ role, author, company, quote, badge }) => (
+              <div key={author} className="p-7 sm:p-9 flex flex-col justify-between gap-6 hover:bg-white/[0.01] transition-colors rounded-none">
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[9px] tracking-[1.4px] text-[#ff6308] uppercase font-bold">{role}</span>
+                    <span className="font-mono text-[8px] tracking-[0.5px] uppercase px-1.5 py-0.5 rounded-none border text-emerald-400 bg-emerald-500/10 border-emerald-500/20">{badge}</span>
+                  </div>
+                  <p className="font-sans text-[14px] leading-relaxed text-[#c7c9ce] italic">
+                    "{quote}"
+                  </p>
+                </div>
+                <div className="border-t border-[#1f2228] pt-4 flex flex-col gap-0.5">
+                  <span className="font-sans text-[13px] text-white font-medium">{author}</span>
+                  <span className="font-mono text-[10px] text-[#7d8187]">{company}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ─── Pricing ────────────────────────────────── */}
       <section id="pricing" className="border-t border-[#1f2228] py-24 sm:py-32 relative overflow-hidden bg-[#0c0c0b]">
         {/* Ambient background glow */}
@@ -665,6 +853,37 @@ Apply all of these changes now.`}
                 </Link>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Contact Section ────────────────────────── */}
+      <section id="contact" className="scroll-mt-16 border-t border-[#1f2228] py-20 sm:py-28 bg-[#0c0c0b] relative overflow-hidden">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
+          <div className="border border-[#1f2228] bg-black/40 p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 rounded-none">
+            <div className="max-w-xl flex flex-col gap-3">
+              <span className="font-mono text-[10px] tracking-[1.4px] text-[#ff6308] uppercase font-bold">[ Direct Contact ]</span>
+              <h2 className="text-2xl sm:text-3xl font-sans font-normal text-white tracking-[-0.02em]">
+                Have questions or need enterprise compliance?
+              </h2>
+              <p className="text-sm font-sans text-[#7d8187] leading-relaxed">
+                Connect with our security engineers for custom crawl throttles, private VPC scans, or dedicated agency partnerships.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+              <a
+                href="mailto:support@vibeaudit.com"
+                className="rounded-none border border-[#1f2228] hover:border-white bg-[#141619] hover:bg-[#1a1c20] text-white font-mono text-[11px] tracking-[1.2px] px-5 py-3 transition-colors text-center uppercase"
+              >
+                support@vibeaudit.com
+              </a>
+              <Link
+                href="/signup"
+                className="rounded-none bg-[#ff6308] hover:bg-[#ff7b29] text-white font-mono text-[11px] tracking-[1.2px] px-6 py-3 transition-colors text-center uppercase font-bold"
+              >
+                Get Started Free ↗
+              </Link>
+            </div>
           </div>
         </div>
       </section>
