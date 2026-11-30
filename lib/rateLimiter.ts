@@ -9,11 +9,15 @@ export function getClientIp(req: NextRequest): string {
 const redisUrl = process.env.REDIS_URL;
 let redisClient: IORedis | null = null;
 
-// Use global connection if initialized by queue, or initialize our own
-if (typeof globalThis !== 'undefined') {
+// Only connect to Redis in production OR when explicitly opted in via USE_REDIS=true.
+// In local dev without a live Redis instance, the in-memory fallback below is used.
+const isProd = process.env.NODE_ENV === 'production';
+const useRedis = process.env.USE_REDIS === 'true';
+
+if (typeof globalThis !== 'undefined' && redisUrl && (isProd || useRedis)) {
   if (globalThis.redisConnection) {
     redisClient = globalThis.redisConnection;
-  } else if (redisUrl) {
+  } else {
     try {
       globalThis.redisConnection = new IORedis(redisUrl, { maxRetriesPerRequest: null });
       redisClient = globalThis.redisConnection;
