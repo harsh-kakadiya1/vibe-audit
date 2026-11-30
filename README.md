@@ -276,16 +276,3 @@ Frontend polls GET /api/scan/status/[scanId]
 - **Hot reload** works normally in dev; no worker restart needed unless you edit `workers/scanWorker.ts`.
 
 ---
-
-## Team
-
-| ID | Name | Role |
-|---|---|---|
-| 23AIML025 | Harsh Kakadiya | Backend — scanner engine, crawler, DB, AI integration, BullMQ |
-| 23AIML032 | Juli Kyada | Frontend — dashboard UI, landing page, Stripe, auth, responsive design |
-
----
-
-## License
-
-Private — CSPIT AIML Department Project, CHARUSAT University, 2026.
